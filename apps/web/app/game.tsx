@@ -1,0 +1,656 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	day,
+	providers,
+	snapshot,
+	type Snapshot,
+} from "../../../packages/shared";
+import { price, sum, total } from "../../../packages/core";
+import { reference, impact } from "../../../packages/environment-engine";
+import { joke, modes, type Topic } from "../../../packages/humor-engine";
+import { transition, type reactions } from "../../../packages/pet-engine";
+import {
+	PixelBadge,
+	PixelPanel,
+	PixelDialog,
+	PixelAvatar,
+	PixelChart,
+	PixelHeatmap,
+	PixelProgressBar,
+	PixelTabs,
+	PixelToast,
+	PixelDropdown,
+	PixelTooltip,
+} from "../../../packages/ui";
+import { World } from "../../../packages/ui/world";
+import Lab from "./lab";
+import { titles } from "./routes";
+const nav = ["dashboard", "stats", "environment", "providers", "settings"];
+function dateAt(end: string, n: number) {
+	return new Date(Date.parse(end) - n * 86400000).toISOString().slice(0, 10);
+}
+function sample(today: string): Snapshot {
+	return {
+		version: 1,
+		timezone: "UTC",
+		days: Array.from({ length: 84 }, (_, i) => ({
+			date: dateAt(today, i),
+			provider: i % 3 ? "Codex" : "Claude Code",
+			sessions: 1 + (i % 3),
+			prompts: 4 + (i % 11),
+			models: [
+				{
+					model: i % 3 ? "gpt-5-mini" : "claude-sonnet-4-6",
+					tokens: {
+						input: 1420 + ((i * 539) % 5200),
+						cached: 721,
+						output: 1250 + ((i * 317) % 3000),
+						reasoning: i % 3 ? 412 : null,
+					},
+				},
+			],
+		})),
+	};
+}
+const fmt = (n: number | null) =>
+	n === null ? "—" : n.toLocaleString("en-US");
+const topics: Record<string, Topic> = {
+	"": "landing",
+	settings: "settings",
+	connect: "privacy",
+	environment: "environment",
+	stats: "weekly",
+	providers: "connection",
+	dashboard: "tokens",
+	leaderboard: "leaderboard",
+	achievements: "achievement",
+};
+export default function Game({ route }: { route: string }) {
+	const [water, showWater] = useState(false);
+	const [data, save] = useState<Snapshot | null>(null),
+		[demo, preview] = useState(false),
+		[dark, theme] = useState(false),
+		[offline, disconnect] = useState(false),
+		[mode, choose] = useState("Wholesome"),
+		[level, intensity] = useState(2),
+		[message, notify] = useState(""),
+		[period, range] = useState("7 days"),
+		[event, signal] = useState<keyof typeof reactions | null>(null),
+		[line, say] = useState(""),
+		[now, clock] = useState<Date | null>(null),
+		[sound, mute] = useState(false);
+	const input = useRef<HTMLInputElement>(null),
+		timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const react = useCallback((e: keyof typeof reactions) => {
+		clearTimeout(timer.current);
+		signal(e);
+		timer.current = setTimeout(() => signal(null), 2400);
+	}, []);
+	function store(key: string, value: string) {
+		try {
+			localStorage.setItem(`tc:${key}`, value);
+		} catch {
+			notify("Storage permission denied. Changes may only last until reload.");
+		}
+	}
+	useEffect(() => {
+		function network() {
+			disconnect(!navigator.onLine);
+		}
+		network();
+		clock(new Date());
+		const tick = setInterval(() => clock(new Date()), 30000);
+		window.addEventListener("offline", network);
+		window.addEventListener("online", network);
+		try {
+			const read = (key: string) => localStorage.getItem(`tc:${key}`);
+			mute(sessionStorage.getItem("sound") === "yes");
+			theme(read("theme") === "dark");
+			choose(read("mode") || "Wholesome");
+			intensity(Number(read("level") ?? 2));
+			if (new URLSearchParams(location.search).has("demo")) {
+				preview(true);
+				save(sample(day(new Date(), "UTC")));
+			} else if (read("data"))
+				save(snapshot.parse(JSON.parse(read("data") || "")));
+			if (route === "environment") react("environment");
+		} catch {
+			notify(
+				"Storage unavailable or invalid save. Check permissions or clear local data.",
+			);
+			react("error");
+		}
+		return () => {
+			clearInterval(tick);
+			clearTimeout(timer.current);
+			window.removeEventListener("offline", network);
+			window.removeEventListener("online", network);
+		};
+	}, [route, react]);
+	const ready = !!now;
+	const topic = offline
+		? "offline"
+		: event === "error"
+			? "error"
+			: route === "dashboard" && !data
+				? "empty"
+				: (topics[route] ?? "welcome");
+	useEffect(() => {
+		if (!ready) return;
+		try {
+			const history = JSON.parse(
+				sessionStorage.getItem("cat-lines") || "[]",
+			) as { line: string; at: number }[];
+			const recent = history.filter((x) => Date.now() - x.at < 90000).slice(-4);
+			const text = joke(
+				topic,
+				mode,
+				level,
+				new Date().getDate(),
+				recent.map((x) => x.line),
+			);
+			say(text);
+			if (text)
+				sessionStorage.setItem(
+					"cat-lines",
+					JSON.stringify([...recent, { line: text, at: Date.now() }]),
+				);
+		} catch {
+			say(joke(topic, mode, level, 1));
+		}
+	}, [topic, mode, level, ready]);
+	const today = now ? day(now, data?.timezone || "UTC") : "";
+	const days = data?.days ?? [];
+	const end = days.length
+		? days.reduce(
+				(max, d) => (d.date.localeCompare(max) > 0 ? d.date : max),
+				"",
+			)
+		: today;
+	const n = period === "Today" ? 1 : period === "7 days" ? 7 : 30;
+	const anchor = n === 1 ? today : end;
+	const rows = anchor
+		? days.filter((d) => d.date >= dateAt(anchor, n - 1) && d.date <= anchor)
+		: [];
+	const tokens = (list: typeof rows) =>
+		sum(list.flatMap((d) => d.models.map((m) => total(m.tokens))));
+	const points = Array.from({ length: anchor ? 84 : 0 }, (_, i) => {
+		const label = dateAt(anchor, 83 - i);
+		return { label, value: tokens(days.filter((d) => d.date === label)) };
+	});
+	const models = rows.flatMap((d) => d.models);
+	const prices = models
+		.map((m) => price(m.model, m.tokens))
+		.filter((x) => x !== null);
+	const value = sum(prices);
+	const night = !!now && (now.getHours() < 6 || now.getHours() >= 18);
+	const state = transition(
+		event,
+		offline,
+		night,
+		route === "dashboard" && !days.length,
+	);
+	const link = (path: string) => `/${path}${demo ? "?demo" : ""}`;
+	async function load(file: File) {
+		react("load");
+		try {
+			if (file.size > 10_000_000) throw Error();
+			const next = snapshot.parse(JSON.parse(await file.text()));
+			if (demo) {
+				history.replaceState(null, "", location.pathname);
+				preview(false);
+			}
+			save(next);
+			notify(`Imported ${next.days.length} daily groups.`);
+			store("data", JSON.stringify(next));
+			react("import");
+		} catch (err) {
+			notify(
+				err instanceof DOMException
+					? "File permission denied."
+					: "Invalid snapshot. Choose an aggregate JSON export from TokenCat.",
+			);
+			react("error");
+		}
+	}
+	function clear() {
+		if (!confirm("Delete local TokenCat usage and settings in this browser?"))
+			return;
+		try {
+			for (const key of ["mode", "level", "theme", "data"])
+				localStorage.removeItem(`tc:${key}`);
+			sessionStorage.removeItem("cat-lines");
+			sessionStorage.removeItem("sound");
+			location.assign("/dashboard");
+		} catch {
+			notify("Storage permission denied.");
+		}
+	}
+	function download() {
+		const url = URL.createObjectURL(
+			new Blob([JSON.stringify(data)], { type: "application/json" }),
+		);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = "usage.local.json";
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	}
+	function beep() {
+		const a = new AudioContext(),
+			o = a.createOscillator(),
+			g = a.createGain();
+		o.type = "square";
+		o.frequency.value = 520;
+		g.gain.value = 0.035;
+		o.connect(g);
+		g.connect(a.destination);
+		o.start();
+		o.stop(a.currentTime + 0.08);
+		o.onended = () => void a.close();
+	}
+	const controls = (
+		<div className="row">
+			<input
+				hidden
+				ref={input}
+				type="file"
+				accept="application/json"
+				onChange={(e) => {
+					const file = e.target.files?.[0];
+					if (file) void load(file);
+					e.target.value = "";
+				}}
+			/>
+			<button
+				className="primary"
+				type="button"
+				onClick={() => input.current?.click()}
+			>
+				↑ Import JSON
+			</button>
+			{data && !demo && (
+				<button type="button" onClick={download}>
+					Export
+				</button>
+			)}
+			{!data && <a href="/dashboard?demo">Try demo</a>}
+		</div>
+	);
+	const world = (
+		<World
+			state={state}
+			react={(e) => {
+				react(e);
+				if (sound) beep();
+			}}
+		/>
+	);
+	const report = (
+		<PixelPanel title="Footprint coverage">
+			<p>Water, energy &amp; carbon · unavailable</p>
+			<PixelProgressBar value={impact("agent").coverage} />
+			<p>
+				{data ? "0% applicable factors for agent records" : "No usage imported"}{" "}
+				· No water-per-token conversion.
+			</p>
+			{route === "environment" ? (
+				<>
+					<button
+						type="button"
+						aria-expanded={water}
+						onClick={() => {
+							showWater(!water);
+							react("water");
+						}}
+					>
+						Water details
+					</button>
+					{water && (
+						<p>
+							Direct cooling consumption only. Indirect consumption and
+							withdrawal unavailable.
+						</p>
+					)}
+					<h3>Research reference only</h3>
+					<p>
+						{reference.provider} · {reference.workload} · {reference.directMl}{" "}
+						mL · {reference.wh} Wh · {reference.gCO2e} g CO₂e
+					</p>
+					<p>
+						{reference.method}. {reference.boundary} {reference.limitations}
+					</p>
+					<a href={reference.source}>Google · {reference.published}</a>
+				</>
+			) : (
+				<a href={link("environment")}>Read methodology →</a>
+			)}
+		</PixelPanel>
+	);
+	const breakdown = (
+		<>
+			<PixelPanel title="Provider log">
+				{providers.map((p) => {
+					const list = rows.filter((d) => d.provider === p);
+					return (
+						<div className="pair" key={p}>
+							<span>{p}</span>
+							<b>
+								{list.length ? `${fmt(tokens(list))} tokens` : "No records"}
+							</b>
+						</div>
+					);
+				})}
+				<p>Imported snapshots only · live sync planned</p>
+				<a href={link("connect")}>Collector setup →</a>
+			</PixelPanel>
+			<PixelPanel title="Model log">
+				{models.length ? (
+					[...new Set(models.map((m) => m.model))].map((m) => (
+						<div key={m} className="pair">
+							<span>{m}</span>
+							<b>
+								{fmt(
+									sum(
+										models
+											.filter((x) => x.model === m)
+											.map((x) => total(x.tokens)),
+									),
+								)}
+							</b>
+						</div>
+					))
+				) : (
+					<p>No models recorded in this period.</p>
+				)}
+				{(["input", "output", "cached", "reasoning"] as const).map((k) => (
+					<div className="pair" key={k}>
+						<span>{k}</span>
+						<b>{fmt(sum(models.map((x) => x.tokens[k])))}</b>
+					</div>
+				))}
+			</PixelPanel>
+		</>
+	);
+	const isReport = route === "dashboard" || route === "stats";
+	return (
+		<div className={dark ? "game dark" : "game"}>
+			<header>
+				<a className="brand" href={link("")}>
+					<PixelAvatar />
+					TokenCat
+				</a>
+				<nav>
+					{nav.map((path, i) => (
+						<a
+							key={path}
+							aria-current={path === route ? "page" : undefined}
+							href={link(path)}
+						>
+							{["HQ", "Stats", "Footprint", "Model Dex", "Settings"][i]}
+						</a>
+					))}
+				</nav>
+				<button
+					type="button"
+					aria-label="Toggle theme"
+					onClick={() => {
+						store("theme", dark ? "light" : "dark");
+						theme(!dark);
+					}}
+				>
+					{dark ? "☀" : "☾"}
+				</button>
+			</header>
+			<main>
+				{offline && (
+					<PixelToast>
+						Offline · local controls available on this page
+					</PixelToast>
+				)}
+				{demo && (
+					<aside>
+						SYNTHETIC DEMO · No real records <a href={`/${route}`}>Exit demo</a>
+					</aside>
+				)}
+				{route === "" ? (
+					<div className="landing">
+						<h1>
+							Artificial intelligence.
+							<br />
+							<em>Natural stupidity.</em>
+						</h1>
+						<p>
+							Track your prompts. Flex your brainrot. Question your life
+							choices.
+						</p>
+						<div className="row">
+							<a className="primary btn" href="/dashboard">
+								▶ Start tracking
+							</a>
+							<a className="btn" href="/dashboard?demo">
+								Explore demo
+							</a>
+						</div>
+						{world}
+						<div className="caption">
+							<span>◆ Local only · No account required</span>
+							<span>Room 01 · Dev sprites</span>
+						</div>
+					</div>
+				) : route === "dev/sprite-lab" ? (
+					<Lab />
+				) : (
+					<>
+						<div className="heading">
+							<h1>{titles[route]}</h1>
+							{(isReport || route === "connect") && controls}
+						</div>
+						{message && <PixelToast>{message}</PixelToast>}
+						{["dashboard", "pet", "environment"].includes(route) && (
+							<>
+								{world}
+								<PixelDialog>
+									<b>Mochi · {state}</b>
+									<span>{line || "Local mode"}</span>
+									<small>DEV ART</small>
+								</PixelDialog>
+							</>
+						)}
+						{isReport ? (
+							!days.length ? (
+								<PixelPanel title="No save data">
+									<p>
+										Import a TokenCat JSON snapshot to see your usage. Missing
+										records do not indicate inactivity.
+									</p>
+									<a href="/connect">Set up the local collector →</a>
+								</PixelPanel>
+							) : (
+								<>
+									<div className="heading">
+										<PixelTabs
+											items={["Today", "7 days", "30 days"]}
+											value={period}
+											onChange={range}
+										/>
+										<span>
+											Through {anchor} · {data?.timezone}
+										</span>
+									</div>
+									<div className="metrics">
+										{[
+											[
+												"Today · tokens",
+												fmt(tokens(days.filter((d) => d.date === today))),
+											],
+											["Agent tokens", fmt(tokens(rows))],
+											["Agent prompts", fmt(sum(rows.map((d) => d.prompts)))],
+											[
+												"API estimate",
+												value === null ? "—" : `$${value.toFixed(4)}`,
+											],
+										].map(([k, v]) => (
+											<div key={k}>
+												{k}
+												<strong>{v}</strong>
+											</div>
+										))}
+									</div>
+									<p>
+										Recorded groups only · — unavailable · browser prompts
+										unavailable · {fmt(sum(rows.map((d) => d.sessions)))}{" "}
+										session-days · USD estimate covers {prices.length}/
+										{models.length} model rows, not spending.
+									</p>
+									<div className="columns">
+										<PixelPanel title="Daily tokens">
+											<PixelChart points={points.slice(-n)} />
+											<PixelTooltip
+												text={points
+													.slice(-n)
+													.map((p) => `${p.label} · ${fmt(p.value)}`)
+													.join(" / ")}
+											>
+												Read daily values
+											</PixelTooltip>
+										</PixelPanel>
+										<PixelPanel title="12-week activity">
+											<PixelHeatmap points={points} />
+											<p>
+												Blank = unknown · peak{" "}
+												{fmt(
+													points.reduce<number | null>(
+														(max, p) =>
+															p.value === null
+																? max
+																: Math.max(max ?? 0, p.value),
+														null,
+													),
+												)}{" "}
+												tokens in 12 weeks
+											</p>
+										</PixelPanel>
+										{breakdown}
+										{report}
+										<PixelPanel title="Latest achievements">
+											<PixelBadge>Planned</PixelBadge>
+											<p>Exploration rewards arrive in milestone 5.</p>
+										</PixelPanel>
+									</div>
+								</>
+							)
+						) : route === "environment" ? (
+							report
+						) : route === "providers" ? (
+							<>
+								<p>Last 7 days in snapshot · no live connections</p>
+								<div className="columns">{breakdown}</div>
+								<p>
+									Claude Code and Codex CLI · supported formats. Codex Desktop ·
+									partial. Antigravity · experimental v2 cache. Browser adapters
+									· planned.
+								</p>
+							</>
+						) : route === "settings" ? (
+							<PixelPanel title="Local preferences">
+								<div className="row">
+									<label htmlFor="humor">
+										Humor{" "}
+										<PixelDropdown
+											id="humor"
+											value={mode}
+											onChange={(e) => {
+												choose(e.target.value);
+												store("mode", e.target.value);
+											}}
+										>
+											{modes.map((m) => (
+												<option key={m}>{m}</option>
+											))}
+										</PixelDropdown>
+									</label>
+									<label htmlFor="intensity">
+										Intensity{" "}
+										<PixelDropdown
+											id="intensity"
+											value={level}
+											onChange={(e) => {
+												intensity(+e.target.value);
+												store("level", e.target.value);
+											}}
+										>
+											<option value="0">Off</option>
+											<option value="1">Gentle</option>
+											<option value="2">Full</option>
+										</PixelDropdown>
+									</label>
+									<label>
+										<input
+											type="checkbox"
+											checked={sound}
+											onChange={() => {
+												if (!sound) beep();
+												sessionStorage.setItem("sound", sound ? "no" : "yes");
+												mute(!sound);
+											}}
+										/>{" "}
+										Room sound · this tab
+									</label>
+								</div>
+								<p>{line}</p>
+								<p>
+									Local storage lasts until cleared. Cloud sync and accounts are
+									planned.
+								</p>
+								<div className="row">
+									{data && !demo && (
+										<button type="button" onClick={download}>
+											Export JSON
+										</button>
+									)}
+									<button type="button" onClick={clear}>
+										Clear local data
+									</button>
+									<a href="/dev/sprite-lab">Sprite lab</a>
+								</div>
+							</PixelPanel>
+						) : route === "connect" ? (
+							<PixelPanel title="Local collector">
+								<p>
+									Run from the repository root. Replace DIR with the JSONL
+									directory you want to allow. Only use --consent if you agree
+									to local parsing.
+								</p>
+								<pre>
+									pnpm collect scan --consent --codex DIR --file
+									usage.local.json
+								</pre>
+								<p>
+									Use --claude DIR or --antigravity DIR for other adapters.
+									Import the resulting snapshot above. Each import replaces your
+									current browser save.
+								</p>
+								<a href={link("dashboard")}>Back to HQ</a>
+							</PixelPanel>
+						) : (
+							<p>
+								Planned ·{" "}
+								{route === "pet"
+									? "Companion progression"
+									: "No public data or accounts available yet."}
+							</p>
+						)}
+					</>
+				)}
+			</main>
+			<footer>
+				<span>TokenCat / Local edition</span>
+				<a href="/dev/sprite-lab">Sprite lab</a>
+				<a href="/connect">Collector guide</a>
+				{route === "" && <span>{line}</span>}
+			</footer>
+		</div>
+	);
+}

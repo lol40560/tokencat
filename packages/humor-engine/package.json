@@ -1,1 +1,5 @@
-{"name":"@tokencat/humor-engine","private":true,"type":"module"}
+{
+	"name": "@tokencat/humor-engine",
+	"private": true,
+	"type": "module"
+}

@@ -1,0 +1,17 @@
+export const titles: Record<string, string> = {
+	"": "TokenCat",
+	dashboard: "The Headquarters",
+	stats: "The Damage Report",
+	environment: "The Last Drop",
+	providers: "Model Dex",
+	settings: "Control Panel",
+	connect: "Connect Your Dependencies",
+	leaderboard: "Hall of Shame",
+	achievements: "Museum of Bad Decisions",
+	pet: "Emotional Support Cat",
+	friends: "Fellow NPCs",
+	profile: "Character Sheet",
+	public: "Public player profile",
+	wrapped: "Your Annual Damage",
+	"dev/sprite-lab": "Sprite lab",
+};

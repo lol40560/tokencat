@@ -11,3 +11,5 @@ playwright-report
 *.local.json
 .tokencat
 .DS_Store
+next-env.d.ts
+apps/web/public/art

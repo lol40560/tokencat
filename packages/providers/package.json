@@ -1,1 +1,5 @@
-{"name":"@tokencat/providers","private":true,"type":"module"}
+{
+	"name": "@tokencat/providers",
+	"private": true,
+	"type": "module"
+}

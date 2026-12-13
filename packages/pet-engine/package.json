@@ -1,1 +1,5 @@
-{"name":"@tokencat/pet-engine","private":true,"type":"module"}
+{
+	"name": "@tokencat/pet-engine",
+	"private": true,
+	"type": "module"
+}

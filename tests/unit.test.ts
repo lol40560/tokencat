@@ -1,55 +1,148 @@
-import {it,expect} from 'vitest'
-import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import {spawnSync} from 'node:child_process'
-import {adapter} from '../packages/providers'
-import {aggregate,total,price} from '../packages/core'
-import {snapshot} from '../packages/shared'
-import {impact} from '../packages/environment-engine'
-const timestamp='2026-01-01T16:30:00Z'
-const meta={type:'session_meta',payload:{id:'secret'}}
-const event=(n:number)=>({type:'event_msg',timestamp,payload:{type:'token_count',info:{total_token_usage:{input_tokens:n,output_tokens:n,cached_input_tokens:1,reasoning_output_tokens:1}}}})
-const lines=[meta,{type:'turn_context',payload:{model:'gpt-5-mini'}},event(5),event(5),event(7),{type:'event_msg',timestamp,payload:{type:'user_message',message:'secret'}}].map(x=>JSON.stringify(x))
-it('deduplicates cumulative records, copies and subsets across midnight',()=>{
-const a=adapter('Codex');lines.forEach(a.line)
-const {events}=a.result()
-const [d]=aggregate([...events,...events],'Asia/Taipei').days
-expect(d).toMatchObject({date:'2026-01-02',sessions:1,prompts:1})
-expect(total(d.models[0].tokens)).toBe(14)
-expect(price(d.models[0].model,d.models[0].tokens)).toBeCloseTo(0.000015525,9)
-})
-it('preserves unavailable metrics, filters unknown model and tool results',()=>{
-const a=adapter('Claude Code')
-for(const usage of [{input_tokens:3,output_tokens:4},{input_tokens:3,output_tokens:5}])a.line(JSON.stringify({timestamp,type:'assistant',sessionId:'secret',message:{id:'x',model:'secret',usage}}))
-a.line(JSON.stringify({timestamp,type:'user',uuid:'abc',sessionId:'secret',message:{content:[{type:'tool_result'}]}}))
-expect(aggregate(a.result().events,'UTC').days[0]).toMatchObject({prompts:null,models:[{model:'Unknown',tokens:{input:null,output:5}}]})
-})
-it('includes Claude cache creation and reads once',()=>{
-const a=adapter('Claude Code')
-a.line(JSON.stringify({timestamp,type:'assistant',sessionId:'s',message:{id:'m',usage:{input_tokens:1,output_tokens:2,cache_read_input_tokens:3,cache_creation_input_tokens:4}}}))
-expect(a.result().events[0].tokens?.input).toBe(8)
-})
-it('only accepts identifiable v2 Antigravity rows',()=>{
-const a=adapter('Antigravity')
-for(const v of [1,2])a.line(JSON.stringify({type:'usage',sessionId:'s',responseId:'r',timestamp:Date.parse(timestamp),v,input:4,cacheRead:3,cacheWrite:2,output:5,reasoning:6}))
-expect(a.result()).toMatchObject({invalid:1,events:[{tokens:{input:9,output:11}}]})
-})
-it('rejects extra fields and unsupported factors',()=>{
-expect(snapshot.safeParse({version:1,days:[],timezone:'UTC',prompt:'x'}).success).toBe(false)
-expect(impact('agent').directMl).toBeNull()
-})
-it('gates access, ignores damaged lines, rescans incrementally and exports sanitized JSON',()=>{
-const dir=mkdtempSync(join(tmpdir(),'tc-'))
-const run=(...args:string[])=>spawnSync(process.execPath,['--import','tsx','apps/collector/index.ts',...args],{encoding:'utf8',env:{...process.env,TOKENCAT_HOME:dir}})
-const scan=['scan','--codex',dir]
-expect(run(...scan).status).toBe(2)
-expect(run(...scan,'--consent').status).toBe(1)
-writeFileSync(join(dir,'secret.jsonl'),[...lines,'{'].join('\n'))
-expect(run(...scan,'--consent','--queue').stdout).toContain('invalid: 1')
-expect(readFileSync(join(dir,'pending.json'),'utf8')).not.toContain('secret')
-expect(run(...scan,'--consent').stdout).toContain('reused: 1')
-const args=['--file',join(dir,'out.json')]
-expect(run('export',...args).status).toBe(0)
-expect(run('import',...args).status).toBe(0)
-},20000)
+import { it, expect } from "vitest";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { adapter } from "../packages/providers";
+import { aggregate, total, price } from "../packages/core";
+import { snapshot } from "../packages/shared";
+import { impact } from "../packages/environment-engine";
+const timestamp = "2026-01-01T16:30:00Z";
+const meta = { type: "session_meta", payload: { id: "secret" } };
+const event = (n: number) => ({
+	type: "event_msg",
+	timestamp,
+	payload: {
+		type: "token_count",
+		info: {
+			total_token_usage: {
+				input_tokens: n,
+				output_tokens: n,
+				cached_input_tokens: 1,
+				reasoning_output_tokens: 1,
+			},
+		},
+	},
+});
+const lines = [
+	meta,
+	{ type: "turn_context", payload: { model: "gpt-5-mini" } },
+	event(5),
+	event(5),
+	event(7),
+	{
+		type: "event_msg",
+		timestamp,
+		payload: { type: "user_message", message: "secret" },
+	},
+].map((x) => JSON.stringify(x));
+it("deduplicates cumulative records, copies and subsets across midnight", () => {
+	const a = adapter("Codex");
+	lines.forEach(a.line);
+	const { events } = a.result();
+	const [d] = aggregate([...events, ...events], "Asia/Taipei").days;
+	expect(d).toMatchObject({ date: "2026-01-02", sessions: 1, prompts: 1 });
+	expect(total(d.models[0].tokens)).toBe(14);
+	expect(price(d.models[0].model, d.models[0].tokens)).toBeCloseTo(
+		0.000015525,
+		9,
+	);
+});
+it("preserves unavailable metrics, filters unknown model and tool results", () => {
+	const a = adapter("Claude Code");
+	for (const usage of [
+		{ input_tokens: 3, output_tokens: 4 },
+		{ input_tokens: 3, output_tokens: 5 },
+	])
+		a.line(
+			JSON.stringify({
+				timestamp,
+				type: "assistant",
+				sessionId: "secret",
+				message: { id: "x", model: "secret", usage },
+			}),
+		);
+	a.line(
+		JSON.stringify({
+			timestamp,
+			type: "user",
+			uuid: "abc",
+			sessionId: "secret",
+			message: { content: [{ type: "tool_result" }] },
+		}),
+	);
+	expect(aggregate(a.result().events, "UTC").days[0]).toMatchObject({
+		prompts: null,
+		models: [{ model: "Unknown", tokens: { input: null, output: 5 } }],
+	});
+});
+it("includes Claude cache creation and reads once", () => {
+	const a = adapter("Claude Code");
+	a.line(
+		JSON.stringify({
+			timestamp,
+			type: "assistant",
+			sessionId: "s",
+			message: {
+				id: "m",
+				usage: {
+					input_tokens: 1,
+					output_tokens: 2,
+					cache_read_input_tokens: 3,
+					cache_creation_input_tokens: 4,
+				},
+			},
+		}),
+	);
+	expect(a.result().events[0].tokens?.input).toBe(8);
+});
+it("only accepts identifiable v2 Antigravity rows", () => {
+	const a = adapter("Antigravity");
+	for (const v of [1, 2])
+		a.line(
+			JSON.stringify({
+				type: "usage",
+				sessionId: "s",
+				responseId: "r",
+				timestamp: Date.parse(timestamp),
+				v,
+				input: 4,
+				cacheRead: 3,
+				cacheWrite: 2,
+				output: 5,
+				reasoning: 6,
+			}),
+		);
+	expect(a.result()).toMatchObject({
+		invalid: 1,
+		events: [{ tokens: { input: 9, output: 11 } }],
+	});
+});
+it("rejects extra fields and unsupported factors", () => {
+	expect(
+		snapshot.safeParse({ version: 1, days: [], timezone: "UTC", prompt: "x" })
+			.success,
+	).toBe(false);
+	expect(impact("agent").directMl).toBeNull();
+});
+it("gates access, ignores damaged lines, rescans incrementally and exports sanitized JSON", () => {
+	const dir = mkdtempSync(join(tmpdir(), "tc-"));
+	const run = (...args: string[]) =>
+		spawnSync(
+			process.execPath,
+			["--import", "tsx", "apps/collector/index.ts", ...args],
+			{ encoding: "utf8", env: { ...process.env, TOKENCAT_HOME: dir } },
+		);
+	const scan = ["scan", "--codex", dir];
+	expect(run(...scan).status).toBe(2);
+	expect(run(...scan, "--consent").status).toBe(1);
+	writeFileSync(join(dir, "secret.jsonl"), [...lines, "{"].join("\n"));
+	expect(run(...scan, "--consent", "--queue").stdout).toContain("invalid: 1");
+	expect(readFileSync(join(dir, "pending.json"), "utf8")).not.toContain(
+		"secret",
+	);
+	expect(run(...scan, "--consent").stdout).toContain("reused: 1");
+	const args = ["--file", join(dir, "out.json")];
+	expect(run("export", ...args).status).toBe(0);
+	expect(run("import", ...args).status).toBe(0);
+}, 20000);
