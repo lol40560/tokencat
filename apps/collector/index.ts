@@ -52,7 +52,7 @@ async function run() {
 		cache = join(root, "cache-v1.json");
 	if (v.help || !cmd) {
 		console.log(
-			"Local only. discover | scan --consent [--codex DIR] [--claude DIR] [--antigravity DIR] [--tz ZONE] [--file NEW.local.json] [--queue]\nRead all plain JSONL under selected roots. With no flags, use configured CODEX_HOME and CLAUDE_CONFIG_DIR.\nimport | export --file FILE · doctor · clear --yes",
+			"Local only. discover | scan | audit --consent [--codex DIR] [--claude DIR] [--antigravity DIR] [--tz ZONE] [--file NEW.local.json] [--queue]\nRead all plain JSONL under selected roots. With no flags, use configured CODEX_HOME and CLAUDE_CONFIG_DIR.\nimport | export --file FILE · doctor · clear --yes",
 		);
 		return;
 	}
@@ -83,7 +83,7 @@ async function run() {
 			writeFileSync(v.file, JSON.stringify(data), { mode: 0o600, flag: "wx" });
 		return;
 	}
-	if (!v.consent || !["discover", "scan"].includes(cmd)) {
+	if (!v.consent || !["discover", "scan", "audit"].includes(cmd)) {
 		console.error(
 			"Specify scan or discover with --consent and --codex DIR, --claude DIR or --antigravity DIR. Local JSONL only.",
 		);
@@ -114,7 +114,10 @@ async function run() {
 				? JSON.parse(readFileSync(cache, "utf8"))
 				: {},
 		next: Cache = {};
-	let reused = 0;
+	let reused = 0,
+		unavailable = false;
+	const audits: ReturnType<ReturnType<typeof adapter>["audit"]>[] = [];
+
 	for (const [provider, dir] of sources) {
 		if (
 			explicit &&
@@ -126,15 +129,17 @@ async function run() {
 		)
 			continue;
 		if (!dir || !existsSync(dir) || !lstatSync(dir).isDirectory()) {
+			if (dir) unavailable = true;
 			console.log(provider, "Unavailable");
 			continue;
 		}
 		const list = [...files(dir)];
+		if (!list.length) unavailable = true;
 		console.log(provider, list.length, "JSONL candidates");
 		if (cmd === "discover") continue;
 		for (const f of list) {
 			const s = lstatSync(f),
-				key = hash([2, provider, resolve(f), s.size, s.ctimeMs, s.ino]);
+				key = hash([4, provider, resolve(f), s.size, s.ctimeMs, s.ino]);
 			if (old[key]) {
 				next[key] = old[key];
 				reused++;
@@ -146,7 +151,9 @@ async function run() {
 				crlfDelay: Infinity,
 			}))
 				if (line.trim()) parser.line(line);
-			next[key] = parser.result();
+			const result = parser.result();
+			if (cmd === "audit" && provider === "Codex") audits.push(parser.audit());
+			next[key] = result;
 		}
 	}
 	if (cmd === "discover") return;
@@ -154,11 +161,79 @@ async function run() {
 		Object.values(next).flatMap((x) => x.events),
 		timezone,
 	);
+	if (unavailable || Object.values(next).some((x) => x.invalid))
+		result.incomplete = true;
+	snapshot.parse(JSON.parse(JSON.stringify(result)));
 	console.log({
 		reused,
 		invalid: Object.values(next).reduce((n, x) => n + x.invalid, 0),
 		dailyGroups: result.days.length,
 	});
+	if (cmd === "audit") {
+		const events = Object.values(next).flatMap((x) => x.events);
+		if (audits.length)
+			for (const client of ["CLI", "Desktop", "Unclassified"]) {
+				const group = audits.filter((x) => x.client === client);
+				console.log(client, {
+					hints: [...new Set(group.flatMap((g) => [...g.hints]))],
+					issues: group.reduce<Record<string, number>>((stats, g) => {
+						for (const [key, value] of Object.entries(g.issues))
+							stats[key] = (stats[key] ?? 0) + value;
+						return stats;
+					}, {}),
+					files: group.length,
+					duplicates: group.reduce((a, x) => a + x.duplicates, 0),
+					subagents: group.reduce((a, x) => a + x.subagents, 0),
+					forks: group.reduce((a, x) => a + x.forks, 0),
+					cumulative: group.reduce((a, x) => a + x.cumulativeRows, 0),
+				});
+			}
+		const counters = audits.flatMap((x) => [...x.last]);
+		const last = new Map(counters);
+		console.log({ duplicateSessionFiles: counters.length - last.size });
+		let mismatches = 0,
+			incomplete = 0;
+		for (const [id, expected] of last) {
+			const rows = events.filter((e) => e.session === id && e.tokens);
+			const tokens = [...new Map(rows.map((e) => [e.key, e.tokens])).values()];
+			if (
+				(["input", "output", "cached", "reasoning"] as const).some(
+					(k) => expected[k] === null || tokens.some((t) => t?.[k] == null),
+				)
+			) {
+				incomplete++;
+				continue;
+			}
+			if (
+				(["input", "output", "cached", "reasoning"] as const).some(
+					(k) =>
+						expected[k] !== null &&
+						tokens.reduce((a, t) => a + Number(t?.[k]), 0) !== expected[k],
+				)
+			)
+				mismatches++;
+		}
+		console.log({
+			sessionsChecked: last.size - incomplete,
+			incomplete,
+			mismatches,
+		});
+		for (const provider of new Set(events.map((e) => e.provider))) {
+			const rows = result.days.filter((d) => d.provider === provider),
+				models = rows.flatMap((d) => d.models);
+			console.log({
+				provider,
+				days: rows.length,
+				models: [...new Set(models.map((m) => m.model))],
+				fieldsPresent: (
+					["input", "output", "cached", "reasoning"] as const
+				).filter((k) => models.some((m) => m.tokens[k] !== null)),
+				duplicateEvents:
+					events.length - new Set(events.map((e) => e.provider + e.key)).size,
+			});
+		}
+		return;
+	}
 	if (!result.days.length) {
 		console.error("No compatible records. Existing snapshot retained.");
 		process.exitCode = 1;

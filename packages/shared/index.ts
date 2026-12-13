@@ -1,5 +1,11 @@
 import { z } from "zod";
-export const providers = ["Codex", "Claude Code", "Antigravity"] as const;
+export const providers = [
+	"Codex",
+	"Codex CLI",
+	"Codex Desktop",
+	"Claude Code",
+	"Antigravity",
+] as const;
 export type Provider = (typeof providers)[number];
 export const models = [
 	"gpt-5-mini",
@@ -54,6 +60,7 @@ export type Metrics = z.infer<typeof metrics>;
 const unique = (ids: string[]) => ids.length === new Set(ids).size;
 export const snapshot = z.strictObject({
 	version: z.literal(1),
+	incomplete: z.boolean().optional(),
 	timezone: z
 		.string()
 		.max(64)

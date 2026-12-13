@@ -478,6 +478,12 @@ export default function Game({ route }: { route: string }) {
 							<h1>{titles[route]}</h1>
 							{(isReport || route === "connect") && controls}
 						</div>
+						{data?.incomplete && (
+							<aside>
+								Incomplete snapshot · Some records were unavailable or rejected.
+								Check collector diagnostics.
+							</aside>
+						)}
 						{message && <PixelToast>{message}</PixelToast>}
 						{["dashboard", "pet", "environment"].includes(route) && (
 							<>
