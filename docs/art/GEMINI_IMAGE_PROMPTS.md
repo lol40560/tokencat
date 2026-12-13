@@ -46,7 +46,7 @@ Remaining 18 items:
 Save as `ach-<name>.png` in `assets/pixel-art/incoming/` -> outputs to `assets/pixel-art/achievements/<name>.png`.
 (Already done: `independent-thought.png`, `tokenmaxxer.png`, `hydrological-liability.png`; `completely-cooked.png` is P0 in `MANUAL_GENERATION_QUEUE.md`.)
 
-Remaining 12 achievements (attach `mascot_idle_raw.jpg` for cat ones):
+Remaining 12 achievements (attach `assets/pixel-art/reference/canonical_mascot_reference_original.jpg` for cat ones, preserving white fur, half-lidded deadpan eyes, purple collar #A395BB, and golden bell #D6B963):
 - `ach-ghost-employee.png`: tiny pixel ghost wearing a corporate red tie
 - `ach-model-infidelity.png`: two pixel broken hearts in damage-red (#B96F64)
 - `ach-silicon-insomnia.png`: crescent gold moon above a glowing retro CRT computer
@@ -86,7 +86,10 @@ Save as `faction-<slug>.png` in `assets/pixel-art/incoming/` -> outputs to `asse
 
 ## Batch 7 — Cosmetics (`32x32`, Transparent via `#FF00FF`)
 
-- **Wearable overlays** (attach `mascot_idle_raw.jpg` so anchor/head alignment matches; prompt: *draw ONLY the wearable item positioned for TokenCat's head/body on flat `#FF00FF` magenta*):
+- **Default equipped wearable layers (ALREADY PRODUCTION-READY)**:
+  - `assets/pixel-art/cosmetics/wearables/collar-purple.png` (`32×32`, official default purple collar)
+  - `assets/pixel-art/cosmetics/wearables/bell-gold.png` (`32×32`, official default golden bell)
+- **Additional replaceable wearable overlays** (attach `assets/pixel-art/reference/canonical_mascot_reference_original.jpg` so anchor/head/neck alignment matches `mascot_idle_base.png`; prompt: *draw ONLY the wearable item positioned for canonical TokenCat's 32x32 frame on flat `#FF00FF` magenta so it layers cleanly over the base cat*):
   `cosmetic-wizard-hat.png`, `cosmetic-crown.png`, `cosmetic-sunglasses.png`, `cosmetic-developer-hoodie.png`, `cosmetic-corporate-tie.png`, `cosmetic-spacesuit.png`, `cosmetic-tin-foil-hat.png`, `cosmetic-headphones.png`, `cosmetic-water-bottle.png`, `cosmetic-tiny-laptop.png`, `cosmetic-golden-gpu.png`, `cosmetic-newspaper.png`.
 - **Room decorations** (`32x32` standalone props on `#FF00FF`):
   `cosmetic-cat-bed.png`, `cosmetic-retro-television.png`, `cosmetic-potted-plant.png`, `cosmetic-arcade-machine.png`.
@@ -95,7 +98,7 @@ Save as `faction-<slug>.png` in `assets/pixel-art/incoming/` -> outputs to `asse
 
 ## Batch 8 — Brand Assets (No Embedded Text)
 
-Generate with TokenCat reference attached (`mascot_idle_raw.jpg`), keeping generous clean negative space for HTML/engineering typography:
+Generate with **`assets/pixel-art/reference/canonical_mascot_reference_original.jpg`** attached (preserving canonical white fur, half-lidded deadpan eyes, purple collar, and golden bell), keeping generous clean negative space for HTML/engineering typography:
 - `brand-app-icon.png` (1:1), `brand-favicon-mascot.png` (1:1), `brand-logo-mascot.png` (1:1)
 - `brand-hero-artwork.png` (16:9), `brand-github-social-bg.png` (16:9), `brand-og-bg.png` (16:9)
 - `brand-ai-wrapped-bg.png` (9:16 vertical), `brand-profile-bg.png` (16:9)

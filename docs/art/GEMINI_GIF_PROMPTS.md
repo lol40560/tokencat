@@ -1,78 +1,69 @@
-# TokenCat — Gemini Animated GIF Prompt Pack (GIF-First Workflow)
+# TokenCat — Gemini Animated GIF Prompt Pack (Canonical GIF-First Workflow)
 
 Copy-paste these prompts directly into the Gemini consumer web app.
-- For **all mascot animations**, attach `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg` as the reference image.
+- For **all mascot animations**, attach **`assets/pixel-art/reference/canonical_mascot_reference_original.jpg`** as the reference image.
+- **Canonical Lock**: Every prompt below preserves the approved **white/ivory fur (`#EDEBD6`), half-lidded deadpan eyes, inverted-T mouth, pink/rose inner ears, purple collar (`#A395BB`), golden bell (`#D6B963`), body proportions, and silhouette**.
 - Download each generated GIF, rename it to the exact **Target filename**, place it in `assets/pixel-art/incoming/`, and run:
 
 ```bash
 python3 assets/pixel-art/tools/process_assets.py import
 ```
+*(Both flat `#FF00FF` magenta and canonical `#9DBFCC` blue backdrops are automatically removed by `process_assets.py`, including soft paw shadows.)*
 
 ---
 
-## Global Style Suffix (Already Embedded in Prompts)
-- Palette: `#30372B` outline, `#EDEBD6` warm paper, `#FAF8EE` ivory fur, `#E5A9A9` pink inner ears, `#BBCB9D` game green, `#77915C` forest green, `#9DBFCC` water blue, `#B96F64` damage red, `#D6B963` gold, `#A395BB` rare purple.
-- Background: Solid flat bright magenta (`#FF00FF`) for clean chroma extraction.
-- Hard pixel edges only, no antialiasing, no gradients, no text, no ground shadow.
+## Part A — Canonical Mascot Animations (`32x32` per frame)
 
----
-
-## Part A — Mascot Animations (`32x32` per frame)
-
-### 1. `cat-sleeping` (P2 | 4 frames @ 3 FPS | Loop: Yes)
-- **Asset ID**: `cat-sleeping` | **Target filename**: `cat-sleeping.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: Curled/seated snoozing cat, rhythmic gentle breathing rise/fall, floating pixel sleep bubble (no letters).
+### 1. `cat-blink` (P1 | 4 frames @ 8 FPS | Loop: Occasional)
+- **Target filename**: `cat-blink.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `128x32`
+- **Acceptance**: Identical body, purple collar, golden bell, and baseline across all 4 frames; only half-lidded eyes blink fully shut to flat 1px lines and reopen.
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat sleeping peacefully with closed happy-line eyes, slow gentle 1-pixel breathing rise and fall, and a tiny water-blue (#9DBFCC) pixel sleep bubble expanding and shrinking. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no letters or Z text, no gradients, no antialiasing, no ground shadow.
+> Using the EXACT front-facing canonical TokenCat from the attached reference sheet (do NOT redesign: preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, inverted-T mouth, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B, exact proportions and silhouette), create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat doing a deadpan blink: half-lidded open, nearly closed, fully closed flat horizontal pixel lines, back to half-lidded open. Keep body completely still on a solid flat background (#9DBFCC or #FF00FF), 32x32 pixel-art grid, hard pixel edges only, no camera movement, no gradients, no antialiasing, no text.
 
-### 2. `cat-confused` (P2 | 4 frames @ 4 FPS | Loop: Yes)
-- **Asset ID**: `cat-confused` | **Target filename**: `cat-confused.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: Slight head tilt left-right with tiny purple pixel question mark icon bobbing above ear.
+### 2. `cat-walk` (P1 | 8 frames @ 8 FPS | Loop: Yes)
+- **Target filename**: `cat-walk.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `256x32`
+- **Acceptance**: Matches View 2 (left-facing side profile) of canonical reference with purple collar, golden bell, half-lidded eye, and upright curled tail; clean in-place 8-frame walk cycle.
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat looking confused, tilting its head slightly side to side with one ear angled and a small rare-purple (#A395BB) pixel "?" bubble bobbing gently above. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no ground shadow.
+> Using the EXACT side-profile canonical TokenCat (second view from left) in the attached reference sheet (do NOT redesign: preserve white/ivory fur #EDEBD6, half-lidded deadpan eye, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B, short curled tail, exact proportions and silhouette), create a seamless 8-frame retro 8-bit pixel-art walk-cycle animated GIF of TokenCat walking in place facing left. Subtle 1-pixel body bob, alternating paws, tiny bell swing. Solid flat background (#9DBFCC or #FF00FF), fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no scrolling background, no gradients, no antialiasing, no text.
 
-### 3. `cat-celebrating` (P2 | 6 frames @ 10 FPS | Loop: Once)
-- **Asset ID**: `cat-celebrating` | **Target filename**: `cat-celebrating.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `192x32` | **Acceptance**: Joyful hop with raised paws and 2–3 gold/green pixel confetti dots; lands cleanly on baseline.
+### 3. `cat-cooked` (P1 | 6 frames @ 8 FPS | Loop: Yes)
+- **Target filename**: `cat-cooked.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `192x32`
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a 6-frame retro 8-bit pixel-art animated GIF of TokenCat celebrating: raising both front paws, doing a small joyful hop in place with tiny gold (#D6B963) and game-green (#BBCB9D) pixel confetti sparkles, and landing back on the exact baseline. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text, no ground shadow.
+> Using the EXACT front-facing canonical TokenCat from the attached reference sheet (do NOT redesign: preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a seamless 6-frame retro 8-bit pixel-art animated GIF of TokenCat sitting completely unbothered while muted damage-red (#B96F64) and gold (#D6B963) pixel flames flicker behind and around it. Solid flat #FF00FF magenta background, fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing, no text.
 
-### 4. `cat-touch-grass` (P2 | 4 frames @ 4 FPS | Loop: Yes)
-- **Asset ID**: `cat-touch-grass` | **Target filename**: `cat-touch-grass.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: TokenCat gently patting a tiny tuft of game-green/forest-green grass with its paw.
+### 4. `cat-error` (P1 | 6 frames @ 8 FPS | Loop: Once)
+- **Target filename**: `cat-error.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `192x32`
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat sitting deadpan while gently reaching one paw down to pat a tiny tuft of green pixel grass (#BBCB9D / #77915C) in front of it. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text, no ground shadow.
+> Using the EXACT front-facing canonical TokenCat from the attached reference sheet (do NOT redesign: preserve white/ivory fur #EDEBD6, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a 6-frame retro 8-bit pixel-art animated GIF of TokenCat experiencing a brief system error: 1-pixel horizontal glitch shiver, brief deadpan X-eye flicker, and a tiny red (#B96F64) pixel exclamation spark above its head before returning to half-lidded deadpan. Solid flat #FF00FF magenta background, fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no text letters, no gradients, no antialiasing.
 
-### 5. `cat-philosophical` (P2 | 4 frames @ 3 FPS | Loop: Yes)
-- **Asset ID**: `cat-philosophical` | **Target filename**: `cat-philosophical.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: Thousand-yard existential stare upward, subtle slow tail sway, tiny floating thought dot.
+### 5. `cat-sleeping` (P2 | 4 frames @ 3 FPS | Loop: Yes)
+- **Target filename**: `cat-sleeping.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `128x32`
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat gazing upward in deep existential contemplation with a deadpan stare, tiny paw under chin, slow tail sway, and a tiny floating pale-paper thought dot above. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text, no ground shadow.
+> Using the EXACT canonical TokenCat from the attached reference sheet (preserve white/ivory fur #EDEBD6, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat sleeping peacefully with closed flat-line eyes, gentle 1-pixel breathing rise/fall, and a tiny water-blue (#9DBFCC) pixel sleep bubble expanding and shrinking (no Z letters). Solid flat #FF00FF magenta background, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing.
 
-### 6. `cat-crying` (P3 | 4 frames @ 6 FPS | Loop: Yes)
-- **Asset ID**: `cat-crying` | **Target filename**: `cat-crying.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: Deadpan cat with two animated water-blue (#9DBFCC) pixel tear streams.
+### 6. `cat-confused` (P2 | 4 frames @ 4 FPS | Loop: Yes)
+- **Target filename**: `cat-confused.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `128x32`
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat with a deadpan face as comical waterfalls of water-blue (#9DBFCC) pixel tears stream down from both eyes. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text, no ground shadow.
+> Using the EXACT canonical TokenCat from the attached reference sheet (preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat tilting its head slightly with one ear angled and a small rare-purple (#A395BB) pixel "?" icon bobbing gently above. Solid flat #FF00FF magenta background, fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing.
 
-### 7. `cat-sunglasses` (P3 | 4 frames @ 6 FPS | Loop: Once)
-- **Asset ID**: `cat-sunglasses` | **Target filename**: `cat-sunglasses.gif` | **Destination**: `assets/pixel-art/sprites/`
-- **Required reference**: `assets/pixel-art/raw/mascot/mascot_idle_raw.jpg`
-- **Target dimensions**: `128x32` | **Acceptance**: Dark pixel sunglasses drop onto eyes with a crisp 1-pixel white glint sweep.
+### 7. `cat-celebrating` (P2 | 6 frames @ 10 FPS | Loop: Once)
+- **Target filename**: `cat-celebrating.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `192x32`
 - **Prompt**:
-> Using the exact white pixel-art cat from the attached reference image, create a 4-frame retro 8-bit pixel-art animated GIF of dark pixel sunglasses dropping onto TokenCat's eyes followed by a crisp white pixel glint across the lenses. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text, no ground shadow.
+> Using the EXACT canonical TokenCat from the attached reference sheet (preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a 6-frame retro 8-bit pixel-art animated GIF of TokenCat doing a small deadpan celebratory hop with raised front paws and tiny gold (#D6B963) and game-green (#BBCB9D) pixel confetti sparkles, landing cleanly back on the baseline. Solid flat #FF00FF magenta background, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing, no text.
 
-### 8. `cat-ghost` / `cat-robot` / `cat-server-admin` (P3 | 4 frames each | Loop: Yes)
-- **Target filenames**: `cat-ghost.gif`, `cat-robot.gif`, `cat-server-admin.gif` (drop into `assets/pixel-art/incoming/`)
-- **Destination**: `assets/pixel-art/sprites/` | **Dimensions**: `128x32` each
-- **Prompt template**:
-> Using the exact white pixel-art cat from the attached reference image, create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat as [GHOST: translucent pale-purple #A395BB ghostly floating cat bobbing up and down | ROBOT: metallic paper-and-green #EDEBD6/#BBCB9D robotic TokenCat with blinking gold antenna | SERVER ADMIN: TokenCat wearing tiny headset and holding a blinking green/red server cable]. Solid flat bright magenta (#FF00FF) background, 32x32 pixel-art grid, dark olive-black 1px outline (#30372B), no gradients, no antialiasing, no text.
+### 8. `cat-touch-grass` (P2 | 4 frames @ 4 FPS | Loop: Yes)
+- **Target filename**: `cat-touch-grass.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `128x32`
+- **Prompt**:
+> Using the EXACT canonical TokenCat from the attached reference sheet (preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat sitting deadpan while gently patting a tiny tuft of green pixel grass (#BBCB9D/#77915C) in front of its paw. Solid flat #FF00FF magenta background, fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing, no text.
+
+### 9. `cat-philosophical` (P2 | 4 frames @ 3 FPS | Loop: Yes)
+- **Target filename**: `cat-philosophical.gif` | **Destination**: `assets/pixel-art/sprites/` | **Size**: `128x32`
+- **Prompt**:
+> Using the EXACT canonical TokenCat from the attached reference sheet (preserve white/ivory fur #EDEBD6, half-lidded deadpan eyes, purple collar #A395BB, golden bell #D6B963, dark olive-black 1px outline #30372B), create a seamless 4-frame retro 8-bit pixel-art animated GIF of TokenCat staring upward in existential contemplation with slow tail sway and a tiny floating thought dot above. Solid flat #FF00FF magenta background, fixed baseline, 32x32 pixel-art grid, hard pixel edges only, no gradients, no antialiasing, no text.
+
+### 10. Additional Mascot States (`cat-crying`, `cat-sunglasses`, `cat-ghost`, `cat-robot`, `cat-server-admin`)
+- Attach `canonical_mascot_reference_original.jpg` and preserve the exact canonical silhouette, half-lidded eyes, purple collar (`#A395BB`), and golden bell (`#D6B963`).
+- Save as `cat-crying.gif` (4f@6fps), `cat-sunglasses.gif` (4f@6fps), `cat-ghost.gif` (4f@4fps), `cat-robot.gif` (4f@6fps), `cat-server-admin.gif` (4f@6fps) in `assets/pixel-art/incoming/`.
 
 ---
 

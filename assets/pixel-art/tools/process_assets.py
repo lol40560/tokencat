@@ -98,7 +98,7 @@ MASCOT_ANIM_SPECS: dict[str, dict[str, Any]] = {
 
 
 def remove_solid_background(img: Image.Image, tol: float = 90.0) -> Image.Image:
-    """Remove solid border background (e.g. #FF00FF magenta or uniform backdrop) via flood-fill + de-fringing."""
+    """Remove solid border background (#FF00FF magenta OR canonical #9DBFCC blue + paw shadow) via flood-fill."""
     rgba = img.convert("RGBA")
     arr = np.array(rgba, dtype=np.int16)
     h, w, _ = arr.shape
@@ -112,8 +112,16 @@ def remove_solid_background(img: Image.Image, tol: float = 90.0) -> Image.Image:
 
     corners = [arr[0, 0, :3], arr[0, w - 1, :3], arr[h - 1, 0, :3], arr[h - 1, w - 1, :3]]
     bg = np.median(corners, axis=0)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+
+    # Detect whether backdrop is canonical muted water-blue (~#9DBFCC) vs magenta/other
+    is_canonical_blue = (bg[2] - bg[0] >= 18) and (bg[1] - bg[0] >= 10) and (bg[0] > 110)
     dist = np.sqrt(np.sum((arr[:, :, :3] - bg) ** 2, axis=2))
-    is_bg = dist <= tol
+    if is_canonical_blue:
+        # Strip both muted blue backdrop AND soft cool blue-gray ground shadow under paws
+        is_bg = (dist <= 55.0) | ((b - r >= 14) & (g - r >= 6) & (r > 90) & (b > 120))
+    else:
+        is_bg = dist <= tol
 
     visited = np.zeros((h, w), dtype=bool)
     q: deque[tuple[int, int]] = deque()
@@ -137,28 +145,53 @@ def remove_solid_background(img: Image.Image, tol: float = 90.0) -> Image.Image:
     out = np.array(rgba, dtype=np.uint8)
     out[visited, 3] = 0
 
-    # Two-pass magenta JPEG halo de-fringe on border pixels
-    for _ in range(2):
-        r = out[:, :, 0].astype(np.int16)
-        g = out[:, :, 1].astype(np.int16)
-        b = out[:, :, 2].astype(np.int16)
-        a = out[:, :, 3]
-        is_trans = a == 0
-        near_trans = np.zeros_like(is_trans)
-        near_trans[1:, :] |= is_trans[:-1, :]
-        near_trans[:-1, :] |= is_trans[1:, :]
-        near_trans[:, 1:] |= is_trans[:, :-1]
-        near_trans[:, :-1] |= is_trans[:, 1:]
+    # Two-pass magenta JPEG halo de-fringe on border pixels (when not canonical blue)
+    if not is_canonical_blue:
+        for _ in range(2):
+            r = out[:, :, 0].astype(np.int16)
+            g = out[:, :, 1].astype(np.int16)
+            b = out[:, :, 2].astype(np.int16)
+            a = out[:, :, 3]
+            is_trans = a == 0
+            near_trans = np.zeros_like(is_trans)
+            near_trans[1:, :] |= is_trans[:-1, :]
+            near_trans[:-1, :] |= is_trans[1:, :]
+            near_trans[:, 1:] |= is_trans[:, :-1]
+            near_trans[:, :-1] |= is_trans[:, 1:]
 
-        mag_excess = np.minimum(r - g, b - g)
-        bright_mag = near_trans & (a > 0) & (mag_excess > 35) & ((r + b) > 220)
-        out[bright_mag, 3] = 0
-        dark_mag = near_trans & (a > 0) & (mag_excess > 20) & ((r + b) <= 220)
-        out[dark_mag, 0] = 0x30
-        out[dark_mag, 1] = 0x37
-        out[dark_mag, 2] = 0x2B
+            mag_excess = np.minimum(r - g, b - g)
+            bright_mag = near_trans & (a > 0) & (mag_excess > 35) & ((r + b) > 220)
+            out[bright_mag, 3] = 0
+            dark_mag = near_trans & (a > 0) & (mag_excess > 20) & ((r + b) <= 220)
+            out[dark_mag, 0] = 0x30
+            out[dark_mag, 1] = 0x37
+            out[dark_mag, 2] = 0x2B
 
     return Image.fromarray(out, "RGBA")
+
+
+def composite_cosmetic_layers(base_path: Path, overlay_paths: Sequence[Path], out_path: Path) -> Path:
+    """Composite modular wearable layers (e.g. collar-purple, bell-gold) onto a base sprite or horizontal sheet."""
+    base = Image.open(base_path).convert("RGBA")
+    result = base.copy()
+    fw = base.height  # assumes square frames (e.g. 32x32 or 32*N x 32)
+    n_frames = max(1, base.width // fw)
+
+    for ov_path in overlay_paths:
+        ov = Image.open(ov_path).convert("RGBA")
+        if ov.size == result.size:
+            result = Image.alpha_composite(result, ov)
+        elif ov.size == (fw, fw) and n_frames > 1:
+            tiled = Image.new("RGBA", result.size, (0, 0, 0, 0))
+            for i in range(n_frames):
+                tiled.paste(ov, (i * fw, 0), ov)
+            result = Image.alpha_composite(result, tiled)
+        else:
+            raise ValueError(f"Overlay {ov_path.name} size {ov.size} incompatible with base {result.size}")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    result.save(out_path, "PNG")
+    return out_path
 
 
 def quantize_to_palette(img: Image.Image, alpha_threshold: int = 128) -> Image.Image:
@@ -566,10 +599,18 @@ def main() -> int:
     p_imp.add_argument("--force", action="store_true", help="Overwrite existing production assets")
     p_imp.add_argument("--frames", type=int, default=None, help="Override target frame count for GIFs")
     sub.add_parser("validate", help="Validate all assets listed in manifest.json")
+    p_lay = sub.add_parser("layer", help="Composite modular cosmetic layers onto a base sprite or sheet")
+    p_lay.add_argument("base", type=Path, help="Base 32x32 sprite or horizontal sprite sheet")
+    p_lay.add_argument("overlays", type=Path, nargs="+", help="One or more 32x32 wearable overlay PNGs")
+    p_lay.add_argument("--out", type=Path, required=True, help="Output composited PNG path")
     args = parser.parse_args()
 
     if args.cmd == "import":
         return import_incoming(force=args.force, target_frames=args.frames)
+    elif args.cmd == "layer":
+        out_p = composite_cosmetic_layers(args.base, args.overlays, args.out)
+        print(f"[OK] Composited {len(args.overlays)} layer(s) onto {args.base.name} -> {out_p}")
+        return 0
     elif args.cmd == "validate":
         manifest = load_manifest()
         ok_count = 0
