@@ -1,0 +1,56 @@
+# TokenCat
+
+**Artificial intelligence. Natural stupidity.**
+
+Track your prompts. Flex your brainrot. Question your life choices.
+
+Local-first foundation, milestones 0–2. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
+
+## Start
+
+Use Node 24 and pnpm 12.14.0 from the repository root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Visit [the game](http://127.0.0.1:3000), [sample HQ](http://127.0.0.1:3000/dashboard?demo) or [sprite lab](http://127.0.0.1:3000/dev/sprite-lab). Interact with the cat, fireplace, window, plant, television or cup. Sound starts muted. The lab accepts temporary PNGs in memory.
+
+## Collect locally
+
+Only proceed if you agree to read all plain JSONL files recursively in the selected directories. Choose narrow trusted paths. Replace DIR below or combine multiple provider flags in one scan. Do not upload raw logs.
+
+```sh
+pnpm collect doctor
+pnpm collect discover --consent --codex DIR
+pnpm collect scan --consent --tz Asia/Taipei --codex DIR --claude OTHER_DIR --file usage.local.json
+```
+
+Remove flags you do not need. Antigravity requires an existing Tokscale v2 sessions cache via --antigravity DIR. If no provider flags are passed, discovery and scans consult only explicitly configured CODEX_HOME/sessions and CLAUDE_CONFIG_DIR/projects. Discovery lists counts without parsing contents. Each scan builds a replacement snapshot from the selected sources. Use a fresh output name. Existing exports are never overwritten.
+
+Open HQ → Import JSON and choose usage.local.json. Check the timezone, most recent day, recorded coverage and model rows. Demo data is isolated. Importing replaces the local save even from demo. Export from HQ or use the commands below.
+
+```sh
+pnpm collect export --file second.local.json
+pnpm collect import --file second.local.json
+pnpm collect clear --yes
+```
+
+The last command clears TokenCat's own CLI cache, pending snapshot and save only. Delete standalone exports separately. Use Settings for browser retention or deletion. TOKENCAT_HOME overrides the CLI storage directory. Scan with --queue to keep one replaceable offline snapshot. No sender exists. See [privacy](docs/PRIVACY.md).
+
+## Check
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm smoke
+pnpm assets
+```
+
+Stop dev before rebuilding in the same checkout. Smoke starts an isolated production server on loopback port 3489. Missing final artwork is expected until the [asset handoff](docs/ASSET_MANIFEST.md). No deployment, extension installation or cloud provisioning is part of setup.
+
+[Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Providers](docs/PROVIDER_SUPPORT.md) · [Metrics](docs/METRICS_METHODOLOGY.md) · [Design](docs/DESIGN_SYSTEM.md) · [Security](docs/SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [MIT](LICENSE)

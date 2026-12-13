@@ -1,0 +1,12 @@
+# Metrics v1
+Recorded totals are input + output. Cached reads are a subset of input. Reasoning is a subset of output. Codex cumulative counts are differenced within a session file. Repeated snapshots are ignored. Last-only events use timestamp and counts as a fallback identity. Decreasing counters are rejected. A truncated first snapshot can overstate one day. Identified forks and spawned threads are excluded to avoid replay, potentially undercounting new work. Only complete, chronological session files are supported.
+
+Claude input includes ordinary input, cache reads and creation. Repeated assistant IDs retain the last row. Antigravity v2 input includes reads and writes, output includes text and reasoning. Counters already normalized by upstream software cannot recover distinctions it discarded. A missing addend yields null. A prompt-only day cannot establish a token count. Unknown models collapse to Unknown. Sessions count distinct IDs per provider-day. Periods report session-days. Prompt counts are observed events only. Missing prompts are unknown. Session overlaps, synthetic tool wrappers and incomplete logs can affect counts.
+
+Today uses the export timezone. Rolling periods end at the newest recorded day, which may be historical. Only recorded rows contribute. Blank cells represent unavailable days. Total estimates cover only priced model rows. No extrapolation.
+
+## Price reference
+Historical standard text [GPT-5 mini API price](https://developers.openai.com/api/docs/models/gpt-5-mini) checked 2026-12-14. USD per million tokens equals 0.25 for uncached input, 0.025 for reads and 2 for output. Exact model match and complete input, cached and output fields required. Excludes service tiers, tools, subscriptions, taxes and discounts. An API-equivalent estimate cannot establish an invoice.
+
+## Environmental registry
+[Google Cloud, 21 August 2025](https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference), gemini-apps-2025-05-v1. The median Gemini Apps text prompt in May 2025 corresponded to 0.24 Wh, 0.03 g CO₂e and 0.26 mL of direct operational water consumption. Full inference serving includes hosts, idle capacity and facility overhead. Fleet-level intensities applied to a median do not measure individual requests. Consumption refers to water used up on site, distinct from total withdrawals. Indirect water unavailable. No factors apply to current agent records, so coverage is 0% and personal quantities are unknown. Never multiply the reference by coding tasks or tokens.

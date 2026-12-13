@@ -1,0 +1,6 @@
+# The window desk
+One cartridge, one setting. The landing page introduces Mochi at the desk. HQ reuses that room as a status view. Game controls use solid ink outlines, four-pixel offset shadows, compact keyboard focus outlines, flat surfaces and an integer spacing rhythm. Native buttons, links, details, checkboxes and selects preserve keyboard behavior. All meaningful counts have text equivalents. Unknown values use a dash and a legend.
+
+Use apps/web/app/game.css semantic foreground, surface, edge, tint and fill variables. Ink #30372B, Paper #EDEBD6, Green #BBCB9D, Forest #77915C, Water #9DBFCC, Damage #B96F64, Gold #D6B963, Rare #A395BB. Dark mode changes semantic tokens. Avoid body text in accent colors. Headings use Press Start 2P, labels use Pixelify Sans and longer copy uses system fonts. Both fonts ship locally from Fontsource under SIL OFL 1.1. See press-start-2p-OFL.txt and pixelify-sans-OFL.txt.
+
+packages/ui exports pixel primitives, charts and inventory. World draws integer logical coordinates with smoothing disabled. Four frames per cat pose, 5 FPS default, 30 Hz room tick, layered weather and particles. Hidden or offscreen rooms stop playback. Reduced motion freezes animation while preserving interactions. The lab supports still-frame checks. Never infer low use from missing logs. The companion responds to actual events and local wall time.
