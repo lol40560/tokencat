@@ -42,7 +42,88 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 ART_ROOT = REPO_ROOT / "assets" / "pixel-art"
 INCOMING_DIR = ART_ROOT / "incoming"
 RAW_INCOMING_DIR = ART_ROOT / "raw" / "incoming_originals"
+LEGACY_ARCHIVE_DIR = ART_ROOT / "raw" / "legacy_archive"
 MANIFEST_PATH = ART_ROOT / "manifest.json"
+
+
+def detect_file_signature(path: Path) -> str:
+    """Detect actual image format from magic bytes rather than trusting file extension."""
+    header = path.read_bytes()[:16]
+    if header.startswith((b"GIF87a", b"GIF89a")):
+        return "GIF"
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "PNG"
+    if header.startswith(b"\xff\xd8\xff"):
+        return "JPEG"
+    if len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        return "WEBP"
+    return "UNKNOWN"
+
+
+def count_distinct_frames(frames: Sequence[Image.Image], diff_threshold: float = 0.004) -> int:
+    """Count visually distinct frames to reject static images or duplicate-frame GIFs."""
+    if not frames:
+        return 0
+    distinct: list[np.ndarray] = []
+    for f in frames:
+        arr = np.array(f.convert("RGBA"), dtype=np.int16)
+        is_new = True
+        for prev in distinct:
+            if prev.shape != arr.shape:
+                continue
+            changed = np.any(np.abs(arr - prev) > 12, axis=2)
+            if float(np.mean(changed)) < diff_threshold:
+                is_new = False
+                break
+        if is_new:
+            distinct.append(arr)
+    return len(distinct)
+
+
+def check_mochi_identity(frames: Sequence[Image.Image]) -> list[str]:
+    """Verify canonical Mochi palette signatures (ivory fur, purple collar, golden bell) across frames."""
+    flags: list[str] = []
+    fur_colors = {hex_to_rgb("#EDEBD6"), hex_to_rgb("#FAF8EE")}
+    purple_colors = {hex_to_rgb("#A395BB"), hex_to_rgb("#6F6287")}
+    gold_colors = {hex_to_rgb("#D6B963"), hex_to_rgb("#9F833B")}
+
+    missing_fur = 0
+    missing_purple = 0
+    missing_gold = 0
+    for f in frames:
+        arr = np.array(f.convert("RGBA"))
+        opaque = arr[arr[:, :, 3] == 255][:, :3]
+        present = {tuple(int(c) for c in row) for row in np.unique(opaque, axis=0)} if len(opaque) else set()
+        if not (present & fur_colors):
+            missing_fur += 1
+        if not (present & purple_colors):
+            missing_purple += 1
+        if not (present & gold_colors):
+            missing_gold += 1
+
+    n = len(frames)
+    if missing_fur > 0:
+        flags.append(f"Canonical Mochi ivory fur missing in {missing_fur}/{n} frames")
+    if missing_purple > n // 2:
+        flags.append(f"Canonical Mochi purple collar missing in {missing_purple}/{n} frames")
+    if missing_gold > n // 2:
+        flags.append(f"Canonical Mochi golden bell missing in {missing_gold}/{n} frames")
+    return flags
+
+
+def archive_legacy_asset(stem: str, out_sheet: Path, frames_dir: Path, preview_gif: Path) -> None:
+    """Archive existing legacy sprite sheet, frames, and preview before scoped replacement."""
+    dest = LEGACY_ARCHIVE_DIR / stem
+    dest.mkdir(parents=True, exist_ok=True)
+    if out_sheet.exists():
+        shutil.copy2(out_sheet, dest / out_sheet.name)
+    if preview_gif.exists():
+        shutil.copy2(preview_gif, dest / preview_gif.name)
+    if frames_dir.exists():
+        arch_frames = dest / "frames"
+        if arch_frames.exists():
+            shutil.rmtree(arch_frames)
+        shutil.copytree(frames_dir, arch_frames)
 
 # Official TokenCat 17-color restricted palette (8 primary + 9 harmonious supplementary shades)
 PALETTE_HEX: dict[str, str] = {
@@ -400,11 +481,12 @@ def upsert_manifest_entry(manifest: dict[str, Any], entry: dict[str, Any]) -> No
     assets.append(entry)
 
 
-def import_incoming(force: bool = False, target_frames: int | None = None) -> int:
-    """Process all incoming PNG/JPG/GIF files from assets/pixel-art/incoming/."""
+def import_incoming(replace_ids: set[str] | None = None, target_frames: int | None = None) -> int:
+    """Process all incoming PNG/JPG/GIF files from assets/pixel-art/incoming/ with strict signature & animation checks."""
     INCOMING_DIR.mkdir(parents=True, exist_ok=True)
     RAW_INCOMING_DIR.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest()
+    replace_set = replace_ids or set()
 
     files = sorted(
         p for p in INCOMING_DIR.iterdir()
@@ -414,81 +496,145 @@ def import_incoming(force: bool = False, target_frames: int | None = None) -> in
         print(f"No incoming media files found in {INCOMING_DIR}")
         return 0
 
-    processed = 0
+    approved = 0
+    rejected = 0
     for src in files:
         stem = src.stem.lower()
         ext = src.suffix.lower()
+        sig = detect_file_signature(src)
+        allow_replace = stem in replace_set
+
+        if sig == "UNKNOWN":
+            print(f"[REJECT] {src.name}: unrecognized file signature (corrupt or unsupported file)")
+            rejected += 1
+            continue
+
+        # Detect static image mislabeled as .gif
+        if ext == ".gif" and sig != "GIF":
+            print(f"[REJECT] {src.name}: extension is .gif but actual file signature is {sig} (static image mislabeled as GIF)")
+            rejected += 1
+            continue
 
         # Route by filename prefix
-        if stem.startswith("cat-") and ext == ".gif":
+        if stem.startswith("cat-") and sig == "GIF":
             spec = MASCOT_ANIM_SPECS.get(stem, {"frames": target_frames or 4, "fps": 6, "loop": "loop"})
             out_sheet = ART_ROOT / "sprites" / f"{stem}.png"
-            if out_sheet.exists() and not force:
-                print(f"[SKIP] {out_sheet.name} already exists (pass --force to overwrite approved asset)")
+            frames_dir = ART_ROOT / "sprites" / "frames" / stem
+            preview_gif = ART_ROOT / "previews" / f"{stem}.gif"
+
+            if out_sheet.exists() and not allow_replace:
+                print(f"[SKIP] {out_sheet.name} already exists (pass --replace {stem} for scoped replacement)")
                 continue
+
             raw_frames, durations = extract_gif_frames(src)
+            distinct_raw = count_distinct_frames(raw_frames)
+            if len(raw_frames) <= 1 or distinct_raw <= 1:
+                print(
+                    f"[REJECT] {src.name}: static image disguised as GIF "
+                    f"(total_frames={len(raw_frames)}, distinct_frames={distinct_raw})"
+                )
+                rejected += 1
+                continue
+
             want_n = target_frames or spec["frames"]
-            raw_frames, durations = subsample_frames(raw_frames, durations, want_n)
+            sampled_frames, sampled_durations = subsample_frames(raw_frames, durations, want_n)
             clean_frames = [
                 fit_sprite_to_canvas(remove_solid_background(f), 32, 32, anchor="bottom_center", margin_bottom=1, max_content_w=28, max_content_h=30)
-                for f in raw_frames
+                for f in sampled_frames
             ]
-            flags = detect_animation_anomalies(clean_frames)
-            fps = spec["fps"] or max(1, int(round(1000 / (sum(durations) / len(durations)))))
-            save_animation_outputs(
-                clean_frames,
-                out_sheet,
-                ART_ROOT / "sprites" / "frames" / stem,
-                ART_ROOT / "previews" / f"{stem}.gif",
-                stem,
-                fps=fps,
-            )
+            distinct_clean = count_distinct_frames(clean_frames)
+            if distinct_clean <= 1:
+                print(f"[REJECT] {src.name}: collapsed to {distinct_clean} distinct frame after 32x32 normalization")
+                rejected += 1
+                continue
+
+            anomaly_flags = detect_animation_anomalies(clean_frames)
+            identity_flags = check_mochi_identity(clean_frames)
+            all_flags = anomaly_flags + identity_flags
+
+            if identity_flags:
+                print(f"[REJECT] {src.name}: failed canonical Mochi identity check -> {identity_flags}")
+                rejected += 1
+                continue
+
+            # Scoped legacy archival before replacement
+            if out_sheet.exists() and allow_replace:
+                archive_legacy_asset(stem, out_sheet, frames_dir, preview_gif)
+                print(f"[ARCHIVE] Previous {stem} archived to assets/pixel-art/raw/legacy_archive/{stem}/")
+
+            avg_ms = sum(sampled_durations) / len(sampled_durations)
+            fps = spec["fps"] or max(1, int(round(1000 / avg_ms)))
+            frame_dur_ms = int(round(1000 / fps))
+            save_animation_outputs(clean_frames, out_sheet, frames_dir, preview_gif, stem, fps=fps)
             shutil.copy2(src, RAW_INCOMING_DIR / src.name)
-            status = "needs_manual_review" if flags else "production_ready"
+
+            status = "needs_manual_review" if all_flags else "canonical_approved"
             upsert_manifest_entry(manifest, {
                 "asset_id": stem,
                 "filename": f"assets/pixel-art/sprites/{stem}.png",
-                "description": f"Imported GIF mascot animation: {stem}",
+                "description": f"Canonical Mochi animation: {stem}",
                 "native_dimensions": f"{32 * len(clean_frames)}x32",
                 "frame_count": len(clean_frames),
                 "frame_width": 32,
                 "frame_height": 32,
                 "anchor_position": {"x": 16, "y": 31},
                 "fps": fps,
-                "animation_duration_ms": int(round(1000 * len(clean_frames) / fps)),
+                "animation_duration_ms": frame_dur_ms * len(clean_frames),
                 "loop_behavior": spec["loop"],
-                "source_generation_method": "gemini-manual-gif",
+                "preview_gif": f"assets/pixel-art/previews/{stem}.gif",
+                "frames_dir": f"assets/pixel-art/sprites/frames/{stem}/",
+                "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+                "raw_gif_frames": len(raw_frames),
+                "distinct_frames": distinct_clean,
                 "production_status": status,
-                "review_flags": flags,
+                "review_flags": all_flags,
             })
-            print(f"[OK] {src.name} -> {out_sheet.relative_to(REPO_ROOT)} ({len(clean_frames)} frames, status={status})")
-            if flags:
-                for fl in flags:
-                    print(f"     ! FLAG: {fl}")
-            processed += 1
 
-        elif stem.startswith("envanim-") and ext == ".gif":
+            # Sync state_mappings for Codex 13-state engine
+            state_key = stem[len("cat-"):]
+            if state_key in manifest.setdefault("state_mappings", {}):
+                manifest["state_mappings"][state_key].update({
+                    "asset_id": stem,
+                    "status": status,
+                    "frame_count": len(clean_frames),
+                    "fps": fps,
+                    "frame_duration_ms": frame_dur_ms,
+                    "loop": spec["loop"],
+                })
+
+            print(
+                f"[OK] {src.name} ({sig}, {len(raw_frames)} raw -> {len(clean_frames)} prod frames, "
+                f"{distinct_clean} distinct, {fps} FPS) -> {out_sheet.relative_to(REPO_ROOT)} [status={status}]"
+            )
+            if all_flags:
+                for fl in all_flags:
+                    print(f"     ! FLAG: {fl}")
+            approved += 1
+
+        elif stem.startswith("envanim-") and sig == "GIF":
             clean_name = stem[len("envanim-"):]
             out_sheet = ART_ROOT / "environments" / "animations" / f"{clean_name}.png"
-            if out_sheet.exists() and not force:
-                print(f"[SKIP] {out_sheet.name} already exists (pass --force to overwrite)")
+            frames_dir = ART_ROOT / "environments" / "animations" / "frames" / clean_name
+            preview_gif = ART_ROOT / "previews" / f"envanim-{clean_name}.gif"
+            if out_sheet.exists() and not allow_replace:
+                print(f"[SKIP] {out_sheet.name} already exists (pass --replace {stem} for scoped replacement)")
                 continue
             raw_frames, durations = extract_gif_frames(src)
+            distinct_raw = count_distinct_frames(raw_frames)
+            if len(raw_frames) <= 1 or distinct_raw <= 1:
+                print(f"[REJECT] {src.name}: static image disguised as GIF ({len(raw_frames)} frames, {distinct_raw} distinct)")
+                rejected += 1
+                continue
             want_n = target_frames or min(len(raw_frames), 6)
-            raw_frames, durations = subsample_frames(raw_frames, durations, want_n)
+            sampled_frames, sampled_durations = subsample_frames(raw_frames, durations, want_n)
             clean_frames = [
                 fit_sprite_to_canvas(remove_solid_background(f), 32, 32, anchor="center", margin_bottom=0)
-                for f in raw_frames
+                for f in sampled_frames
             ]
-            fps = max(1, int(round(1000 / (sum(durations) / len(durations)))))
-            save_animation_outputs(
-                clean_frames,
-                out_sheet,
-                ART_ROOT / "environments" / "animations" / "frames" / clean_name,
-                ART_ROOT / "previews" / f"envanim-{clean_name}.gif",
-                clean_name,
-                fps=fps,
-            )
+            fps = max(1, int(round(1000 / (sum(sampled_durations) / len(sampled_durations)))))
+            if out_sheet.exists() and allow_replace:
+                archive_legacy_asset(stem, out_sheet, frames_dir, preview_gif)
+            save_animation_outputs(clean_frames, out_sheet, frames_dir, preview_gif, clean_name, fps=fps)
             shutil.copy2(src, RAW_INCOMING_DIR / src.name)
             upsert_manifest_entry(manifest, {
                 "asset_id": f"envanim-{clean_name}",
@@ -505,17 +651,16 @@ def import_incoming(force: bool = False, target_frames: int | None = None) -> in
                 "source_generation_method": "gemini-manual-gif",
                 "production_status": "production_ready",
             })
-            print(f"[OK] {src.name} -> {out_sheet.relative_to(REPO_ROOT)} ({len(clean_frames)} frames)")
-            processed += 1
+            print(f"[OK] {src.name} ({sig}, {len(clean_frames)} frames, {fps} FPS) -> {out_sheet.relative_to(REPO_ROOT)}")
+            approved += 1
 
         elif stem.startswith("env-"):
             clean_name = stem[len("env-"):]
             out_path = ART_ROOT / "environments" / f"{clean_name}.png"
-            if out_path.exists() and not force:
-                print(f"[SKIP] {out_path.name} already exists (pass --force to overwrite)")
+            if out_path.exists() and not allow_replace:
+                print(f"[SKIP] {out_path.name} already exists (pass --replace {stem} for scoped replacement)")
                 continue
             img = Image.open(src).convert("RGB")
-            # 16:9 crop + nearest-neighbor 320x180 + quantize
             target_r = 320 / 180
             cur_r = img.width / img.height
             if abs(cur_r - target_r) > 0.01:
@@ -546,8 +691,8 @@ def import_incoming(force: bool = False, target_frames: int | None = None) -> in
                 "source_generation_method": "gemini-manual-image",
                 "production_status": "production_ready",
             })
-            print(f"[OK] {src.name} -> {out_path.relative_to(REPO_ROOT)} (320x180)")
-            processed += 1
+            print(f"[OK] {src.name} ({sig}) -> {out_path.relative_to(REPO_ROOT)} (320x180)")
+            approved += 1
 
         elif stem.startswith(("item-", "ach-", "faction-", "cosmetic-")):
             prefix, clean_name = stem.split("-", 1)
@@ -555,12 +700,12 @@ def import_incoming(force: bool = False, target_frames: int | None = None) -> in
                 "item": ("items", 16, 16),
                 "ach": ("achievements", 32, 32),
                 "faction": ("factions", 32, 32),
-                "cosmetic": ("cosmetics", 32, 32),
+                "cosmetic": ("cosmetics/wearables", 32, 32),
             }
             sub, tw, th = folder_map[prefix]
             out_path = ART_ROOT / sub / f"{clean_name}.png"
-            if out_path.exists() and not force:
-                print(f"[SKIP] {out_path.name} already exists (pass --force to overwrite)")
+            if out_path.exists() and not allow_replace:
+                print(f"[SKIP] {out_path.name} already exists (pass --replace {stem} for scoped replacement)")
                 continue
             raw = Image.open(src).convert("RGBA")
             clean = remove_solid_background(raw)
@@ -582,21 +727,26 @@ def import_incoming(force: bool = False, target_frames: int | None = None) -> in
                 "source_generation_method": "gemini-manual-image",
                 "production_status": "production_ready",
             })
-            print(f"[OK] {src.name} -> {out_path.relative_to(REPO_ROOT)} ({tw}x{th})")
-            processed += 1
+            print(f"[OK] {src.name} ({sig}) -> {out_path.relative_to(REPO_ROOT)} ({tw}x{th})")
+            approved += 1
         else:
-            print(f"[SKIP] Unrecognized prefix for {src.name} (expected cat-, env-, envanim-, item-, ach-, faction-, cosmetic-)")
+            print(f"[SKIP] Unrecognized prefix/format for {src.name} (sig={sig}; expected cat-*.gif, envanim-*.gif, env-*, item-*, ach-*, faction-*, cosmetic-*)")
 
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"\nImport complete. Processed {processed} asset(s). Manifest updated: {MANIFEST_PATH.relative_to(REPO_ROOT)}")
-    return 0
+    print(f"\nImport complete. Approved: {approved}, Rejected: {rejected}. Manifest updated: {MANIFEST_PATH.relative_to(REPO_ROOT)}")
+    return 0 if rejected == 0 else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TokenCat pixel-art & GIF-first asset pipeline")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_imp = sub.add_parser("import", help="Import assets from assets/pixel-art/incoming/")
-    p_imp.add_argument("--force", action="store_true", help="Overwrite existing production assets")
+    p_imp.add_argument(
+        "--replace",
+        action="append",
+        default=[],
+        help="Scoped replacement of a specific asset ID (e.g. --replace cat-idle); archives previous version first",
+    )
     p_imp.add_argument("--frames", type=int, default=None, help="Override target frame count for GIFs")
     sub.add_parser("validate", help="Validate all assets listed in manifest.json")
     p_lay = sub.add_parser("layer", help="Composite modular cosmetic layers onto a base sprite or sheet")
@@ -606,7 +756,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.cmd == "import":
-        return import_incoming(force=args.force, target_frames=args.frames)
+        return import_incoming(replace_ids=set(args.replace), target_frames=args.frames)
     elif args.cmd == "layer":
         out_p = composite_cosmetic_layers(args.base, args.overlays, args.out)
         print(f"[OK] Composited {len(args.overlays)} layer(s) onto {args.base.name} -> {out_p}")
