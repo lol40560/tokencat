@@ -23,6 +23,7 @@ import {
 	PixelDropdown,
 	PixelTooltip,
 } from "../../../packages/ui";
+import { resolveState, available } from "../../../packages/ui/assets";
 import { World } from "../../../packages/ui/world";
 import Lab from "./lab";
 import { titles } from "./routes";
@@ -300,7 +301,7 @@ export default function Game({ route }: { route: string }) {
 	const world = (
 		<World
 			state={state}
-			loop={!["Celebrating", "Confused", "Error", "Drinking"].includes(state)}
+			night={night || dark}
 			react={(e) => {
 				react(e);
 				if (sound) beep();
@@ -309,7 +310,10 @@ export default function Game({ route }: { route: string }) {
 	);
 	const report = (
 		<PixelPanel title="Footprint coverage">
-			<p>Water, energy &amp; carbon · unavailable</p>
+			<div className="row">
+				<PixelAvatar id="item-water-drop" size={32} />
+				<span>Water, energy &amp; carbon · unavailable</span>
+			</div>
 			<PixelProgressBar value={impact("agent").coverage} />
 			<p>
 				{data ? "0% applicable factors for agent records" : "No usage imported"}{" "}
@@ -351,18 +355,25 @@ export default function Game({ route }: { route: string }) {
 	const breakdown = (
 		<>
 			<PixelPanel title="Provider log">
+				<div className="row">
+					<PixelAvatar id="item-gpu" size={32} />
+					Local records
+				</div>
 				{providers.map((p) => {
 					const list = rows.filter((d) => d.provider === p);
 					return (
 						<div className="pair" key={p}>
-							<span>{p}</span>
+							<span>{p === "Codex" ? "Codex · unspecified" : p}</span>
 							<b>
 								{list.length ? `${fmt(tokens(list))} tokens` : "No records"}
 							</b>
 						</div>
 					);
 				})}
-				<p>Imported snapshots only · live sync planned</p>
+				<p>
+					{demo ? "Synthetic preview" : "Imported snapshots only"} · live sync
+					planned
+				</p>
 				<a href={link("connect")}>Collector setup →</a>
 			</PixelPanel>
 			<PixelPanel title="Model log">
@@ -398,7 +409,7 @@ export default function Game({ route }: { route: string }) {
 		<div className={dark ? "game dark" : "game"}>
 			<header>
 				<a className="brand" href={link("")}>
-					<PixelAvatar />
+					<PixelAvatar id="mascot_icon" size={48} />
 					TokenCat
 				</a>
 				<nav>
@@ -456,7 +467,7 @@ export default function Game({ route }: { route: string }) {
 						{world}
 						<div className="caption">
 							<span>◆ Local only · No account required</span>
-							<span>Room 01 · Dev sprites</span>
+							<span>Room 01 · Mochi HQ</span>
 						</div>
 					</div>
 				) : route === "dev/sprite-lab" ? (
@@ -472,9 +483,12 @@ export default function Game({ route }: { route: string }) {
 							<>
 								{world}
 								<PixelDialog>
+									<PixelAvatar id="mascot_portrait" size={56} />
 									<b>Mochi · {state}</b>
 									<span>{line || "Local mode"}</span>
-									<small>DEV ART</small>
+									<small>
+										{resolveState(state).fallback ? "Static pose" : "Animated"}
+									</small>
 								</PixelDialog>
 							</>
 						)}
@@ -519,10 +533,13 @@ export default function Game({ route }: { route: string }) {
 										))}
 									</div>
 									<p>
-										Recorded groups only · — unavailable · browser prompts
-										unavailable · {fmt(sum(rows.map((d) => d.sessions)))}{" "}
-										session-days · USD estimate covers {prices.length}/
-										{models.length} model rows, not spending.
+										{demo
+											? "Synthetic groups only"
+											: "Imported groups only · coverage may be incomplete"}{" "}
+										· — unavailable · browser prompts unavailable ·{" "}
+										{fmt(sum(rows.map((d) => d.sessions)))} session-days · USD
+										estimate covers {prices.length}/{models.length} model rows,
+										not spending.
 									</p>
 									<div className="columns">
 										<PixelPanel title="Daily tokens">
@@ -563,7 +580,19 @@ export default function Game({ route }: { route: string }) {
 										{report}
 										<PixelPanel title="Latest achievements">
 											<PixelBadge>Planned</PixelBadge>
-											<p>Exploration rewards arrive in milestone 5.</p>
+											<div className="row">
+												{available
+													.filter((a) => a.asset_id.startsWith("ach-"))
+													.map((a) => (
+														<PixelAvatar
+															key={a.asset_id}
+															id={a.asset_id}
+															size={64}
+															label={a.asset_id.slice(4).replaceAll("-", " ")}
+														/>
+													))}
+											</div>
+											<p>Icon preview only · rewards arrive in milestone 5.</p>
 										</PixelPanel>
 									</div>
 								</>
@@ -575,9 +604,9 @@ export default function Game({ route }: { route: string }) {
 								<p>Last 7 days in snapshot · no live connections</p>
 								<div className="columns">{breakdown}</div>
 								<p>
-									Claude Code and Codex CLI · supported formats. Codex Desktop ·
-									partial. Antigravity · experimental v2 cache. Browser adapters
-									· planned.
+									Claude Code and Codex CLI · synthetic tests only. Codex
+									Desktop · partial local validation. Antigravity · experimental
+									v2 cache. Browser adapters · planned.
 								</p>
 							</>
 						) : route === "settings" ? (

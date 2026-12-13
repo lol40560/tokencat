@@ -2,8 +2,8 @@
 	"name": "@tokencat/web",
 	"private": true,
 	"scripts": {
-		"dev": "next dev --webpack -H 127.0.0.1",
-		"build": "next build --webpack",
+		"dev": "pnpm -w assets --prepare && next dev --webpack -H 127.0.0.1",
+		"build": "pnpm -w assets --prepare && next build --webpack",
 		"start": "next start -H 127.0.0.1"
 	},
 	"dependencies": {

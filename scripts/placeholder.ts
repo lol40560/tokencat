@@ -103,4 +103,4 @@ for (let cell = 0; cell < 52; cell++) {
 		});
 	}
 }
-writeFileSync("apps/web/public/dev/cat.png", PNG.sync.write(png));
+writeFileSync("tests/placeholder.png", PNG.sync.write(png));

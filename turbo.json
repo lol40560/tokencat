@@ -1,1 +1,22 @@
-{"tasks":{"build":{"outputs":[".next/**","!.next/cache/**"]},"dev":{"cache":false,"persistent":true}}}
+{
+  "tasks": {
+    "build": {
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  },
+  "globalDependencies": [
+    "assets/pixel-art/**",
+    "packages/**/index.ts",
+    "packages/ui/*.tsx",
+    "packages/ui/manifest.ts",
+    "packages/ui/assets.ts",
+    "scripts/assets.ts"
+  ]
+}

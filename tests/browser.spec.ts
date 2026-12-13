@@ -99,7 +99,7 @@ test("lab, local PNGs, motion, offline and water interaction", async ({
 	await page
 		.locator("input[type=file]")
 		.first()
-		.setInputFiles("apps/web/public/dev/cat.png");
+		.setInputFiles("tests/placeholder.png");
 	const canvas = () =>
 		page
 			.locator("canvas")

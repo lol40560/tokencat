@@ -1,12 +1,6 @@
 "use client";
-import {
-	useEffect,
-	useRef,
-	useState,
-	type ComponentProps,
-	type ReactNode,
-	type CSSProperties,
-} from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { asset } from "./assets";
 export function PixelButton(props: ComponentProps<"button">) {
 	return <button type="button" {...props} />;
 }
@@ -115,48 +109,23 @@ export function PixelHeatmap({ points }: { points: Point[] }) {
 	);
 }
 export function PixelSprite({
-	index = 0,
-	fps = 3,
+	id = "mascot_idle",
+	size = 48,
+	label = "",
 }: {
-	index?: number;
-	fps?: number;
+	id?: string;
+	size?: number;
+	label?: string;
 }) {
-	const ref = useRef<HTMLSpanElement>(null);
-	const [active, play] = useState(false);
-	useEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-		let visible = false;
-		function update() {
-			play(visible && !document.hidden);
-		}
-		const observer = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting;
-			update();
-		});
-		observer.observe(el);
-		document.addEventListener("visibilitychange", update);
-		return () => {
-			observer.disconnect();
-			document.removeEventListener("visibilitychange", update);
-		};
-	}, []);
+	const part = asset(id);
+	if (!part) return null;
 	return (
-		<span
-			ref={ref}
+		<img
 			className="sprite"
-			aria-hidden
-			style={
-				{
-					backgroundImage: process.env.NEXT_PUBLIC_CAT
-						? `url(${process.env.NEXT_PUBLIC_CAT})`
-						: undefined,
-					backgroundPositionX: -index * 256,
-					"--end": `${-(index + 1) * 256}px`,
-					animationDuration: `${4 / fps}s`,
-					animationPlayState: active ? "running" : "paused",
-				} as CSSProperties
-			}
+			src={part.src}
+			width={size}
+			height={Math.round((size * part.frame_height) / part.frame_width)}
+			alt={label}
 		/>
 	);
 }

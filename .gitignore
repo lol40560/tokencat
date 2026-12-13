@@ -37,3 +37,7 @@ apps/web/public/art
 **/pending.json
 **/cache-v*.json
 **/*-export.json
+# Derived exclusively from the art team's manifest at build time
+packages/ui/catalog.json
+assets/pixel-art/incoming/*
+!assets/pixel-art/incoming/README.md

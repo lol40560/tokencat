@@ -88,19 +88,8 @@ header {
 }
 .sprite {
 	display: inline-block;
-	width: 64px;
-	height: 64px;
-	background: url(/dev/cat.png) 0 0 / 3328px 64px;
 	image-rendering: pixelated;
-	margin: -8px 0 0 -8px;
-	animation-name: portrait;
-	animation-timing-function: steps(4, end);
-	animation-iteration-count: infinite;
-}
-@keyframes portrait {
-	to {
-		background-position-x: var(--end, -256px);
-	}
+	object-fit: contain;
 }
 nav {
 	gap: 24px;
@@ -241,6 +230,16 @@ canvas {
 	display: block;
 	width: 100%;
 	image-rendering: pixelated;
+}
+.inspect button,
+.assets button {
+	font-size: 16px;
+	padding: 6px 10px;
+}
+.assets button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 .world button {
 	position: absolute;
@@ -413,7 +412,7 @@ label {
 		grid-template-columns: 1fr;
 	}
 	.landing h1 {
-		font-size: 4vw;
+		font-size: 3.8vw;
 		letter-spacing: -1px;
 	}
 }
@@ -483,4 +482,94 @@ label {
 }
 .dark aside a:hover {
 	color: var(--ink);
+}
+
+.world {
+	max-width: 960px;
+	margin: 12px auto 22px;
+}
+.world button[title="Water"] {
+	margin-left: 0;
+}
+.inspect {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+.inspect .panel {
+	margin: 6px 0;
+	padding: 16px;
+	overflow-wrap: anywhere;
+}
+.inspect .row,
+.assets {
+	gap: 10px;
+}
+.inspect p {
+	font-size: 14px;
+	margin: 8px 0;
+}
+.inspect label {
+	display: inline-block;
+}
+.inspect select {
+	max-width: 100%;
+}
+.inspect code {
+	font-size: 13px;
+}
+.landing .world {
+	max-width: 850px;
+}
+@media (min-width: 960px) {
+	.landing {
+		display: grid;
+		grid-template-columns: 40% 56%;
+		column-gap: 4%;
+		text-align: left;
+		align-content: center;
+		min-height: 62vh;
+		padding: 18px 0;
+	}
+	.landing .world {
+		grid-area: 1 / 2 / 4 / 3;
+		width: 100%;
+		align-self: center;
+	}
+	.landing h1 {
+		font-size: clamp(23px, 2.5vw, 32px);
+		align-self: end;
+		line-height: 1.4;
+	}
+	.landing p {
+		margin-left: 0;
+		align-self: center;
+		font-size: 21px;
+	}
+	.landing .row {
+		justify-content: flex-start;
+		gap: 12px;
+		margin-bottom: 0;
+		align-self: start;
+	}
+	.landing .btn {
+		font-size: 18px;
+		padding: 12px 14px;
+	}
+	.landing .caption {
+		grid-column: 2;
+		margin-top: 8px;
+	}
+}
+@media (max-width: 860px) {
+	.inspect {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.world {
+		margin: 12px 6px 20px;
+	}
+	.dialog {
+		gap: 8px;
+	}
 }

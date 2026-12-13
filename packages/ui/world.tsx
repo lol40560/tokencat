@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { frame, states, type State, type reactions } from "../pet-engine";
+import type { reactions } from "../pet-engine";
+import { asset, resolveState, composition } from "./assets";
+import { frameAt, type Asset } from "./manifest";
 const ink = "#30372b",
 	wood = "#b87d50",
 	tan = "#edbb77",
@@ -29,24 +31,26 @@ const visibleLayers: Layer[] = [];
 export function World({
 	state,
 	react,
-	fps = 5,
-	loop = true,
-	night: forced,
+	fps,
+	loop,
+	night = false,
 	hidden = visibleLayers,
 	grid = false,
-	sheet = process.env.NEXT_PUBLIC_CAT || "/dev/cat.png",
-	room = process.env.NEXT_PUBLIC_ROOM,
+	override,
+	equipped,
+	room,
 	paused = false,
 	manual = 0,
 }: {
-	state: State;
+	state: string;
 	react: (e: keyof typeof reactions) => void;
 	fps?: number;
 	loop?: boolean;
 	night?: boolean;
 	hidden?: Layer[];
 	grid?: boolean;
-	sheet?: string;
+	override?: Asset;
+	equipped?: string[];
 	room?: string;
 	paused?: boolean;
 	manual?: number;
@@ -83,19 +87,32 @@ export function World({
 	}, []);
 	useEffect(() => {
 		start.current = elapsed.current;
-	}, [state, sheet, loop]);
+	}, [state, override, loop]);
 	useEffect(() => {
 		const canvas = ref.current,
 			ctx = canvas?.getContext("2d");
 		if (!ctx || !active) return;
 		const c = ctx;
 		c.imageSmoothingEnabled = false;
-		const cat = new Image(),
-			bg = new Image();
+		const images = new Map<string, HTMLImageElement>();
+		let alive = true;
+		function image(src?: string) {
+			if (!src) return;
+			let img = images.get(src);
+			if (!img) {
+				img = new Image();
+				images.set(src, img);
+				img.onload = () => {
+					if (alive) draw();
+				};
+				img.src = src;
+			}
+			return img.naturalWidth ? img : undefined;
+		}
 		const on = (name: Layer) => !hidden.includes(name);
 		function box(x: number, y: number, w: number, h: number, color: string) {
 			c.fillStyle = color;
-			c.fillRect(Math.floor(x), Math.floor(y), w, h);
+			c.fillRect(Math.round(x), Math.round(y), w, h);
 		}
 		function rect(x: number, y: number, w: number, h: number, color: string) {
 			box(x, y, w, h, ink);
@@ -103,148 +120,115 @@ export function World({
 		}
 		function draw() {
 			const t = elapsed.current,
-				f = Math.floor(t * 4),
-				now = new Date(),
-				hour = now.getHours(),
-				night = forced ?? (hour < 6 || hour >= 18);
-			box(0, 0, 320, 96, night ? "#31405a" : "#93c8d1");
-			if (on("stars") && night)
-				for (let i = 0; i < 38; i++) {
-					const x = (i * 71) % 320,
-						y = (i * 31) % 44;
-					box(x, y, 1, 1, cream);
-					if ((i + f) % 17 === 0) {
-						box(x - 1, y, 3, 1, cream);
-						box(x, y - 1, 1, 3, cream);
-					}
-				}
-			if (on("meteor") && night && t % 9 < 1)
-				for (let i = 0; i < 7; i++)
-					box(236 - (t % 9) * 42 + i * 2, 3 + (t % 9) * 21 - i, 3, 1, cream);
-			for (let i = -9; i <= 9; i++) {
-				const w = Math.floor(Math.sqrt(92 - i * i));
-				box(215 - w, 17 + i, w * 2, 1, night ? cream : gold);
+				f = Math.floor(t * 5),
+				now = new Date();
+			const bg =
+				image(
+					room ?? asset(night ? "headquarters-night" : "headquarters-day")?.src,
+				) ?? image(asset("headquarters-day")?.src);
+			box(0, 0, 320, 180, night ? ink : cream);
+			if (bg) {
+				const scale = Math.min(320 / bg.width, 180 / bg.height);
+				c.drawImage(
+					bg,
+					Math.round((320 - bg.width * scale) / 2),
+					Math.round((180 - bg.height * scale) / 2),
+					Math.round(bg.width * scale),
+					Math.round(bg.height * scale),
+				);
 			}
-			if (on("clouds"))
-				for (let i = 0; i < 6; i++) {
-					const x = ((i * 67 + t * 2) % 400) - 50,
-						y = 10 + (i % 3) * 7,
-						col = night ? "#525f78" : cream;
-					box(x, y, 39, 3, col);
-					box(x + 6, y - 3, 24, 4, col);
-					box(x + 12, y - 6, 11, 4, col);
-				}
-			for (let j = 0; j < 3; j++)
-				for (let x = 0; x < 320; x += 2) {
-					const y =
-						34 +
-						j * 9 +
-						2 * Math.floor(4 * Math.sin(x / 19 + j * 4) + 2 * Math.sin(x / 7));
+			// Clip weather separately to each window pane. Avoid frames and plant.
+			const wx = night ? 174 : 89,
+				wy = night ? 22 : 16;
+			c.save();
+			c.beginPath();
+			if (night) {
+				for (const dx of [0, 13, 27, 40])
+					for (const dy of [0, 21]) c.rect(wx + dx, wy + dy, 10, 16);
+			} else {
+				c.rect(wx, wy, 50, 21);
+				c.rect(wx, wy + 29, 34, 19);
+			}
+			c.clip();
+			if (night && on("stars"))
+				for (let i = 0; i < 13; i++)
 					box(
-						x,
-						y,
-						2,
-						75 - y,
-						(night
-							? ["#586786", "#475774", "#32465b"]
-							: ["#79a6a0", "#709580", "#547557"])[j],
-					);
-				}
-			for (let i = 0; i < 26; i++) {
-				const x = i * 13,
-					y = 38 + ((i * 17) % 22);
-				for (let j = 0; j < 10; j++)
-					box(x - j, y + j * 2, j * 2 + 1, 5, night ? "#25394a" : "#425f48");
-			}
-			if (rain && on("rain"))
-				for (let i = 0; i < 100; i++)
-					box((i * 79) % 320, (i * 27 + t * 53) % 60, 1, 4, blue);
-			if (!bg.naturalWidth) {
-				for (const x of [0, 66, 134, 202, 270, 316]) {
-					rect(x, 0, 5, 66, wood);
-					box(x + 1, 0, 1, 65, tan);
-				}
-				rect(0, 58, 320, 9, wood);
-				box(0, 59, 320, 2, tan);
-				for (let i = 0; i < 5; i++) {
-					box(0, 67 + 6 * i, 320, 6, "#926043");
-					box(0, 67 + 6 * i, 320, 1, "#633f36");
-					for (let x = (i % 2) * 21; x < 320; x += 42) {
-						box(x, 67 + i * 6, 1, 6, "#633f36");
-						box(x + 4, 69 + i * 6, 9, 1, wood);
-					}
-				}
-				rect(0, 0, 320, 4, wood);
-				for (const x of [0, 292]) {
-					rect(x, 0, 28, 68, "#88593f");
-					for (let i = 0; i < 4; i++) {
-						rect(x, 6 + i * 15, 28, 3, tan);
-						for (let j = 0; j < 6; j++)
-							rect(
-								x + 2 + j * 4,
-								9 + i * 15 + (j % 3),
-								4,
-								12 - (j % 3),
-								[green, red, blue, tan][(i + j) % 4],
-							);
-					}
-				}
-				rect(83, 63, 150, 21, wood);
-				rect(81, 59, 154, 7, tan);
-				for (const x of [84, 207])
-					for (let j = 0; j < 2; j++) {
-						rect(x, 66 + j * 8, 25, 8, "#d9975a");
-						box(x + 9, 69 + j * 8, 6, 2, ink);
-					}
-				rect(111, 54, 14, 6, cream);
-				rect(94, 30, 48, 26, cream);
-				rect(97, 33, 42, 20, "#254643");
-				rect(101, 57, 32, 4, cream);
-				rect(183, 33, 21, 27, "#556057");
-				for (let i = 0; i < 3; i++) rect(185, 35 + i * 6, 17, 5, ink);
-				rect(238, 43, 41, 30, wood);
-				rect(241, 46, 29, 23, ink);
-				rect(22, 47, 42, 35, "#a45542");
-				rect(20, 45, 46, 5, tan);
-				rect(28, 54, 30, 27, ink);
-			}
-			if (bg.naturalWidth) c.drawImage(bg, 0, 0);
-			if (on("fire") && fire)
-				for (let i = 0; i < 11; i++) {
-					const h = 5 + ((i * 71 + f * 3) % 11);
-					box(32 + i * 2, 77 - h, 2, h, red);
-					box(32 + i * 2, 82 - h, 2, h - 5, gold);
-					box(32 + i * 2, 73 - ((f + i * 7) % 22), 1, 1, gold);
-				}
-			if (on("monitor"))
-				for (let j = 0; j < 5; j++)
-					box(
-						101 + (j % 2) * 4,
-						36 + 3 * j,
-						5 + ((j * 13 + f) % 23),
+						wx + ((i * 29) % 50),
+						wy + ((i * 11) % 39),
 						1,
-						j % 2 ? blue : green,
+						1,
+						(f + i) % 4 ? blue : cream,
 					);
-			if (on("server"))
-				for (let i = 0; i < 3; i++)
-					box(187, 37 + i * 6, 3, 1, (f + i) % 3 ? green : red);
-			if (on("fan"))
-				for (let j = 0; j < 4; j++)
+			if (night && on("meteor") && t % 8 < 1)
+				for (let i = 0; i < 6; i++)
 					box(
-						192 + Math.cos(t * 4 + (j * Math.PI) / 2) * 3,
-						54 + Math.sin(t * 4 + (j * Math.PI) / 2) * 3,
+						wx + 45 - (t % 8) * 38 + i,
+						wy + (t % 8) * 17 - i / 2,
 						2,
-						2,
+						1,
 						cream,
 					);
+			if (on("clouds")) {
+				const x = wx + ((t * 3) % 80) - 24;
+				box(x, wy + 9, 20, 2, night ? "#414c41" : cream);
+				box(x + 5, wy + 7, 11, 2, night ? "#414c41" : cream);
+			}
+			if (rain && on("rain"))
+				for (let i = 0; i < 32; i++)
+					box(wx + ((i * 7) % 50), wy + ((i * 19 + t * 46) % 50), 1, 4, blue);
+			c.restore();
+			// Follow the slant of the CRT glass and the power light on the tower.
+			const mx = night ? 39 : 21,
+				my = night ? 67 : 80;
+			if (on("monitor"))
+				for (let i = 0; i < 3; i++)
+					for (let x = 0; x < 3 + ((i * 4 + f) % 8); x++)
+						box(mx + x, my + 3 * i - Math.floor(x * 0.5), 1, 1, green);
+			if (on("server"))
+				box(night ? 38 : 25, night ? 146 : 162, 2, 1, f % 4 ? green : gold);
+			if (on("fan"))
+				for (let i = 0; i < 4; i++)
+					box(
+						(night ? 36 : 21) + Math.cos(t * 4 + (i * Math.PI) / 2) * 3,
+						(night ? 138 : 155) + Math.sin(t * 4 + (i * Math.PI) / 2) * 3,
+						1,
+						1,
+						leaf,
+					);
+			if (on("plants")) {
+				const x = night ? 216 : 130,
+					y = night ? 52 : 50;
+				box(x + Math.round(Math.sin(t * 2)), y, 3, 2, green);
+				box(x + 3, y - 1, 2, 2, leaf);
+			}
+			// Retain the original movable fireplace and television on the free right wall.
+			const floor = night ? 100 : 116;
+			const trim = night ? "#4e5b45" : wood;
+			rect(239, floor - 33, 36, 34, trim);
+			rect(243, floor - 26, 28, 25, "#1c2119");
+			rect(237, floor - 34, 40, 5, trim);
+			box(239, floor - 33, 36, 1, night ? leaf : tan);
+			if (on("fire") && fire)
+				for (let i = 0; i < 10; i++) {
+					const h = 6 + ((i * 7 + f * 3) % 11);
+					box(247 + i * 2, floor - 4 - h, 2, h, red);
+					box(247 + i * 2, floor + 1 - h, 2, h - 5, gold);
+					box(247 + i * 2, floor - 5 - ((i * 5 + f) % 19), 1, 1, gold);
+				}
+			rect(242, floor - 54, 30, 20, trim);
+			rect(244, floor - 52, 21, 16, "#1c2119");
+			box(267, floor - 50, 2, 2, cream);
+			box(267, floor - 46, 2, 2, red);
 			if (on("tv") && tv) {
-				box(243, 48, 25, 19, blue);
-				for (let i = 0; i < 7; i++) box(243, 48 + i * 3, 25, 1, "#7cacbc");
-				box(246 + (f % 17), 54, 4, 4, cream);
+				box(245, floor - 51, 19, 14, blue);
+				for (let i = 0; i < 4; i++)
+					box(245, floor - 50 + i * 4, 19, 1, "#5c7d8c");
+				box(246 + (f % 14), floor - 47, 3, 3, cream);
 			}
 			if (on("clock")) {
-				rect(212, 50, 20, 10, ink);
-				c.fillStyle = gold;
+				const x = night ? 143 : 221,
+					y = night ? 48 : 64;
+				rect(x, y, 21, 9, "#1c2119");
 				const digits = [
 					31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695,
 					1040,
@@ -253,61 +237,104 @@ export function World({
 					const bits = digits[d === ":" ? 10 : Number(d)];
 					for (let j = 0; j < 15; j++)
 						if (bits & (1 << (14 - j)))
-							box(213 + i * 4 + (j % 3), 52 + Math.floor(j / 3), 1, 1, gold);
+							box(
+								x + 1 + i * 4 + (j % 3),
+								y + 2 + Math.floor(j / 3),
+								1,
+								1,
+								gold,
+							);
 				});
 			}
-			if (on("plants"))
-				for (const x of [10, 73, 285, 306]) {
-					const y = x === 73 ? 69 : 79;
-					rect(x - 7, y - 9, 14, 12, red);
-					rect(x - 8, y - 10, 16, 4, tan);
-					for (let j = -2; j <= 2; j++) {
-						const dx = Math.round(Math.sin(t * 2 + x));
-						box(x + j * 3, y - 18, 2, 8, ink);
-						rect(x + j * 4 - 3 + dx, y - 28 + Math.abs(j) * 4, 8, 11, leaf);
-						box(x + j * 4 - 2 + dx, y - 27 + Math.abs(j) * 4, 3, 4, green);
-					}
-				}
-			rect(171, 51, 8, 9, blue);
-			if (on("droplets")) box(174, 42 + (f % 9), 2, 3, blue);
+			const water = image(asset("item-water-drop")?.src);
+			if (water) c.drawImage(water, 201, 132);
+			if (on("droplets")) box(208, 121 + (f % 11), 2, 3, blue);
 			if (state === "Error" || state === "Offline")
 				for (let i = 0; i < 6; i++)
 					box(
-						120 + Math.sin(i + f) * 4,
-						27 - ((i * 4 + f) % 23),
+						mx + 12 + Math.sin(i + f) * 4,
+						my - 23 - ((i * 4 + f) % 23),
 						4,
 						4,
 						"#999786",
 					);
 			if (state === "Celebrating")
-				for (let i = 0; i < 20; i++)
+				for (let i = 0; i < 28; i++)
 					box(
-						134 + ((i * 13) % 48),
-						(i * 7 + f * 3) % 53,
+						122 + ((i * 17) % 78),
+						66 + ((i * 7 + f * 3) % 72),
 						2,
 						2,
 						[gold, cream, red][i % 3],
 					);
-			const s =
-				state === "Idle" && loop && motion && !paused && t % 6 > 5
-					? "Blink"
-					: state;
-			const x = 144 + (s === "Walk" ? Math.round(Math.sin(t * 3) * 5) : 0);
-			const index =
-				states.indexOf(s) * 4 +
-				(paused ? manual : frame(t - start.current, fps, loop));
-			if (cat.naturalWidth)
-				c.drawImage(cat, index * 32, 0, 32, 32, x, 30, 32, 32);
+			const seconds = t - start.current;
+			const blinking =
+				state === "Idle" &&
+				!paused &&
+				motion &&
+				t % 6 > 5 &&
+				asset("cat-blink") &&
+				!override;
+			const resolved = resolveState(blinking ? "Blink" : state);
+			let clip = override ?? resolved.clip;
+			if (clip && !image(clip.src)) clip = asset("mascot_idle");
+			if (!clip) return;
+			const x =
+				160 +
+				(state === "Walk" ? Math.round(Math.sin(t * 2) * 20) : 0) +
+				(state === "Error" && motion ? (f % 3) - 1 : 0);
+			const y =
+				151 -
+				(resolved.fallback && !override && !paused && motion
+					? state === "Celebrating"
+						? (f % 2) * 5
+						: Math.floor(t * 2) % 2
+					: 0);
+			const scale = Math.max(
+				1,
+				Math.min(
+					2,
+					Math.floor(135 / clip.frame_height),
+					Math.floor(140 / clip.frame_width),
+				),
+			);
+			const index = paused
+				? Math.min(manual, clip.frame_count - 1)
+				: frameAt(clip, (blinking ? (t % 6) - 5 : seconds) * 1000, fps, loop);
+			for (const part of composition(clip, equipped)) {
+				const img = image(part.src);
+				if (!img) continue;
+				const { frame_width: w, frame_height: h, anchor_position: a } = part;
+				c.drawImage(
+					img,
+					(index % part.frame_count) * w,
+					0,
+					w,
+					h,
+					x - a.x * scale,
+					y - a.y * scale,
+					w * scale,
+					h * scale,
+				);
+			}
+			if (state === "Coding" || state === "Drinking") {
+				const badge =
+					state === "Drinking" ? water : image(asset("item-gpu")?.src);
+				if (badge && resolved.fallback) c.drawImage(badge, x - 8, 78 + (f % 2));
+			}
 			if (grid) {
-				c.strokeStyle = red;
-				c.strokeRect(x + 0.5, 30.5, 31, 31);
-				box(0, 60, 320, 1, red);
-				box(160, 0, 1, 96, red);
+				const left = x - clip.anchor_position.x * scale,
+					top = y - clip.anchor_position.y * scale;
+				const width = clip.frame_width * scale,
+					height = clip.frame_height * scale;
+				for (let i = 0; i <= width; i += scale)
+					box(left + i, top, 1, height, "#a395bb55");
+				for (let j = 0; j <= height; j += scale)
+					box(left, top + j, width, 1, "#a395bb55");
+				box(x - 9, y, 19, 1, red);
+				box(x, y - 9, 1, 19, red);
 			}
 		}
-		cat.onload = bg.onload = draw;
-		cat.src = sheet;
-		if (room) bg.src = room;
 		draw();
 		const timer = setInterval(
 			() => {
@@ -317,8 +344,8 @@ export function World({
 			motion && !paused ? 1000 / 30 : 60000,
 		);
 		return () => {
+			alive = false;
 			clearInterval(timer);
-			cat.onload = bg.onload = null;
 		};
 	}, [
 		state,
@@ -329,55 +356,60 @@ export function World({
 		rain,
 		fire,
 		tv,
-		sheet,
+		override,
 		room,
 		fps,
 		loop,
-		forced,
+		night,
 		paused,
 		manual,
+		equipped,
 	]);
+	const actions = [
+		[
+			"Fireplace",
+			257,
+			night ? 84 : 100,
+			() => {
+				setFire(!fire);
+				react("fire");
+			},
+		],
+		["Window rain", night ? 192 : 104, night ? 41 : 34, () => setRain(!rain)],
+		["Pet the cat", 160, 121, () => react("pet")],
+		["Water", 209, 140, () => react("water")],
+		[
+			"Television",
+			257,
+			night ? 56 : 72,
+			() => {
+				setTv(!tv);
+				react("tv");
+			},
+		],
+		["Plant", night ? 217 : 132, night ? 56 : 56, () => react("plant")],
+	] as const;
 	return (
 		<div className="world">
 			<canvas
-				width="320"
-				height="96"
 				ref={ref}
-				aria-label={`Development room. Cat: ${state}`}
+				width={320}
+				height={180}
+				aria-label={`Headquarters · ${state} · ${night ? "night" : "day"}`}
 			/>
-			{(
-				[
-					[
-						"Fireplace",
-						13,
-						65,
-						() => {
-							setFire(!fire);
-							react("fire");
-						},
-					],
-					["Window rain", 50, 16, () => setRain(!rain)],
-					["Pet the cat", 50, 51, () => react("pet")],
-					["Water", 55, 64, () => react("water")],
-					[
-						"Television",
-						81,
-						60,
-						() => {
-							setTv(!tv);
-							react("tv");
-						},
-					],
-					["Plant", 92, 67, () => react("plant")],
-				] as const
-			).map(([label, x, y, action]) => (
+			{actions.map(([label, x, y, handler]) => (
 				<button
 					key={label}
 					type="button"
-					title={label}
 					aria-label={label}
-					style={{ left: `${x}%`, top: `${y}%` }}
-					onClick={action}
+					title={label}
+					style={{
+						left: `${x / 3.2}%`,
+						top: `${y / 1.8}%`,
+						width: label === "Pet the cat" ? "18%" : "8%",
+						height: label === "Pet the cat" ? "32%" : "13%",
+					}}
+					onClick={handler}
 				/>
 			))}
 		</div>
