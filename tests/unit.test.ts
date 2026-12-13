@@ -146,3 +146,49 @@ it("gates access, ignores damaged lines, rescans incrementally and exports sanit
 	expect(run("export", ...args).status).toBe(0);
 	expect(run("import", ...args).status).toBe(0);
 }, 20000);
+import { PGlite } from "@electric-sql/pglite";
+import { lines as humor, joke } from "../packages/humor-engine";
+import { transition, frame, states } from "../packages/pet-engine";
+it("keeps context lines distinct, optional and cooldown-aware", () => {
+	expect(new Set(humor).size).toBeGreaterThanOrEqual(200);
+	expect(joke("empty", "Off", 2, 0)).toBe("");
+	const first = joke("empty", "Developer", 2, 0);
+	expect(joke("empty", "Developer", 2, 0, [first])).not.toBe(first);
+});
+it("handles mascot precedence, one shots and loops", () => {
+	expect(states.length).toBe(13);
+	expect(transition(null, false, true, true)).toBe("Confused");
+	expect(transition("sync", false, false, false)).toBe("Celebrating");
+	expect(transition(null, true, false, false)).toBe("Offline");
+	expect(frame(1, 5, false)).toBe(3);
+	expect(frame(1, 5, true)).toBe(1);
+});
+it("restricts private rows using simulated auth identities in embedded Postgres", async () => {
+	const db = new PGlite();
+	try {
+		await db.exec(`create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;
+create function auth.uid() returns uuid language sql as $$select current_setting('app.uid',true)::uuid$$;
+grant usage on schema auth to authenticated;
+`);
+		await db.exec(
+			readFileSync("supabase/migrations/202612140001_private.sql", "utf8"),
+		);
+		const id = "00000000-0000-0000-0000-000000000001";
+		await db.exec(
+			`insert into auth.users values ('${id}'),(gen_random_uuid());insert into profiles(user_id) select id from auth.users;set role anon`,
+		);
+		await expect(db.query("select * from profiles")).rejects.toThrow();
+		await db.exec(`reset role;set role authenticated;set app.uid='${id}'`);
+		expect(
+			(await db.query("select user_id,is_public from profiles")).rows,
+		).toEqual([{ user_id: id, is_public: false }]);
+		await expect(
+			db.query("update profiles set is_public=true"),
+		).rejects.toThrow();
+		await expect(db.query("delete from usage_aggregates")).rejects.toThrow();
+		await db.exec(`reset role;delete from auth.users where id='${id}'`);
+		expect((await db.query("select * from profiles")).rows.length).toBe(1);
+	} finally {
+		await db.close();
+	}
+}, 30000);
