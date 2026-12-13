@@ -1,0 +1,286 @@
+{
+  "project": "TokenCat",
+  "version": "0.1.0-vertical-slice",
+  "palette": {
+    "dark_outline": "#30372B",
+    "warm_paper": "#EDEBD6",
+    "game_green": "#BBCB9D",
+    "forest_green": "#77915C",
+    "water_blue": "#9DBFCC",
+    "damage_red": "#B96F64",
+    "gold": "#D6B963",
+    "rare_purple": "#A395BB",
+    "ivory_fur": "#FAF8EE",
+    "fur_shadow": "#D6D2BC",
+    "ear_pink": "#E5A9A9",
+    "deep_olive": "#4E5B45",
+    "night_ink": "#1C2119",
+    "deep_water": "#5C7D8C",
+    "deep_red": "#884A41",
+    "deep_gold": "#9F833B",
+    "deep_purple": "#6F6287"
+  },
+  "assets": [
+    {
+      "asset_id": "mascot_idle",
+      "filename": "assets/pixel-art/mascot/mascot_idle.png",
+      "description": "Master front-facing TokenCat idle sprite",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "mascot_icon",
+      "filename": "assets/pixel-art/mascot/mascot_icon.png",
+      "description": "16x16 TokenCat mini icon",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "mascot_portrait",
+      "filename": "assets/pixel-art/mascot/mascot_portrait.png",
+      "description": "64x64 RPG dialogue portrait of TokenCat",
+      "native_dimensions": "64x64",
+      "frame_count": 1,
+      "frame_width": 64,
+      "frame_height": 64,
+      "anchor_position": {
+        "x": 32,
+        "y": 64
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "mascot_reference",
+      "filename": "assets/pixel-art/reference/mascot_reference.png",
+      "description": "4-view turnaround reference (front, side, back, 3/4)",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "cat-idle",
+      "filename": "assets/pixel-art/sprites/cat-idle.png",
+      "description": "TokenCat idle breathing animation",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-idle.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-idle/",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-coding",
+      "filename": "assets/pixel-art/sprites/cat-coding.png",
+      "description": "TokenCat typing furiously at retro keyboard",
+      "native_dimensions": "192x32",
+      "frame_count": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 8,
+      "animation_duration_ms": 750,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-coding.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-coding/",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-drinking",
+      "filename": "assets/pixel-art/sprites/cat-drinking.png",
+      "description": "TokenCat drinking from water bottle",
+      "native_dimensions": "192x32",
+      "frame_count": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 6,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-drinking.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-drinking/",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready",
+      "review_flags": []
+    },
+    {
+      "asset_id": "headquarters-day",
+      "filename": "assets/pixel-art/environments/headquarters-day.png",
+      "description": "Cozy retro computer room headquarters \u2014 daytime",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "headquarters-night",
+      "filename": "assets/pixel-art/environments/headquarters-night.png",
+      "description": "Cozy retro computer room headquarters \u2014 nighttime",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "item-water-drop",
+      "filename": "assets/pixel-art/items/water-drop.png",
+      "description": "16x16 water droplet item icon",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "item-gpu",
+      "filename": "assets/pixel-art/items/gpu.png",
+      "description": "16x16 retro twin-fan GPU item icon",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-independent-thought",
+      "filename": "assets/pixel-art/achievements/independent-thought.png",
+      "description": "Independent Thought \u2014 glowing pixel brain",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-tokenmaxxer",
+      "filename": "assets/pixel-art/achievements/tokenmaxxer.png",
+      "description": "Tokenmaxxer \u2014 pile of token crystals",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-hydrological-liability",
+      "filename": "assets/pixel-art/achievements/hydrological-liability.png",
+      "description": "Hydrological Liability \u2014 leaking water bucket",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    }
+  ]
+}
