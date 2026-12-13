@@ -36,6 +36,7 @@ async function run() {
 	} = parseArgs({
 		allowPositionals: true,
 		options: {
+			help: { type: "boolean" },
 			consent: { type: "boolean" },
 			codex: { type: "string" },
 			claude: { type: "string" },
@@ -49,6 +50,12 @@ async function run() {
 	const file = join(root, "snapshot.json"),
 		queue = join(root, "pending.json"),
 		cache = join(root, "cache-v1.json");
+	if (v.help || !cmd) {
+		console.log(
+			"Local only. discover | scan --consent [--codex DIR] [--claude DIR] [--antigravity DIR] [--tz ZONE] [--file NEW.local.json] [--queue]\nRead all plain JSONL under selected roots. With no flags, use configured CODEX_HOME and CLAUDE_CONFIG_DIR.\nimport | export --file FILE · doctor · clear --yes",
+		);
+		return;
+	}
 	if (cmd === "doctor") {
 		console.log({
 			node: process.version,

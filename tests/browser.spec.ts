@@ -164,3 +164,66 @@ test("browser retention applies only to local snapshots", async ({ page }) => {
 	await page.goto("/dashboard?demo");
 	await expect(page.locator(".metrics")).toBeVisible();
 });
+test("consented synthetic CLI scan through to rendered HQ", async ({
+	page,
+}) => {
+	const { mkdtempSync, writeFileSync, readFileSync } = await import("node:fs");
+	const { execFileSync } = await import("node:child_process");
+	const { tmpdir } = await import("node:os");
+	const { join } = await import("node:path");
+	const root = mkdtempSync(join(tmpdir(), "tc-flow-")),
+		dest = join(root, "snapshot.local.json");
+	const timestamp = "2026-01-01T18:00:00Z";
+	const rows = [
+		{ type: "session_meta", payload: { id: "private-id" } },
+		{ type: "turn_context", payload: { model: "gpt-5-mini" } },
+		{
+			type: "event_msg",
+			timestamp,
+			payload: { type: "user_message", message: "private-text" },
+		},
+		{
+			type: "event_msg",
+			timestamp,
+			payload: {
+				type: "token_count",
+				info: {
+					total_token_usage: {
+						input_tokens: 2000,
+						output_tokens: 345,
+						cached_input_tokens: 450,
+						reasoning_output_tokens: 50,
+					},
+				},
+			},
+		},
+	];
+	writeFileSync(
+		join(root, "sample.jsonl"),
+		rows.map((x) => JSON.stringify(x)).join("\n"),
+	);
+	execFileSync(
+		process.execPath,
+		[
+			"--import",
+			"tsx",
+			"apps/collector/index.ts",
+			"scan",
+			"--consent",
+			"--codex",
+			root,
+			"--tz",
+			"Asia/Taipei",
+			"--file",
+			dest,
+		],
+		{ env: { ...process.env, TOKENCAT_HOME: root } },
+	);
+	expect(readFileSync(dest, "utf8")).not.toContain("private-");
+	await page.goto("/dashboard");
+	await page.locator("input[type=file]").setInputFiles(dest);
+	await expect(page.locator(".metrics")).toContainText("2,345");
+	await expect(
+		page.getByText("Through 2026-01-02 · Asia/Taipei"),
+	).toBeVisible();
+});

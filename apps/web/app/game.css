@@ -93,6 +93,14 @@ header {
 	background: url(/dev/cat.png) 0 0 / 3328px 64px;
 	image-rendering: pixelated;
 	margin: -8px 0 0 -8px;
+	animation-name: portrait;
+	animation-timing-function: steps(4, end);
+	animation-iteration-count: infinite;
+}
+@keyframes portrait {
+	to {
+		background-position-x: var(--end, -256px);
+	}
 }
 nav {
 	gap: 24px;
@@ -458,7 +466,8 @@ label {
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	* {
+	*.sprite,
+	*.loading {
 		animation: none;
 		transition: none;
 	}

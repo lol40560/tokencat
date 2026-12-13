@@ -1,4 +1,12 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
+import {
+	useEffect,
+	useRef,
+	useState,
+	type ComponentProps,
+	type ReactNode,
+	type CSSProperties,
+} from "react";
 export function PixelButton(props: ComponentProps<"button">) {
 	return <button type="button" {...props} />;
 }
@@ -106,12 +114,49 @@ export function PixelHeatmap({ points }: { points: Point[] }) {
 		</div>
 	);
 }
-export function PixelSprite({ index = 0 }: { index?: number }) {
+export function PixelSprite({
+	index = 0,
+	fps = 3,
+}: {
+	index?: number;
+	fps?: number;
+}) {
+	const ref = useRef<HTMLSpanElement>(null);
+	const [active, play] = useState(false);
+	useEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+		let visible = false;
+		function update() {
+			play(visible && !document.hidden);
+		}
+		const observer = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			update();
+		});
+		observer.observe(el);
+		document.addEventListener("visibilitychange", update);
+		return () => {
+			observer.disconnect();
+			document.removeEventListener("visibilitychange", update);
+		};
+	}, []);
 	return (
 		<span
+			ref={ref}
 			className="sprite"
 			aria-hidden
-			style={{ backgroundPositionX: -index * 64 }}
+			style={
+				{
+					backgroundImage: process.env.NEXT_PUBLIC_CAT
+						? `url(${process.env.NEXT_PUBLIC_CAT})`
+						: undefined,
+					backgroundPositionX: -index * 256,
+					"--end": `${-(index + 1) * 256}px`,
+					animationDuration: `${4 / fps}s`,
+					animationPlayState: active ? "running" : "paused",
+				} as CSSProperties
+			}
 		/>
 	);
 }

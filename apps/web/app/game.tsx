@@ -538,6 +538,13 @@ export default function Game({ route }: { route: string }) {
 										</PixelPanel>
 										<PixelPanel title="12-week activity">
 											<PixelHeatmap points={points} />
+											<PixelTooltip
+												text={points
+													.map((p) => `${p.label} · ${fmt(p.value)}`)
+													.join(" / ")}
+											>
+												Read 12-week values
+											</PixelTooltip>
 											<p>
 												Blank = unknown · peak{" "}
 												{fmt(
