@@ -66,7 +66,13 @@ const topics: Record<string, Topic> = {
 	leaderboard: "leaderboard",
 	achievements: "achievement",
 };
+function prune(source: Snapshot, limit: string) {
+	if (!Number(limit)) return source;
+	const cutoff = dateAt(day(new Date(), source.timezone), Number(limit) - 1);
+	return { ...source, days: source.days.filter((d) => d.date >= cutoff) };
+}
 export default function Game({ route }: { route: string }) {
+	const [retention, retain] = useState("0");
 	const [water, showWater] = useState(false);
 	const [data, save] = useState<Snapshot | null>(null),
 		[demo, preview] = useState(false),
@@ -87,13 +93,13 @@ export default function Game({ route }: { route: string }) {
 		signal(e);
 		timer.current = setTimeout(() => signal(null), 2400);
 	}, []);
-	function store(key: string, value: string) {
+	const store = useCallback((key: string, value: string) => {
 		try {
 			localStorage.setItem(`tc:${key}`, value);
 		} catch {
 			notify("Storage permission denied. Changes may only last until reload.");
 		}
-	}
+	}, []);
 	useEffect(() => {
 		function network() {
 			disconnect(!navigator.onLine);
@@ -106,14 +112,22 @@ export default function Game({ route }: { route: string }) {
 		try {
 			const read = (key: string) => localStorage.getItem(`tc:${key}`);
 			mute(sessionStorage.getItem("sound") === "yes");
+			const limit = read("retention") || "0";
+			retain(limit);
 			theme(read("theme") === "dark");
 			choose(read("mode") || "Wholesome");
 			intensity(Number(read("level") ?? 2));
 			if (new URLSearchParams(location.search).has("demo")) {
 				preview(true);
 				save(sample(day(new Date(), "UTC")));
-			} else if (read("data"))
-				save(snapshot.parse(JSON.parse(read("data") || "")));
+			} else if (read("data")) {
+				const local = prune(
+					snapshot.parse(JSON.parse(read("data") || "")),
+					limit,
+				);
+				save(local);
+				if (Number(limit)) store("data", JSON.stringify(local));
+			}
 			if (route === "environment") react("environment");
 		} catch {
 			notify(
@@ -127,7 +141,7 @@ export default function Game({ route }: { route: string }) {
 			window.removeEventListener("offline", network);
 			window.removeEventListener("online", network);
 		};
-	}, [route, react]);
+	}, [route, react, store]);
 	const ready = !!now;
 	const topic = offline
 		? "offline"
@@ -170,14 +184,16 @@ export default function Game({ route }: { route: string }) {
 		: today;
 	const n = period === "Today" ? 1 : period === "7 days" ? 7 : 30;
 	const anchor = n === 1 ? today : end;
+	const from = anchor ? dateAt(anchor, n - 1) : "";
 	const rows = anchor
-		? days.filter((d) => d.date >= dateAt(anchor, n - 1) && d.date <= anchor)
+		? days.filter((d) => d.date >= from && d.date <= anchor)
 		: [];
 	const tokens = (list: typeof rows) =>
 		sum(list.flatMap((d) => d.models.map((m) => total(m.tokens))));
+	const dates = Object.groupBy(days, (d) => d.date);
 	const points = Array.from({ length: anchor ? 84 : 0 }, (_, i) => {
 		const label = dateAt(anchor, 83 - i);
-		return { label, value: tokens(days.filter((d) => d.date === label)) };
+		return { label, value: tokens(dates[label] ?? []) };
 	});
 	const models = rows.flatMap((d) => d.models);
 	const prices = models
@@ -196,7 +212,10 @@ export default function Game({ route }: { route: string }) {
 		react("load");
 		try {
 			if (file.size > 10_000_000) throw Error();
-			const next = snapshot.parse(JSON.parse(await file.text()));
+			const next = prune(
+				snapshot.parse(JSON.parse(await file.text())),
+				retention,
+			);
 			if (demo) {
 				history.replaceState(null, "", location.pathname);
 				preview(false);
@@ -218,7 +237,7 @@ export default function Game({ route }: { route: string }) {
 		if (!confirm("Delete local TokenCat usage and settings in this browser?"))
 			return;
 		try {
-			for (const key of ["mode", "level", "theme", "data"])
+			for (const key of ["mode", "level", "theme", "data", "retention"])
 				localStorage.removeItem(`tc:${key}`);
 			sessionStorage.removeItem("cat-lines");
 			sessionStorage.removeItem("sound");
@@ -281,6 +300,7 @@ export default function Game({ route }: { route: string }) {
 	const world = (
 		<World
 			state={state}
+			loop={!["Celebrating", "Confused", "Error", "Drinking"].includes(state)}
 			react={(e) => {
 				react(e);
 				if (sound) beep();
@@ -601,8 +621,39 @@ export default function Game({ route }: { route: string }) {
 								</div>
 								<p>{line}</p>
 								<p>
-									Local storage lasts until cleared. Cloud sync and accounts are
-									planned.
+									<label>
+										Browser retention{" "}
+										<select
+											disabled={demo}
+											value={retention}
+											onChange={(e) => {
+												const limit = e.target.value;
+												if (
+													Number(limit) &&
+													!confirm(
+														"Permanently trim older browser records now and on future imports?",
+													)
+												)
+													return;
+												retain(limit);
+												store("retention", limit);
+												if (data) {
+													const local = prune(data, limit);
+													save(local);
+													store("data", JSON.stringify(local));
+												}
+											}}
+										>
+											<option value="0">Until cleared</option>
+											<option value="30">30 days</option>
+											<option value="90">90 days</option>
+											<option value="365">365 days</option>
+										</select>
+									</label>
+								</p>
+								<p>
+									Applied when opening a local save or importing a snapshot.
+									Cloud sync and accounts are planned.
 								</p>
 								<div className="row">
 									{data && !demo && (

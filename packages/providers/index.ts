@@ -20,6 +20,7 @@ export function adapter(provider: Provider) {
 		model: unknown,
 		previous: Metrics | undefined,
 		invalid = 0;
+	let fork = false;
 	const counters = new Set<string>();
 	function line(raw: string) {
 		try {
@@ -74,6 +75,11 @@ export function adapter(provider: Provider) {
 				};
 			} else {
 				if (r.type === "session_meta") {
+					fork = !!(
+						p.forked_from_id ||
+						p.source?.subagent?.thread_spawn?.parent_thread_id
+					);
+					if (fork) throw Error();
 					if (session !== p.id) {
 						previous = undefined;
 						model = undefined;
@@ -82,6 +88,7 @@ export function adapter(provider: Provider) {
 					session = p.id;
 					return;
 				}
+				if (fork) return;
 				if (r.type === "turn_context") {
 					model = p.model;
 					return;
@@ -99,7 +106,7 @@ export function adapter(provider: Provider) {
 						cached: num(u.cached_input_tokens ?? u.cache_read_input_tokens),
 						reasoning: num(u.reasoning_output_tokens),
 					});
-					if (!session || !Number.isFinite(time)) throw Error();
+					if (!session) throw Error();
 					if (cumulative) {
 						id = hash([session, current.input, current.output, u.total_tokens]);
 						if (counters.has(String(id))) return;
@@ -119,6 +126,17 @@ export function adapter(provider: Provider) {
 					} else {
 						id = hash([session, time, current]);
 						tokens = current;
+						if (!counters.has(String(id))) {
+							const advance = (k: keyof Metrics) =>
+								previous ? add(previous[k], current[k]) : current[k];
+							previous = {
+								input: advance("input"),
+								output: advance("output"),
+								cached: advance("cached"),
+								reasoning: advance("reasoning"),
+							};
+							counters.add(String(id));
+						} else return;
 					}
 				}
 			}

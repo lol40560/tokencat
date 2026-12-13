@@ -192,3 +192,42 @@ grant usage on schema auth to authenticated;
 		await db.close();
 	}
 }, 30000);
+it("rejects inherited fork history and merges consecutive delta-only and cumulative events", () => {
+	const a = adapter("Codex");
+	a.line(JSON.stringify(meta));
+	const delta = {
+		...event(3),
+		payload: {
+			type: "token_count",
+			info: { last_token_usage: event(3).payload.info.total_token_usage },
+		},
+	};
+	for (const row of [
+		delta,
+		delta,
+		event(9),
+		{
+			type: "session_meta",
+			payload: { id: "child", forked_from_id: "secret" },
+		},
+		event(10),
+	])
+		a.line(JSON.stringify(row));
+	expect(
+		aggregate(a.result().events, "UTC").days[0].models[0].tokens.input,
+	).toBe(9);
+	expect(a.result().invalid).toBe(1);
+});
+it("rejects duplicates, malformed dates and out-of-bounds subset values", () => {
+	const a = adapter("Codex");
+	lines.forEach(a.line);
+	const data = aggregate(a.result().events, "UTC");
+	expect(
+		snapshot.safeParse({ ...data, days: [...data.days, ...data.days] }).success,
+	).toBe(false);
+	data.days[0].models[0].tokens.cached = 100000;
+	expect(snapshot.safeParse(data).success).toBe(false);
+	data.days[0].models[0].tokens.cached = null;
+	data.days[0].date = "2026-02-31";
+	expect(snapshot.safeParse(data).success).toBe(false);
+});

@@ -13,13 +13,11 @@ test("local import, error recovery, retention, export and clear", async ({
 	await page.goto("/dashboard");
 	await expect(page.getByText("No save data")).toBeVisible();
 	const upload = (body: unknown) =>
-		page
-			.locator("input[type=file]")
-			.setInputFiles({
-				name: "usage.json",
-				mimeType: "application/json",
-				buffer: Buffer.from(JSON.stringify(body)),
-			});
+		page.locator("input[type=file]").setInputFiles({
+			name: "usage.json",
+			mimeType: "application/json",
+			buffer: Buffer.from(JSON.stringify(body)),
+		});
 	await upload({ prompt: "secret" });
 	await expect(page.getByText(/Invalid snapshot/)).toBeVisible();
 	const snapshot = {
@@ -118,4 +116,51 @@ test("lab, local PNGs, motion, offline and water interaction", async ({
 	await context.setOffline(true);
 	await expect(page.getByText(/Offline · local/)).toBeVisible();
 	await context.setOffline(false);
+});
+test("room advances only while visible and responds to the window", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 800, height: 500 });
+	await page.goto("/dashboard?demo");
+	const room = page.locator("canvas");
+	const pixels = () =>
+		room.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+	await page.getByRole("button", { name: "Window rain" }).click();
+	const start = await pixels();
+	await expect.poll(pixels).not.toBe(start);
+	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	await page.waitForTimeout(200);
+	const frozen = await pixels();
+	await page.waitForTimeout(250);
+	expect(await pixels()).toBe(frozen);
+	await room.scrollIntoViewIfNeeded();
+	await expect.poll(pixels).not.toBe(frozen);
+});
+test("browser retention applies only to local snapshots", async ({ page }) => {
+	await page.goto("/settings");
+	page.once("dialog", (d) => d.accept());
+	await page.getByLabel("Browser retention").selectOption("30");
+	await page.goto("/dashboard");
+	await page.locator("input[type=file]").setInputFiles({
+		name: "old.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(
+			JSON.stringify({
+				version: 1,
+				timezone: "UTC",
+				days: [
+					{
+						date: "2000-01-01",
+						provider: "Codex",
+						prompts: 1,
+						sessions: 1,
+						models: [],
+					},
+				],
+			}),
+		),
+	});
+	await expect(page.getByText("Imported 0 daily groups.")).toBeVisible();
+	await page.goto("/dashboard?demo");
+	await expect(page.locator(".metrics")).toBeVisible();
 });

@@ -127,7 +127,7 @@ async function run() {
 		if (cmd === "discover") continue;
 		for (const f of list) {
 			const s = lstatSync(f),
-				key = hash([provider, resolve(f), s.size, s.ctimeMs, s.ino]);
+				key = hash([2, provider, resolve(f), s.size, s.ctimeMs, s.ino]);
 			if (old[key]) {
 				next[key] = old[key];
 				reused++;
