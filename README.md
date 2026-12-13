@@ -4,7 +4,7 @@
 
 Track your prompts. Flex your brainrot. Question your life choices.
 
-Local-first foundation, milestones 0–2. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
+Milestone 2.5 · Local Alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
 
 ## Start
 
@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Visit [the game](http://127.0.0.1:3000), [sample HQ](http://127.0.0.1:3000/dashboard?demo) or [sprite lab](http://127.0.0.1:3000/dev/sprite-lab). Interact with the cat, fireplace, window, plant, television or cup. Sound starts muted. The lab accepts temporary PNGs in memory.
+Visit [the game](http://127.0.0.1:3000), [sample HQ](http://127.0.0.1:3000/dashboard?demo) or [sprite lab](http://127.0.0.1:3000/dev/sprite-lab). Interact with the cat, fireplace, window, plant, television or water drop. Sound starts muted. The lab accepts temporary PNGs in memory.
 
 ## Collect locally
 
@@ -24,6 +24,7 @@ Only proceed if you agree to read all plain JSONL files recursively in the selec
 ```sh
 pnpm collect doctor
 pnpm collect discover --consent --codex DIR
+pnpm collect audit --consent --codex DIR --tz Asia/Taipei
 pnpm collect scan --consent --tz Asia/Taipei --codex DIR --claude OTHER_DIR --file usage.local.json
 ```
 
@@ -51,6 +52,6 @@ pnpm smoke
 pnpm assets
 ```
 
-Stop dev before rebuilding in the same checkout. Smoke starts an isolated production server on loopback port 3489. Missing final artwork is expected until the [asset handoff](docs/ASSET_MANIFEST.md). No deployment, extension installation or cloud provisioning is part of setup.
+Stop dev before rebuilding in the same checkout. Smoke starts an isolated production server on loopback port 3489. Approved art is prepared automatically. Unavailable animations use static Mochi. See the [art handoff](docs/ASSET_MANIFEST.md). No deployment, extension installation or cloud provisioning is part of setup.
 
 [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Providers](docs/PROVIDER_SUPPORT.md) · [Metrics](docs/METRICS_METHODOLOGY.md) · [Design](docs/DESIGN_SYSTEM.md) · [Security](docs/SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [MIT](LICENSE)
