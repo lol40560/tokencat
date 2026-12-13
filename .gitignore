@@ -1,0 +1,13 @@
+node_modules
+.next
+.turbo
+*.tsbuildinfo
+.env*
+!.env.example
+test-results
+playwright-report
+*.jsonl
+*.ndjson
+*.local.json
+.tokencat
+.DS_Store
