@@ -1,0 +1,487 @@
+{
+  "project": "TokenCat",
+  "version": "0.2.1-canonical-handoff",
+  "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
+  "canonical_traits": {
+    "fur": "white / warm ivory (#EDEBD6 / #FAF8EE) with subtle sage-cream shading (#BBCB9D)",
+    "eyes": "half-lidded deadpan eyes (#30372B)",
+    "mouth": "minimal centered inverted-T cat mouth (#30372B)",
+    "ears": "triangular ears with rose/pink inner ears (#B96F64 / #E5A9A9)",
+    "default_cosmetics": [
+      "cosmetic-collar-purple",
+      "cosmetic-bell-gold"
+    ],
+    "anchor_32x32": {
+      "x": 16,
+      "y": 31
+    }
+  },
+  "palette": {
+    "dark_outline": "#30372B",
+    "warm_paper": "#EDEBD6",
+    "game_green": "#BBCB9D",
+    "forest_green": "#77915C",
+    "water_blue": "#9DBFCC",
+    "damage_red": "#B96F64",
+    "gold": "#D6B963",
+    "rare_purple": "#A395BB",
+    "ivory_fur": "#FAF8EE",
+    "fur_shadow": "#D6D2BC",
+    "ear_pink": "#E5A9A9",
+    "deep_olive": "#4E5B45",
+    "night_ink": "#1C2119",
+    "deep_water": "#5C7D8C",
+    "deep_red": "#884A41",
+    "deep_gold": "#9F833B",
+    "deep_purple": "#6F6287"
+  },
+  "assets": [
+    {
+      "asset_id": "mascot_idle",
+      "filename": "assets/pixel-art/mascot/mascot_idle.png",
+      "description": "Canonical front-facing TokenCat idle sprite (base + purple collar + golden bell)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "default_layers": [
+        "mascot_idle_base",
+        "cosmetic-collar-purple",
+        "cosmetic-bell-gold"
+      ],
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "mascot_idle_base",
+      "filename": "assets/pixel-art/mascot/mascot_idle_base.png",
+      "description": "Canonical front-facing TokenCat bare base body (for modular cosmetic layering)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "layer_slot": "body_base",
+      "z_index": 0,
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "cosmetic-collar-purple",
+      "filename": "assets/pixel-art/cosmetics/wearables/collar-purple.png",
+      "description": "Official default purple collar wearable overlay (#A395BB / #6F6287)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "layer_slot": "neck_collar",
+      "z_index": 1,
+      "default_equipped": true,
+      "replaceable": true,
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "cosmetic-bell-gold",
+      "filename": "assets/pixel-art/cosmetics/wearables/bell-gold.png",
+      "description": "Official default golden bell wearable overlay (#D6B963 / #9F833B)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "layer_slot": "neck_charm",
+      "z_index": 2,
+      "default_equipped": true,
+      "replaceable": true,
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "mascot_icon",
+      "filename": "assets/pixel-art/mascot/mascot_icon.png",
+      "description": "16x16 canonical TokenCat mini icon (half-lidded deadpan eyes, purple collar, golden bell)",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "mascot_portrait",
+      "filename": "assets/pixel-art/mascot/mascot_portrait.png",
+      "description": "64x64 canonical RPG dialogue portrait of TokenCat",
+      "native_dimensions": "64x64",
+      "frame_count": 1,
+      "frame_width": 64,
+      "frame_height": 64,
+      "anchor_position": {
+        "x": 32,
+        "y": 64
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "mascot_reference",
+      "filename": "assets/pixel-art/reference/mascot_reference.png",
+      "description": "Canonical 4-view turnaround reference (front, left side, back, 3/4)",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "canonical-user-reference",
+      "production_status": "canonical_approved"
+    },
+    {
+      "asset_id": "cat-idle",
+      "filename": "assets/pixel-art/sprites/cat-idle.png",
+      "description": "Pre-canonical idle breathing draft (queued for canonical Gemini GIF upgrade)",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-idle.gif",
+      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+    },
+    {
+      "asset_id": "cat-coding",
+      "filename": "assets/pixel-art/sprites/cat-coding.png",
+      "description": "Pre-canonical coding draft (queued for canonical Gemini GIF upgrade)",
+      "native_dimensions": "192x32",
+      "frame_count": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 8,
+      "animation_duration_ms": 750,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-coding.gif",
+      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+    },
+    {
+      "asset_id": "cat-drinking",
+      "filename": "assets/pixel-art/sprites/cat-drinking.png",
+      "description": "Pre-canonical drinking draft (queued for canonical Gemini GIF upgrade)",
+      "native_dimensions": "192x32",
+      "frame_count": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 6,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-drinking.gif",
+      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+    },
+    {
+      "asset_id": "headquarters-day",
+      "filename": "assets/pixel-art/environments/headquarters-day.png",
+      "description": "Cozy retro computer room headquarters \u2014 daytime",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "headquarters-night",
+      "filename": "assets/pixel-art/environments/headquarters-night.png",
+      "description": "Cozy retro computer room headquarters \u2014 nighttime",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "item-water-drop",
+      "filename": "assets/pixel-art/items/water-drop.png",
+      "description": "16x16 water droplet item icon",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "item-gpu",
+      "filename": "assets/pixel-art/items/gpu.png",
+      "description": "16x16 retro twin-fan GPU item icon",
+      "native_dimensions": "16x16",
+      "frame_count": 1,
+      "frame_width": 16,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 8,
+        "y": 8
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-independent-thought",
+      "filename": "assets/pixel-art/achievements/independent-thought.png",
+      "description": "Independent Thought \u2014 glowing pixel brain",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-tokenmaxxer",
+      "filename": "assets/pixel-art/achievements/tokenmaxxer.png",
+      "description": "Tokenmaxxer \u2014 pile of token crystals",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-hydrological-liability",
+      "filename": "assets/pixel-art/achievements/hydrological-liability.png",
+      "description": "Hydrological Liability \u2014 leaking water bucket",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
+      "production_status": "production_ready"
+    }
+  ],
+  "mascot_name": "Mochi",
+  "state_mappings": {
+    "idle": {
+      "asset_id": "cat-idle",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "blink": {
+      "asset_id": "cat-blink",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "occasional"
+    },
+    "walk": {
+      "asset_id": "cat-walk",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 8,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "coding": {
+      "asset_id": "cat-coding",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "drinking": {
+      "asset_id": "cat-drinking",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 6,
+      "frame_duration_ms": 167,
+      "loop": "loop"
+    },
+    "sleeping": {
+      "asset_id": "cat-sleeping",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 3,
+      "frame_duration_ms": 333,
+      "loop": "loop"
+    },
+    "crying": {
+      "asset_id": "cat-crying",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 6,
+      "frame_duration_ms": 167,
+      "loop": "loop"
+    },
+    "confused": {
+      "asset_id": "cat-confused",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "celebrating": {
+      "asset_id": "cat-celebrating",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 10,
+      "frame_duration_ms": 100,
+      "loop": "once"
+    },
+    "cooked": {
+      "asset_id": "cat-cooked",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "touch-grass": {
+      "asset_id": "cat-touch-grass",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "philosophical": {
+      "asset_id": "cat-philosophical",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 3,
+      "frame_duration_ms": 333,
+      "loop": "loop"
+    },
+    "error": {
+      "asset_id": "cat-error",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "once"
+    }
+  }
+}
