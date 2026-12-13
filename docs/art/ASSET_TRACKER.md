@@ -40,7 +40,8 @@
 | `ach-tokenmaxxer` | Achievement | `32x32` | 1 | `production_ready` | `assets/pixel-art/achievements/tokenmaxxer.png` |
 | `ach-hydrological-liability` | Achievement | `32x32` | 1 | `production_ready` | `assets/pixel-art/achievements/hydrological-liability.png` |
 
-## Pre-Canonical Drafts (Queued for Canonical Gemini GIF Upgrade)
-- `cat-idle` (`assets/pixel-art/sprites/cat-idle.png`) — `superseded_pre_canonical` -> upgrade with canonical `cat-idle.gif`
-- `cat-coding` (`assets/pixel-art/sprites/cat-coding.png`) — `superseded_pre_canonical` -> upgrade with canonical `cat-coding.gif`
-- `cat-drinking` (`assets/pixel-art/sprites/cat-drinking.png`) — `superseded_pre_canonical` -> upgrade with canonical `cat-drinking.gif`
+## Legacy Assets (Pre-Canonical Drafts — Do Not Mix with Mochi)
+Preserved for reference only; queued for canonical Mochi Gemini GIF replacement (`--force` on import):
+- `cat-idle` (`assets/pixel-art/sprites/cat-idle.png`) — `legacy` -> replace with canonical Mochi `cat-idle.gif`
+- `cat-coding` (`assets/pixel-art/sprites/cat-coding.png`) — `legacy` -> replace with canonical Mochi `cat-coding.gif`
+- `cat-drinking` (`assets/pixel-art/sprites/cat-drinking.png`) — `legacy` -> replace with canonical Mochi `cat-drinking.gif`

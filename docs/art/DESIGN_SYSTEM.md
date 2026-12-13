@@ -1,7 +1,8 @@
-# TokenCat Pixel Art Design System (Canonical Lock)
+# TokenCat Pixel Art Design System (Canonical Lock — Mochi)
 
-## 1. Canonical Mascot Reference
+## 1. Canonical Mascot Reference — Mochi
 
+- **Canonical Mascot Name**: **Mochi**
 - **Preserved Original Reference**: `assets/pixel-art/reference/canonical_mascot_reference_original.jpg`
 - **Production 4-View Sheet**: `assets/pixel-art/reference/mascot_reference.png` (`128×32`, 4× `32×32` transparent)
 - **Production Master Idle**: `assets/pixel-art/mascot/mascot_idle.png` (`32×32`, transparent)

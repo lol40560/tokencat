@@ -1,6 +1,6 @@
 {
   "project": "TokenCat",
-  "version": "0.2.0-canonical-mascot",
+  "version": "0.2.1-canonical-handoff",
   "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
   "canonical_traits": {
     "fur": "white / warm ivory (#EDEBD6 / #FAF8EE) with subtle sage-cream shading (#BBCB9D)",
@@ -194,7 +194,8 @@
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-idle.gif",
       "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "superseded_pre_canonical"
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
     },
     {
       "asset_id": "cat-coding",
@@ -213,7 +214,8 @@
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-coding.gif",
       "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "superseded_pre_canonical"
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
     },
     {
       "asset_id": "cat-drinking",
@@ -232,7 +234,8 @@
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-drinking.gif",
       "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "superseded_pre_canonical"
+      "production_status": "legacy",
+      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
     },
     {
       "asset_id": "headquarters-day",
@@ -360,5 +363,125 @@
       "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
       "production_status": "production_ready"
     }
-  ]
+  ],
+  "mascot_name": "Mochi",
+  "state_mappings": {
+    "idle": {
+      "asset_id": "cat-idle",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "blink": {
+      "asset_id": "cat-blink",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "occasional"
+    },
+    "walk": {
+      "asset_id": "cat-walk",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 8,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "coding": {
+      "asset_id": "cat-coding",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "drinking": {
+      "asset_id": "cat-drinking",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 6,
+      "frame_duration_ms": 167,
+      "loop": "loop"
+    },
+    "sleeping": {
+      "asset_id": "cat-sleeping",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 3,
+      "frame_duration_ms": 333,
+      "loop": "loop"
+    },
+    "crying": {
+      "asset_id": "cat-crying",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 6,
+      "frame_duration_ms": 167,
+      "loop": "loop"
+    },
+    "confused": {
+      "asset_id": "cat-confused",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "celebrating": {
+      "asset_id": "cat-celebrating",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 10,
+      "frame_duration_ms": 100,
+      "loop": "once"
+    },
+    "cooked": {
+      "asset_id": "cat-cooked",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "loop"
+    },
+    "touch-grass": {
+      "asset_id": "cat-touch-grass",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    },
+    "philosophical": {
+      "asset_id": "cat-philosophical",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 3,
+      "frame_duration_ms": 333,
+      "loop": "loop"
+    },
+    "error": {
+      "asset_id": "cat-error",
+      "status": "missing",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 6,
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop": "once"
+    }
+  }
 }

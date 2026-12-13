@@ -1,0 +1,222 @@
+# TokenCat — Engineering Art Integration Handoff (Canonical Mascot: Mochi)
+
+This document bridges the TokenCat pixel-art asset package (`art/pixel-asset-pack-v1`) with Codex's Milestones 0–2 implementation (dashboard, 13-state animation engine, and Sprite Lab) without modifying application source code or redesigning engineering architecture.
+
+---
+
+## 1. Canonical Character Reference — Mochi
+
+- **Canonical Mascot Name**: **Mochi**
+- **Original Untouched Reference**: `assets/pixel-art/reference/canonical_mascot_reference_original.jpg`
+- **Production 4-View Reference Sheet**: `assets/pixel-art/reference/mascot_reference.png` (`128×32`, 4× `32×32` transparent)
+- **Visual Identity Lock**: White/warm-ivory fur (`#EDEBD6` / `#FAF8EE`), subtle sage-cream shading (`#BBCB9D`), 1px dark olive-black outline (`#30372B`), **half-lidded deadpan eyes**, minimal inverted-T mouth, rose/pink inner ears (`#B96F64` / `#E5A9A9`), **purple collar (`#A395BB`)**, and **golden bell (`#D6B963`)**.
+- **Design Rule**: Never mix `legacy` pre-canonical sprites (which lacked half-lidded eyes and the purple collar/golden bell) with canonical Mochi sprites in live UI.
+
+---
+
+## 2. Production Asset Paths & Specifications
+
+All sprites use crisp nearest-neighbor pixel art (`image-rendering: pixelated;`), binary alpha transparency (0 or 255), and the restricted 17-color TokenCat palette.
+
+### Canonical Mascot & Modular Default Cosmetics (Ready Now)
+
+| Asset ID | Production Path | Dimensions | Frames | Anchor (`x, y`) | Layer Slot / Z-Index | Status |
+|---|---|---:|---:|---|---|---|
+| `mascot_idle` | `assets/pixel-art/mascot/mascot_idle.png` | `32×32` | 1 | `(16, 31)` | Composed default Mochi | `canonical_approved` |
+| `mascot_idle_base` | `assets/pixel-art/mascot/mascot_idle_base.png` | `32×32` | 1 | `(16, 31)` | `body_base` (`z=0`) | `canonical_approved` |
+| `cosmetic-collar-purple` | `assets/pixel-art/cosmetics/wearables/collar-purple.png` | `32×32` | 1 | `(16, 31)` | `neck_collar` (`z=1`, default) | `canonical_approved` |
+| `cosmetic-bell-gold` | `assets/pixel-art/cosmetics/wearables/bell-gold.png` | `32×32` | 1 | `(16, 31)` | `neck_charm` (`z=2`, default) | `canonical_approved` |
+| `mascot_portrait` | `assets/pixel-art/mascot/mascot_portrait.png` | `64×64` | 1 | `(32, 64)` | Dialogue / profile bust | `canonical_approved` |
+| `mascot_icon` | `assets/pixel-art/mascot/mascot_icon.png` | `16×16` | 1 | `(8, 8)` | Favicon / compact badge | `canonical_approved` |
+| `mascot_reference` | `assets/pixel-art/reference/mascot_reference.png` | `128×32` | 4 | `(16, 31)` | Front / Left / Back / 3/4 | `canonical_approved` |
+
+### Environments, Items & Achievements (Compatible — Preserved & Ready Now)
+
+| Placeholder Equivalent | Asset ID | Production Path | Dimensions | Transparency | Status |
+|---|---|---|---:|---|---|
+| `room.png` (day) | `headquarters-day` | `assets/pixel-art/environments/headquarters-day.png` | `320×180` | Opaque | `production_ready` |
+| `room.png` (night) | `headquarters-night` | `assets/pixel-art/environments/headquarters-night.png` | `320×180` | Opaque | `production_ready` |
+| `items.png` (water) | `item-water-drop` | `assets/pixel-art/items/water-drop.png` | `16×16` | Transparent | `production_ready` |
+| `items.png` (GPU) | `item-gpu` | `assets/pixel-art/items/gpu.png` | `16×16` | Transparent | `production_ready` |
+| Achievement | `ach-independent-thought` | `assets/pixel-art/achievements/independent-thought.png` | `32×32` | Transparent | `production_ready` |
+| Achievement | `ach-tokenmaxxer` | `assets/pixel-art/achievements/tokenmaxxer.png` | `32×32` | Transparent | `production_ready` |
+| Achievement | `ach-hydrological-liability` | `assets/pixel-art/achievements/hydrological-liability.png` | `32×32` | Transparent | `production_ready` |
+
+---
+
+## 3. Complete 13-State Mascot Animation Mapping (Codex Engine)
+
+Codex's 13-state animation engine currently expects a placeholder `cat.png`. Map each state to its dedicated horizontal PNG sprite sheet (`32×32` per frame, arranged left-to-right, anchor `{x: 16, y: 31}`).
+
+| # | Engine State | Target Sprite Sheet Path | Sheet Size | Frames | Frame Duration | FPS | Loop Behavior | Status | Recommended Fallback Until Canonical GIF Arrives |
+|---:|---|---|---:|---:|---:|---:|---|---|---|
+| 1 | `idle` | `assets/pixel-art/sprites/cat-idle.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `assets/pixel-art/mascot/mascot_idle.png` (subtle CSS 1px bob optional) |
+| 2 | `blink` | `assets/pixel-art/sprites/cat-blink.png` | `128×32` | 4 | `125 ms` | 8 | `occasional` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 3 | `walk` | `assets/pixel-art/sprites/cat-walk.png` | `256×32` | 8 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render View 2 (`x=32..64`) of `mascot_reference.png` (flip horizontally for right) |
+| 4 | `coding` | `assets/pixel-art/sprites/cat-coding.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `mascot_idle.png` |
+| 5 | `drinking` | `assets/pixel-art/sprites/cat-drinking.png` | `192×32` | 6 | `167 ms` | 6 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `mascot_idle.png` + `items/water-drop.png` badge |
+| 6 | `sleeping` | `assets/pixel-art/sprites/cat-sleeping.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 7 | `crying` | `assets/pixel-art/sprites/cat-crying.png` | `128×32` | 4 | `167 ms` | 6 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 8 | `confused` | `assets/pixel-art/sprites/cat-confused.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 9 | `celebrating` | `assets/pixel-art/sprites/cat-celebrating.png` | `192×32` | 6 | `100 ms` | 10 | `once` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 10 | `cooked` | `assets/pixel-art/sprites/cat-cooked.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 11 | `touch-grass` | `assets/pixel-art/sprites/cat-touch-grass.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 12 | `philosophical` | `assets/pixel-art/sprites/cat-philosophical.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
+| 13 | `error` | `assets/pixel-art/sprites/cat-error.png` | `192×32` | 6 | `125 ms` | 8 | `once` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` (1px horizontal shake optional) |
+
+> **Extended / Optional States** (planned after the 13 core states, also `missing` awaiting manual Gemini GIFs): `sunglasses` (`128×32`, 4f @ 6 FPS, `once`), `ghost` (`128×32`, 4f @ 4 FPS, `loop`), `robot` (`128×32`, 4f @ 6 FPS, `loop`), `server-admin` (`128×32`, 4f @ 6 FPS, `loop`).
+
+---
+
+## 4. Environmental Background Mappings (`room.png` Replacement)
+
+All backgrounds are native **`320×180`** (16:9) with generous lower-center negative space for Mochi (`32×32` scaled integer 2×–4×) and HTML HUD overlays.
+
+| Room / Theme Key | Target Path | Dimensions | Status | Fallback |
+|---|---|---:|---|---|
+| `headquarters-day` (default `room.png`) | `assets/pixel-art/environments/headquarters-day.png` | `320×180` | `production_ready` | — |
+| `headquarters-night` | `assets/pixel-art/environments/headquarters-night.png` | `320×180` | `production_ready` | — |
+| `data-center` | `assets/pixel-art/environments/data-center.png` | `320×180` | `missing` | `headquarters-night.png` |
+| `dry-lake` | `assets/pixel-art/environments/dry-lake.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `grass-field` | `assets/pixel-art/environments/grass-field.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `hall-of-shame` | `assets/pixel-art/environments/hall-of-shame.png` | `320×180` | `missing` | `headquarters-night.png` |
+| `achievement-museum` | `assets/pixel-art/environments/achievement-museum.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `gpu-mines` | `assets/pixel-art/environments/gpu-mines.png` | `320×180` | `missing` | `headquarters-night.png` |
+| `cyber-city` | `assets/pixel-art/environments/cyber-city.png` | `320×180` | `missing` | `headquarters-night.png` |
+| `ai-apocalypse` | `assets/pixel-art/environments/ai-apocalypse.png` | `320×180` | `missing` | `headquarters-night.png` |
+
+---
+
+## 5. Legacy Assets vs. Missing Assets
+
+### Legacy Assets (Preserved in Repo — Do Not Load in Canonical Mode)
+These 3 sprite sheets were generated prior to locking Mochi as the canonical mascot. They remain committed under `assets/pixel-art/sprites/` and `assets/pixel-art/raw/sprites/` for historical reference and Sprite Lab testing, and are explicitly tagged `"production_status": "legacy"` in `manifest.json`:
+- `assets/pixel-art/sprites/cat-idle.png` (`legacy`)
+- `assets/pixel-art/sprites/cat-coding.png` (`legacy`)
+- `assets/pixel-art/sprites/cat-drinking.png` (`legacy`)
+
+**Engineering rule**: Filter by `production_status === "canonical_approved" || production_status === "production_ready"` when loading live assets; never fall back from a missing canonical state to a `legacy` sprite sheet.
+
+### Missing Assets Summary (Queued for Manual Gemini Generation)
+- **P0**: `ach-completely-cooked.png` + canonical Mochi GIFs for `cat-idle.gif`, `cat-coding.gif`, `cat-drinking.gif`
+- **P1**: Canonical Mochi GIFs for `cat-blink.gif`, `cat-walk.gif`, `cat-cooked.gif`, `cat-error.gif` + core environmental animations (`server-leds`, `gpu-fan`, `monitor-flicker`, `falling-water-droplets`)
+- **P2/P3**: Remaining 10 mascot animations, 11 environmental animations, 8 environments, 18 items + packed `items.png` (`80×64`), 12 achievements + packed `achievements.png` (`128×128`), 12 provider faction crests, 16 extra cosmetics, and 8 brand assets. See `docs/art/MANUAL_GENERATION_QUEUE.md` and `docs/art/ASSET_TRACKER.md`.
+
+---
+
+## 6. Fallback Recommendations (Ship Immediately)
+
+1. **Mascot animations**: For any state whose `production_status` is `"missing"` or `"legacy"`, render `assets/pixel-art/mascot/mascot_idle.png` (or compose `mascot_idle_base.png` + equipped wearables `collar-purple.png` + `bell-gold.png`). For `walk`, optionally slice View 2 (`x=32, y=0, w=32, h=32`) from `mascot_reference.png`.
+2. **Environments**: Use `headquarters-day.png` as the default `room.png` and `headquarters-night.png` for dark/night mode.
+3. **Items (`items.png` placeholder)**: Load individual icons (`assets/pixel-art/items/water-drop.png`, `assets/pixel-art/items/gpu.png`) directly by `asset_id` until the full 20-icon `80×64` atlas is packed.
+4. **Crisp pixel rendering**: Always apply `image-rendering: pixelated` (CSS) / `ctx.imageSmoothingEnabled = false` (Canvas) and integer scaling (`2x`, `3x`, `4x`).
+
+---
+
+## 7. Manual GIF / PNG Import Instructions
+
+When new Gemini-generated GIFs or PNGs are downloaded:
+1. Place files into `assets/pixel-art/incoming/` using the naming prefixes in `assets/pixel-art/incoming/README.md` (e.g., `cat-idle.gif`, `cat-walk.gif`, `ach-completely-cooked.png`, `env-data-center.png`).
+2. Run the deterministic import pipeline:
+   ```bash
+   python3 assets/pixel-art/tools/process_assets.py import
+   # Pass --force only when replacing legacy pre-canonical sprites (e.g. cat-idle, cat-coding, cat-drinking)
+   python3 assets/pixel-art/tools/process_assets.py import --force
+   ```
+3. Validate exact dimensions and manifest integrity:
+   ```bash
+   python3 assets/pixel-art/tools/process_assets.py validate
+   ```
+
+---
+
+## 8. Manifest Schema & Example Integration
+
+`assets/pixel-art/manifest.json` is the single source of truth for asset paths, frame timing, anchors, and canonical status.
+
+### Schema Overview
+```json
+{
+  "project": "TokenCat",
+  "mascot_name": "Mochi",
+  "version": "0.2.1-canonical-handoff",
+  "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
+  "palette": { "dark_outline": "#30372B", "...": "..." },
+  "state_mappings": {
+    "idle": {
+      "asset_id": "cat-idle",
+      "status": "legacy",
+      "fallback_asset_id": "mascot_idle",
+      "frame_count": 4,
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop": "loop"
+    }
+  },
+  "assets": [
+    {
+      "asset_id": "mascot_idle",
+      "filename": "assets/pixel-art/mascot/mascot_idle.png",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": { "x": 16, "y": 31 },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "production_status": "canonical_approved"
+    }
+  ]
+}
+```
+
+### Example TypeScript Integration (Drop-In Adapter for Codex)
+```ts
+import manifest from "../../assets/pixel-art/manifest.json";
+
+type AssetEntry = (typeof manifest.assets)[number];
+const ASSET_BY_ID = new Map<string, AssetEntry>(
+  manifest.assets.map((a) => [a.asset_id, a])
+);
+
+const ALLOWED_STATUSES = new Set(["canonical_approved", "production_ready"]);
+
+export function resolveMascotState(state: keyof typeof manifest.state_mappings) {
+  const mapping = manifest.state_mappings[state];
+  const candidate = ASSET_BY_ID.get(mapping.asset_id);
+
+  if (candidate && ALLOWED_STATUSES.has(candidate.production_status)) {
+    return {
+      src: `/${candidate.filename}`,
+      frameWidth: candidate.frame_width,
+      frameHeight: candidate.frame_height,
+      frameCount: candidate.frame_count,
+      fps: candidate.fps || mapping.fps,
+      frameDurationMs: mapping.frame_duration_ms,
+      loop: mapping.loop,
+      anchor: candidate.anchor_position,
+      isFallback: false,
+    };
+  }
+
+  // Safe canonical Mochi fallback (never mixes legacy sprites)
+  const fallback = ASSET_BY_ID.get(mapping.fallback_asset_id)!;
+  return {
+    src: `/${fallback.filename}`,
+    frameWidth: fallback.frame_width,
+    frameHeight: fallback.frame_height,
+    frameCount: 1,
+    fps: 0,
+    frameDurationMs: 0,
+    loop: "none",
+    anchor: fallback.anchor_position,
+    isFallback: true,
+  };
+}
+
+export function resolveEnvironment(theme: "day" | "night" = "day") {
+  const id = theme === "night" ? "headquarters-night" : "headquarters-day";
+  return `/${ASSET_BY_ID.get(id)!.filename}`;
+}
+```
