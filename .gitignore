@@ -13,3 +13,27 @@ playwright-report
 .DS_Store
 next-env.d.ts
 apps/web/public/art
+# Sensitive local inputs and outputs
+*.jsonl.*
+*.ndjson.*
+*.log
+*.sqlite*
+*.db
+*.pem
+*.key
+*.p12
+*.env
+.envrc
+.cache/
+.cache-*/
+**/transcripts/
+**/sessions/
+**/credentials*
+**/secrets/
+**/exports/
+**/private/
+**/usage*.json
+**/snapshot.json
+**/pending.json
+**/cache-v*.json
+**/*-export.json
