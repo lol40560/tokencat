@@ -51,12 +51,14 @@ export default function Lab() {
 	const rate = fps ?? clip?.fps ?? 0;
 	const looping = loop ?? clip?.loop_behavior === "loop";
 	const frames = clip?.frame_count ?? 1;
+	const info = inspected ?? clip;
 	function reset() {
 		speed(undefined);
 		repeat(undefined);
 		step(0);
 		pause(false);
 		select("");
+		if (local) URL.revokeObjectURL(local.src);
 		load(undefined);
 		warn("");
 	}
@@ -74,6 +76,7 @@ export default function Lab() {
 				return;
 			}
 			if (isRoom) {
+				if (room) URL.revokeObjectURL(room);
 				backdrop(url);
 				return;
 			}
@@ -154,16 +157,21 @@ export default function Lab() {
 					<h2>{inspected?.asset_id ?? "Unavailable"}</h2>
 					<code>{inspected?.filename}</code>
 					<p>
+						{inspected?.src?.startsWith("/") ? inspected.src : "Local preview"}
+					</p>
+					<p>
 						{inspected?.production_status} · {inspected?.native_dimensions} px
 					</p>
 					<p>
-						{frames} frame(s) · {clip?.frame_width} × {clip?.frame_height} ·
-						anchor ({clip?.anchor_position.x}, {clip?.anchor_position.y})
+						{info?.frame_count} frame(s) · {info?.frame_width} ×{" "}
+						{info?.frame_height} · anchor ({info?.anchor_position?.x},{" "}
+						{info?.anchor_position?.y})
 					</p>
 					<p>
 						Timing ·{" "}
-						{clip?.frame_durations_ms?.join(" / ") ??
-							(rate ? Math.round(1000 / rate) : "static")}{" "}
+						{(!fps && clip?.frame_durations_ms
+							? clip.frame_durations_ms.join(" / ")
+							: undefined) ?? (rate ? Math.round(1000 / rate) : "static")}{" "}
 						{rate || clip?.frame_durations_ms ? "ms" : ""}
 					</p>
 					<p>

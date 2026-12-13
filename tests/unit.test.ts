@@ -231,3 +231,90 @@ it("rejects duplicates, malformed dates and out-of-bounds subset values", () => 
 	data.days[0].date = "2026-02-31";
 	expect(snapshot.safeParse(data).success).toBe(false);
 });
+import { asset, resolveState, all, composition } from "../packages/ui/assets";
+import { approved, frameAt, validate } from "../packages/ui/manifest";
+import { project } from "../packages/providers/project";
+it("publishes only approved entries and resolves missing poses with the canonical composite", () => {
+	expect(resolveState("unassigned").clip?.asset_id).toBe("mascot_idle");
+	for (const a of all) {
+		if (a.production_status === "legacy" || a.issue) {
+			expect(asset(a.asset_id)).toBeUndefined();
+			expect(a.src).toBe("");
+		}
+	}
+	for (const s of states) expect(resolveState(s).clip?.src).toMatch(/^\/art\//);
+});
+it("keeps the composite exclusive of separate ordered wearables", () => {
+	const idle = asset("mascot_idle");
+	if (!idle) throw Error();
+	expect(composition(idle)).toEqual([idle]);
+	expect(composition(idle, []).map((a) => a.asset_id)).toEqual([
+		"mascot_idle_base",
+	]);
+	expect(
+		composition(idle, ["cosmetic-bell-gold", "cosmetic-collar-purple"]).map(
+			(a) => a.asset_id,
+		),
+	).toEqual(idle.default_layers);
+});
+it("handles irregular durations, FPS overrides, one shots and malformed future sheets", () => {
+	const template = asset("mascot_idle");
+	if (!template) throw Error();
+	const clip = {
+		...template,
+		frame_width: 23,
+		frame_height: 35,
+		frame_count: 3,
+		native_dimensions: "69x35",
+		fps: 5,
+		frame_durations_ms: [50, 200, 100],
+		loop_behavior: "loop",
+	};
+	expect(validate(clip, 69, 35)).toBe("");
+	expect(
+		validate({ ...clip, anchor_position: { x: 24, y: 10 } }, 69, 35),
+	).toBeTruthy();
+	expect(validate(clip, 70, 35)).toBeTruthy();
+	expect(validate({ ...clip, frame_durations_ms: [10] }, 69, 35)).toBeTruthy();
+	expect(
+		[0, 49, 50, 249, 250, 349, 350].map((ms) => frameAt(clip, ms)),
+	).toEqual([0, 0, 1, 1, 2, 2, 0]);
+	expect(frameAt(clip, 700, undefined, false)).toBe(2);
+	expect(frameAt(clip, 200, 10)).toBe(2);
+	expect(approved({ ...clip, production_status: "needs_manual_review" })).toBe(
+		false,
+	);
+	expect(approved({ ...clip, review_flags: ["manual"] })).toBe(false);
+});
+it("projects metadata and keeps shared Codex sources separate", () => {
+	for (const [source, originator, provider] of [
+		["cli", "codex_cli_rs", "Codex CLI"],
+		["vscode", "Codex Desktop", "Codex Desktop"],
+		["vscode", "other", "Codex"],
+	]) {
+		const a = adapter("Codex");
+		a.line(
+			JSON.stringify({
+				type: "session_meta",
+				payload: { id: "id", source, originator },
+			}),
+		);
+		a.line(JSON.stringify(event(5)));
+		a.line(JSON.stringify(event(5)));
+		expect(a.result().events[0].provider).toBe(provider);
+		expect(a.audit().duplicates).toBe(1);
+	}
+	const filtered = project(
+		JSON.stringify({
+			payload: {
+				type: "user_message",
+				message: "SECRET",
+				content: [{ type: "text", text: "SECRET", input: "SECRET" }],
+				output: "SECRET",
+				instructions: "SECRET",
+				cwd: "/SECRET",
+			},
+		}),
+	);
+	expect(filtered).not.toContain("SECRET");
+});

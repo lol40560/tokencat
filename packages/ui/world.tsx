@@ -178,8 +178,8 @@ export function World({
 					box(wx + ((i * 7) % 50), wy + ((i * 19 + t * 46) % 50), 1, 4, blue);
 			c.restore();
 			// Follow the slant of the CRT glass and the power light on the tower.
-			const mx = night ? 39 : 21,
-				my = night ? 67 : 80;
+			const mx = night ? 53 : 39,
+				my = night ? 69 : 82;
 			if (on("monitor"))
 				for (let i = 0; i < 3; i++)
 					for (let x = 0; x < 3 + ((i * 4 + f) % 8); x++)
@@ -226,8 +226,8 @@ export function World({
 				box(246 + (f % 14), floor - 47, 3, 3, cream);
 			}
 			if (on("clock")) {
-				const x = night ? 143 : 221,
-					y = night ? 48 : 64;
+				const x = night ? 130 : 215,
+					y = night ? 54 : 61;
 				rect(x, y, 21, 9, "#1c2119");
 				const digits = [
 					31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695,

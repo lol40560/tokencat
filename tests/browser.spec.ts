@@ -227,3 +227,71 @@ test("consented synthetic CLI scan through to rendered HQ", async ({
 		page.getByText("Through 2026-01-02 · Asia/Taipei"),
 	).toBeVisible();
 });
+import { readFileSync } from "node:fs";
+import type { Asset } from "../packages/ui/manifest";
+const all: Asset[] = JSON.parse(
+	readFileSync("packages/ui/catalog.json", "utf8"),
+);
+const available = all.filter((a) => a.src);
+import { PNG } from "pngjs";
+test("production URLs expose the approved PNGs only", async ({
+	page,
+	request,
+}) => {
+	for (const a of available) {
+		const response = await request.get(a.src);
+		expect(response.status()).toBe(200);
+		const p = PNG.sync.read(await response.body());
+		expect([p.width, p.height]).toEqual([
+			a.frame_width * a.frame_count,
+			a.frame_height,
+		]);
+	}
+	const blocked = all
+		.filter((a) => a.production_status === "legacy")
+		.map((a) => `/art/${a.asset_id}.png`);
+	for (const url of [
+		...blocked,
+		"/dev/cat.png",
+		"/art/raw/reference/canonical_mascot_reference_original.jpg",
+		"/assets/pixel-art/manifest.json",
+		"/art/incoming/README.md",
+	])
+		expect((await request.get(url)).status()).toBe(404);
+	const requests: string[] = [];
+	page.on("request", (r) => requests.push(new URL(r.url()).pathname));
+	await page.goto("/dev/sprite-lab");
+	await expect(page.locator("link[rel=icon]").first()).toHaveAttribute(
+		"href",
+		/mascot_icon.png/,
+	);
+	await page.getByLabel("Separate body layers").check();
+	await page.getByLabel("neck_collar").uncheck();
+	await page.getByLabel("neck_charm").uncheck();
+	await page.getByRole("button", { name: "Coding", exact: true }).click();
+	await expect(page.getByText("Legacy · blocked")).toBeVisible();
+	await page.getByRole("button", { name: "headquarters-night" }).click();
+	await expect(page.locator("canvas")).toHaveAttribute("aria-label", /night/);
+	await expect
+		.poll(() => requests.includes("/art/headquarters-night.png"))
+		.toBe(true);
+	expect(requests.filter((path) => blocked.includes(path))).toEqual([]);
+});
+test("inspector previews variable sheets, anchor and manual frames", async ({
+	page,
+}) => {
+	await page.goto("/dev/sprite-lab");
+	await page.getByRole("button", { name: "mascot_reference" }).click();
+	await page.getByLabel("Pixel grid + anchor").check();
+	await page.getByLabel("Pause").check();
+	const pixels = () =>
+		page
+			.locator("canvas")
+			.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+	await page.waitForTimeout(200);
+	const before = await pixels();
+	await page.getByLabel(/Frame/).press("End");
+	await expect(page.getByLabel(/Frame/)).toHaveValue("3");
+	await page.waitForTimeout(150);
+	expect(await pixels()).not.toBe(before);
+});
