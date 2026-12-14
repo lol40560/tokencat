@@ -4,7 +4,7 @@
 
 Track your prompts. Flex your brainrot. Question your life choices.
 
-Milestone 3 · Local Alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
+Milestone 4 · Hall of Shame local alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
 
 ## Start
 
@@ -16,6 +16,10 @@ pnpm dev
 ```
 
 Visit [the game](http://127.0.0.1:3000), [sample HQ](http://127.0.0.1:3000/dashboard?demo) or [sprite lab](http://127.0.0.1:3000/dev/sprite-lab). Interact with the cat, fireplace, window, plant, television or water drop. Sound starts muted. The lab accepts temporary PNGs in memory.
+
+## Hall of Shame
+
+The [local Supabase guide](docs/HALL.md) covers email and OAuth configuration, account privacy, the import queue, scoring, local tests and deployment gates. Visit /profile, /leaderboard and /u/your_handle. Synthetic users exist only during the isolated DB suite. See [test results](docs/MILESTONE4.md) and [pending live checks](docs/LIVE_VERIFICATION.md).
 
 ## The Dependency
 

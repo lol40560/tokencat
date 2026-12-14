@@ -51,3 +51,7 @@ Run separately for chatgpt.com, claude.ai and gemini.google.com, only during aut
 - [ ] Enable estimation separately and inspect only exported field names and aggregates. Check companion placement, dragging, dismissal, keyboard access and reduced motion.
 - [ ] Exercise both pause controls. Revoke from the extension and separately from Chrome. Ensure access, script registration and new counts stop. Verify incognito is unavailable.
 - [ ] Import into private HQ alongside an agent save. Check desktop and mobile widths, retention, then erase extension data and clear HQ independently. Remove test downloads.
+
+## Canonical pack and optional HQ handoff
+
+Click Mochi in the popup or click the companion without dragging to cycle the 13 approved poses. The preview returns to automatic behavior after five seconds. HQ has a pose selector and Sprite Lab has a replayable gallery. A browser export imported into HQ may be separately uploaded by its owner in [Player](HALL.md). This requires cloud configuration, login, consent, device registration and an explicit upload. The extension never acquires a Supabase session. See the [pending live verification report](LIVE_VERIFICATION.md).

@@ -7,4 +7,4 @@ People using multiple coding assistants should be able to answer what was record
 4. Choose tone, sound and retention. Interact with Mochi without spending tokens. Delete local state independently in each store.
 5. Confirm the mobile keyboard path and inspect provisional art at native pixel coordinates in the lab.
 
-Success means a repeat scan produces stable aggregates and no user content crosses the process boundary. Social competition, cloud accounts and permanent rewards are future work. No incentives for unnecessary consumption.
+Success means a repeat scan produces stable aggregates and no user content crosses the process boundary. Optional cloud accounts and social competition are available in isolated local testing. Permanent rewards are future work. No incentives for unnecessary consumption.
