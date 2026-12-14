@@ -86,14 +86,27 @@ All backgrounds are native **`320×180`** (16:9) with generous lower-center nega
 |---|---|---:|---|---|
 | `headquarters-day` (default `room.png`) | `assets/pixel-art/environments/headquarters-day.png` | `320×180` | `production_ready` | — |
 | `headquarters-night` | `assets/pixel-art/environments/headquarters-night.png` | `320×180` | `production_ready` | — |
-| `data-center` | `assets/pixel-art/environments/data-center.png` | `320×180` | `missing` | `headquarters-night.png` |
-| `dry-lake` | `assets/pixel-art/environments/dry-lake.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `data-center` | `assets/pixel-art/environments/data-center.png` | `320×180` | **`production_ready` (v1.1)** | — |
+| `dry-lake` | `assets/pixel-art/environments/dry-lake.png` | `320×180` | **`production_ready` (v1.1)** | — |
 | `grass-field` | `assets/pixel-art/environments/grass-field.png` | `320×180` | `missing` | `headquarters-day.png` |
-| `hall-of-shame` | `assets/pixel-art/environments/hall-of-shame.png` | `320×180` | `missing` | `headquarters-night.png` |
-| `achievement-museum` | `assets/pixel-art/environments/achievement-museum.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `hall-of-shame` | `assets/pixel-art/environments/hall-of-shame.png` | `320×180` | **`production_ready` (v1.1)** | — |
+| `achievement-museum` | `assets/pixel-art/environments/achievement-museum.png` | `320×180` | **`production_ready` (v1.1)** | — |
 | `gpu-mines` | `assets/pixel-art/environments/gpu-mines.png` | `320×180` | `missing` | `headquarters-night.png` |
 | `cyber-city` | `assets/pixel-art/environments/cyber-city.png` | `320×180` | `missing` | `headquarters-night.png` |
 | `ai-apocalypse` | `assets/pixel-art/environments/ai-apocalypse.png` | `320×180` | `missing` | `headquarters-night.png` |
+
+### Environmental Animation Overlay Placement Coordinates (Native `320×180` Scene Space)
+All 4 v1.1 environmental animation layers are **`production_ready`** transparent sprite sheets (also recorded in `manifest.json` under `overlay_placements`):
+
+| Layer Asset ID | Sheet Path | Frame Size | Frames / FPS | Target Environment | Mount `(x, y)` | Scale |
+|---|---|---:|---|---|---|---:|
+| `envanim-server-lights` | `assets/pixel-art/environments/animations/server-lights.png` | `32×32` | 4f @ 4 FPS (`loop`) | `data-center.png` | `(44, 48)` & `(244, 48)` | `1×` |
+| `envanim-server-lights` | `assets/pixel-art/environments/animations/server-lights.png` | `32×32` | 4f @ 4 FPS (`loop`) | `headquarters-night.png` | `(22, 134)` | `0.5×` |
+| `envanim-cooling-fans` | `assets/pixel-art/environments/animations/cooling-fans.png` | `32×32` | 4f @ 8 FPS (`loop`) | `data-center.png` | `(12, 42)` & `(276, 42)` | `1×` |
+| `envanim-cooling-fans` | `assets/pixel-art/environments/animations/cooling-fans.png` | `32×32` | 4f @ 8 FPS (`loop`) | `headquarters-day/night.png` | `(26, 142)` | `0.5×` |
+| `envanim-water-ripples` | `assets/pixel-art/environments/animations/water-ripples.png` | `32×16` | 4f @ 4 FPS (`loop`) | `dry-lake.png` | `(226, 80)` | `1×` |
+| `envanim-arena-sparkles` | `assets/pixel-art/environments/animations/arena-sparkles.png` | `32×32` | 4f @ 6 FPS (`loop`) | `achievement-museum.png` | `(56, 78)` & `(232, 78)` | `1×` |
+| `envanim-arena-sparkles` | `assets/pixel-art/environments/animations/arena-sparkles.png` | `32×32` | 4f @ 6 FPS (`loop`) | `hall-of-shame.png` | `(144, 40)` | `1×` |
 
 ---
 

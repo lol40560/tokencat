@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { reactions } from "../pet-engine";
-import { asset, resolveState, composition } from "./assets";
+import { asset, available, resolveState, composition } from "./assets";
 import { frameAt, type Asset } from "./manifest";
 const ink = "#30372b",
 	wood = "#b87d50",
@@ -28,6 +28,19 @@ export const layers = [
 ] as const;
 export type Layer = (typeof layers)[number];
 const visibleLayers: Layer[] = [];
+const overlayLayers = available.filter((a) => a.overlay_placements?.length);
+const rooms = available.filter(
+	(a) => a.filename.includes("/environments/") && a.frame_count === 1,
+);
+const walkingBounds: Record<string, number> = {
+	"headquarters-day": 23,
+	"headquarters-night": 20,
+	"env-data-center": 28,
+	"env-dry-lake": 31,
+	"env-hall-of-shame": 23,
+	"env-achievement-museum": 23,
+};
+
 export function World({
 	state,
 	react,
@@ -41,6 +54,7 @@ export function World({
 	room,
 	paused = false,
 	manual = 0,
+	autonomous = false,
 }: {
 	state: string;
 	react: (e: keyof typeof reactions) => void;
@@ -54,8 +68,17 @@ export function World({
 	room?: string;
 	paused?: boolean;
 	manual?: number;
+	autonomous?: boolean;
 }) {
 	const ref = useRef<HTMLCanvasElement>(null);
+	const hotspot = useRef<HTMLButtonElement>(null);
+	const petX = useRef(160);
+	const walking = useRef(false);
+	const cache = useRef(new Map<string, HTMLImageElement>());
+	const env =
+		rooms.find((a) => a.src === room)?.asset_id ??
+		(night ? "headquarters-night" : "headquarters-day");
+	const headquarters = env.startsWith("headquarters-");
 	const [rain, setRain] = useState(false);
 	const [tv, setTv] = useState(true);
 	const [fire, setFire] = useState(true);
@@ -94,7 +117,7 @@ export function World({
 		if (!ctx || !active) return;
 		const c = ctx;
 		c.imageSmoothingEnabled = false;
-		const images = new Map<string, HTMLImageElement>();
+		const images = cache.current;
 		let alive = true;
 		function image(src?: string) {
 			if (!src) return;
@@ -102,11 +125,13 @@ export function World({
 			if (!img) {
 				img = new Image();
 				images.set(src, img);
+
+				img.src = src;
+			}
+			if (!img.complete)
 				img.onload = () => {
 					if (alive) draw();
 				};
-				img.src = src;
-			}
 			return img.naturalWidth ? img : undefined;
 		}
 		const on = (name: Layer) => !hidden.includes(name);
@@ -137,127 +162,157 @@ export function World({
 					Math.round(bg.height * scale),
 				);
 			}
-			// Clip weather separately to each window pane. Avoid frames and plant.
-			const wx = night ? 174 : 89,
-				wy = night ? 22 : 16;
-			c.save();
-			c.beginPath();
-			if (night) {
-				for (const dx of [0, 13, 27, 40])
-					for (const dy of [0, 21]) c.rect(wx + dx, wy + dy, 10, 16);
-			} else {
-				c.rect(wx, wy, 50, 21);
-				c.rect(wx, wy + 29, 34, 19);
-			}
-			c.clip();
-			if (night && on("stars"))
-				for (let i = 0; i < 13; i++)
-					box(
-						wx + ((i * 29) % 50),
-						wy + ((i * 11) % 39),
-						1,
-						1,
-						(f + i) % 4 ? blue : cream,
-					);
-			if (night && on("meteor") && t % 8 < 1)
-				for (let i = 0; i < 6; i++)
-					box(
-						wx + 45 - (t % 8) * 38 + i,
-						wy + (t % 8) * 17 - i / 2,
-						2,
-						1,
-						cream,
-					);
-			if (on("clouds")) {
-				const x = wx + ((t * 3) % 80) - 24;
-				box(x, wy + 9, 20, 2, night ? "#414c41" : cream);
-				box(x + 5, wy + 7, 11, 2, night ? "#414c41" : cream);
-			}
-			if (rain && on("rain"))
-				for (let i = 0; i < 32; i++)
-					box(wx + ((i * 7) % 50), wy + ((i * 19 + t * 46) % 50), 1, 4, blue);
-			c.restore();
-			// Follow the slant of the CRT glass and the power light on the tower.
-			const mx = night ? 53 : 39,
-				my = night ? 69 : 82;
-			if (on("monitor"))
-				for (let i = 0; i < 3; i++)
-					for (let x = 0; x < 3 + ((i * 4 + f) % 8); x++)
-						box(mx + x, my + 3 * i - Math.floor(x * 0.5), 1, 1, green);
-			if (on("server"))
-				box(night ? 38 : 25, night ? 146 : 162, 2, 1, f % 4 ? green : gold);
-			if (on("fan"))
-				for (let i = 0; i < 4; i++)
-					box(
-						(night ? 36 : 21) + Math.cos(t * 4 + (i * Math.PI) / 2) * 3,
-						(night ? 138 : 155) + Math.sin(t * 4 + (i * Math.PI) / 2) * 3,
-						1,
-						1,
-						leaf,
-					);
-			if (on("plants")) {
-				const x = night ? 216 : 130,
-					y = night ? 52 : 50;
-				box(x + Math.round(Math.sin(t * 2)), y, 3, 2, green);
-				box(x + 3, y - 1, 2, 2, leaf);
-			}
-			// Retain the original movable fireplace and television on the free right wall.
-			const floor = night ? 100 : 116;
-			const trim = night ? "#4e5b45" : wood;
-			rect(239, floor - 33, 36, 34, trim);
-			rect(243, floor - 26, 28, 25, "#1c2119");
-			rect(237, floor - 34, 40, 5, trim);
-			box(239, floor - 33, 36, 1, night ? leaf : tan);
-			if (on("fire") && fire)
-				for (let i = 0; i < 10; i++) {
-					const h = 6 + ((i * 7 + f * 3) % 11);
-					box(247 + i * 2, floor - 4 - h, 2, h, red);
-					box(247 + i * 2, floor + 1 - h, 2, h - 5, gold);
-					box(247 + i * 2, floor - 5 - ((i * 5 + f) % 19), 1, 1, gold);
+			if (headquarters) {
+				// Clip weather separately to each window pane. Avoid frames and plant.
+				const wx = night ? 174 : 89,
+					wy = night ? 22 : 16;
+				c.save();
+				c.beginPath();
+				if (night) {
+					for (const dx of [0, 13, 27, 40])
+						for (const dy of [0, 21]) c.rect(wx + dx, wy + dy, 10, 16);
+				} else {
+					c.rect(wx, wy, 50, 21);
+					c.rect(wx, wy + 29, 34, 19);
 				}
-			rect(242, floor - 54, 30, 20, trim);
-			rect(244, floor - 52, 21, 16, "#1c2119");
-			box(267, floor - 50, 2, 2, cream);
-			box(267, floor - 46, 2, 2, red);
-			if (on("tv") && tv) {
-				box(245, floor - 51, 19, 14, blue);
-				for (let i = 0; i < 4; i++)
-					box(245, floor - 50 + i * 4, 19, 1, "#5c7d8c");
-				box(246 + (f % 14), floor - 47, 3, 3, cream);
+				c.clip();
+				if (night && on("stars"))
+					for (let i = 0; i < 13; i++)
+						box(
+							wx + ((i * 29) % 50),
+							wy + ((i * 11) % 39),
+							1,
+							1,
+							(f + i) % 4 ? blue : cream,
+						);
+				if (night && on("meteor") && t % 8 < 1)
+					for (let i = 0; i < 6; i++)
+						box(
+							wx + 45 - (t % 8) * 38 + i,
+							wy + (t % 8) * 17 - i / 2,
+							2,
+							1,
+							cream,
+						);
+				if (on("clouds")) {
+					const x = wx + ((t * 3) % 80) - 24;
+					box(x, wy + 9, 20, 2, night ? "#414c41" : cream);
+					box(x + 5, wy + 7, 11, 2, night ? "#414c41" : cream);
+				}
+				if (rain && on("rain"))
+					for (let i = 0; i < 32; i++)
+						box(wx + ((i * 7) % 50), wy + ((i * 19 + t * 46) % 50), 1, 4, blue);
+				c.restore();
+				// Follow the slant of the CRT glass and the power light on the tower.
+				const mx = night ? 53 : 39,
+					my = night ? 69 : 82;
+				if (on("monitor"))
+					for (let i = 0; i < 3; i++)
+						for (let x = 0; x < 3 + ((i * 4 + f) % 8); x++)
+							box(mx + x, my + 3 * i - Math.floor(x * 0.5), 1, 1, green);
+				if (on("server"))
+					box(night ? 38 : 25, night ? 146 : 162, 2, 1, f % 4 ? green : gold);
+				if (on("fan"))
+					for (let i = 0; i < 4; i++)
+						box(
+							(night ? 36 : 21) + Math.cos(t * 4 + (i * Math.PI) / 2) * 3,
+							(night ? 138 : 155) + Math.sin(t * 4 + (i * Math.PI) / 2) * 3,
+							1,
+							1,
+							leaf,
+						);
+				if (on("plants")) {
+					const x = night ? 216 : 130,
+						y = night ? 52 : 50;
+					box(x + Math.round(Math.sin(t * 2)), y, 3, 2, green);
+					box(x + 3, y - 1, 2, 2, leaf);
+				}
+				// Retain the original movable fireplace and television on the free right wall.
+				const floor = night ? 100 : 116;
+				const trim = night ? "#4e5b45" : wood;
+				rect(239, floor - 33, 36, 34, trim);
+				rect(243, floor - 26, 28, 25, "#1c2119");
+				rect(237, floor - 34, 40, 5, trim);
+				box(239, floor - 33, 36, 1, night ? leaf : tan);
+				if (on("fire") && fire)
+					for (let i = 0; i < 10; i++) {
+						const h = 6 + ((i * 7 + f * 3) % 11);
+						box(247 + i * 2, floor - 4 - h, 2, h, red);
+						box(247 + i * 2, floor + 1 - h, 2, h - 5, gold);
+						box(247 + i * 2, floor - 5 - ((i * 5 + f) % 19), 1, 1, gold);
+					}
+				rect(242, floor - 54, 30, 20, trim);
+				rect(244, floor - 52, 21, 16, "#1c2119");
+				box(267, floor - 50, 2, 2, cream);
+				box(267, floor - 46, 2, 2, red);
+				if (on("tv") && tv) {
+					box(245, floor - 51, 19, 14, blue);
+					for (let i = 0; i < 4; i++)
+						box(245, floor - 50 + i * 4, 19, 1, "#5c7d8c");
+					box(246 + (f % 14), floor - 47, 3, 3, cream);
+				}
+				if (on("clock")) {
+					const x = night ? 130 : 215,
+						y = night ? 54 : 61;
+					rect(x, y, 21, 9, "#1c2119");
+					const digits = [
+						31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727,
+						31695, 1040,
+					];
+					[...now.toTimeString().slice(0, 5)].forEach((d, i) => {
+						const bits = digits[d === ":" ? 10 : Number(d)];
+						for (let j = 0; j < 15; j++)
+							if (bits & (1 << (14 - j)))
+								box(
+									x + 1 + i * 4 + (j % 3),
+									y + 2 + Math.floor(j / 3),
+									1,
+									1,
+									gold,
+								);
+					});
+				}
+				const water = image(asset("item-water-drop")?.src);
+				if (water) c.drawImage(water, 201, 132);
+				if (on("droplets")) box(208, 121 + (f % 11), 2, 3, blue);
+				if (state === "Error" || state === "Offline")
+					for (let i = 0; i < 6; i++)
+						box(
+							mx + 12 + Math.sin(i + f) * 4,
+							my - 23 - ((i * 4 + f) % 23),
+							4,
+							4,
+							"#999786",
+						);
 			}
-			if (on("clock")) {
-				const x = night ? 130 : 215,
-					y = night ? 54 : 61;
-				rect(x, y, 21, 9, "#1c2119");
-				const digits = [
-					31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695,
-					1040,
-				];
-				[...now.toTimeString().slice(0, 5)].forEach((d, i) => {
-					const bits = digits[d === ":" ? 10 : Number(d)];
-					for (let j = 0; j < 15; j++)
-						if (bits & (1 << (14 - j)))
-							box(
-								x + 1 + i * 4 + (j % 3),
-								y + 2 + Math.floor(j / 3),
-								1,
-								1,
-								gold,
-							);
-				});
+			for (const layer of overlayLayers) {
+				const type = {
+					"envanim-server-lights": "server",
+					"envanim-cooling-fans": "fan",
+					"envanim-water-ripples": "droplets",
+					"envanim-arena-sparkles": "stars",
+				}[layer.asset_id] as Layer;
+				if (!on(type)) continue;
+				for (const { env: scene, x, y, scale } of layer.overlay_placements ??
+					[]) {
+					if (scene !== env) continue;
+					const sheet = image(layer.src);
+					if (!sheet) continue;
+					const { frame_width: w, frame_height: h } = layer;
+					c.drawImage(
+						sheet,
+						frameAt(layer, t * 1000) * w,
+						0,
+						w,
+						h,
+						x,
+						y,
+						Math.round(w * scale),
+						Math.round(h * scale),
+					);
+				}
 			}
 			const water = image(asset("item-water-drop")?.src);
-			if (water) c.drawImage(water, 201, 132);
-			if (on("droplets")) box(208, 121 + (f % 11), 2, 3, blue);
-			if (state === "Error" || state === "Offline")
-				for (let i = 0; i < 6; i++)
-					box(
-						mx + 12 + Math.sin(i + f) * 4,
-						my - 23 - ((i * 4 + f) % 23),
-						4,
-						4,
-						"#999786",
-					);
 			if (state === "Celebrating")
 				for (let i = 0; i < 28; i++)
 					box(
@@ -268,20 +323,38 @@ export function World({
 						[gold, cream, red][i % 3],
 					);
 			const seconds = t - start.current;
+			const slot = t % 28;
+			const live = autonomous && !paused && motion && !override;
+			const canRoam = live && state === "Idle";
+			const spread = walkingBounds[env] ?? 20;
+			const target = slot < 9 ? -spread : slot < 18 ? spread : 0;
+			const drift = target - (petX.current - 160);
+			const roam = canRoam && Math.abs(drift) > 1;
+			const effective = roam
+				? "Walk"
+				: canRoam && slot >= 20 && slot < 21
+					? "Confused"
+					: canRoam && slot >= 22 && slot < 24
+						? "Philosophical"
+						: canRoam && slot >= 25 && slot < 27 && headquarters
+							? "Drinking"
+							: state;
 			const blinking =
-				state.toLowerCase() === "idle" &&
+				effective.toLowerCase() === "idle" &&
 				!paused &&
 				motion &&
 				t % 6 > 5.5 &&
 				asset("cat-blink") &&
 				!override;
-			const resolved = resolveState(blinking ? "Blink" : state);
+			const resolved = resolveState(blinking ? "Blink" : effective);
 			let clip = override ?? resolved.clip;
 			if (clip && !image(clip.src)) clip = asset("mascot_idle");
 			if (!clip) return;
 			const x =
-				160 +
-				(state === "Walk" ? Math.round(Math.sin(t * 2) * 20) : 0) +
+				(autonomous ? Math.round(petX.current) : 160) +
+				(!autonomous && state === "Walk"
+					? Math.round(Math.sin(t * 2) * 20)
+					: 0) +
 				(state === "Error" && motion && resolved.fallback ? (f % 3) - 1 : 0);
 			const y =
 				151 -
@@ -298,6 +371,9 @@ export function World({
 					Math.floor(140 / clip.frame_width),
 				),
 			);
+			if (hotspot.current) hotspot.current.style.left = `${x / 3.2}%`;
+			canvas?.setAttribute("data-environment", env);
+			canvas?.setAttribute("data-pet-x", String(x));
 			const index = paused
 				? Math.min(manual, clip.frame_count - 1)
 				: frameAt(clip, (blinking ? (t % 6) - 5.5 : seconds) * 1000, fps, loop);
@@ -307,6 +383,12 @@ export function World({
 				const img = image(part.src);
 				if (!img) continue;
 				const { frame_width: w, frame_height: h, anchor_position: a } = part;
+				c.save();
+				const flip = autonomous && effective === "Walk" && walking.current;
+				if (flip) {
+					c.translate(x * 2, 0);
+					c.scale(-1, 1);
+				}
 				c.drawImage(
 					img,
 					(index % part.frame_count) * w,
@@ -318,6 +400,7 @@ export function World({
 					w * scale,
 					h * scale,
 				);
+				c.restore();
 			}
 			if (state === "Coding" || state === "Drinking") {
 				const badge =
@@ -337,10 +420,23 @@ export function World({
 				box(x, y - 9, 1, 19, red);
 			}
 		}
+		if (autonomous) {
+			for (const item of [...rooms, ...overlayLayers]) image(item.src);
+		}
 		draw();
 		const timer = setInterval(
 			() => {
-				if (motion && !paused) elapsed.current += 1 / 30;
+				if (motion && !paused) {
+					elapsed.current += 1 / 30;
+					if (autonomous && state === "Idle" && !override) {
+						const slot = elapsed.current % 28;
+						const spread = walkingBounds[env] ?? 20;
+						const target = 160 + (slot < 9 ? -spread : slot < 18 ? spread : 0);
+						const delta = target - petX.current;
+						walking.current = delta < 0;
+						petX.current += Math.sign(delta) * Math.min(Math.abs(delta), 0.38);
+					}
+				}
 				draw();
 			},
 			motion && !paused ? 1000 / 30 : 60000,
@@ -366,6 +462,9 @@ export function World({
 		paused,
 		manual,
 		equipped,
+		autonomous,
+		env,
+		headquarters,
 	]);
 	const actions = [
 		[
@@ -399,21 +498,24 @@ export function World({
 				height={180}
 				aria-label={`Headquarters · ${state} · ${night ? "night" : "day"}`}
 			/>
-			{actions.map(([label, x, y, handler]) => (
-				<button
-					key={label}
-					type="button"
-					aria-label={label}
-					title={label}
-					style={{
-						left: `${x / 3.2}%`,
-						top: `${y / 1.8}%`,
-						width: label === "Pet the cat" ? "18%" : "8%",
-						height: label === "Pet the cat" ? "32%" : "13%",
-					}}
-					onClick={handler}
-				/>
-			))}
+			{actions
+				.filter(([label]) => headquarters || label === "Pet the cat")
+				.map(([label, x, y, handler]) => (
+					<button
+						key={label}
+						ref={label === "Pet the cat" ? hotspot : undefined}
+						type="button"
+						aria-label={label}
+						title={label}
+						style={{
+							left: `${(label === "Pet the cat" ? petX.current : x) / 3.2}%`,
+							top: `${y / 1.8}%`,
+							width: label === "Pet the cat" ? "18%" : "8%",
+							height: label === "Pet the cat" ? "32%" : "13%",
+						}}
+						onClick={handler}
+					/>
+				))}
 		</div>
 	);
 }

@@ -466,7 +466,15 @@ try {
 			path: `${shots}/Arena-${width}.png`,
 			fullPage: true,
 		});
-		await page.goto(`${root}/u/fixture_mochi`);
+		if (width === 1280) {
+			const room = page.locator(".world canvas");
+			await room.evaluate((el) =>
+				el.setAttribute("data-fixture-canvas", "same"),
+			);
+			await page.locator('tbody a[href="/u/fixture_mochi"]').click();
+			assert.equal(await room.getAttribute("data-fixture-canvas"), "same");
+			assert.equal(new URL(page.url()).pathname, "/u/fixture_mochi");
+		} else await page.goto(`${root}/u/fixture_mochi`);
 		await page.locator(".arc-map").waitFor();
 		assert(
 			await page.evaluate(

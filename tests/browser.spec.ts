@@ -10,7 +10,7 @@ test("local import, error recovery, retention, export and clear", async ({
 		)
 			outgoing.push(req.url());
 	});
-	await page.goto("/dashboard");
+	await page.goto("/stats");
 	await expect(page.getByText("No save data")).toBeVisible();
 	const upload = (body: unknown) =>
 		page.locator("input[type=file]").setInputFiles({
@@ -86,6 +86,10 @@ test("local import, error recovery, retention, export and clear", async ({
 	await page.getByLabel("Humor").selectOption("Off");
 	page.once("dialog", (d) => d.accept());
 	await page.getByText("Clear local data").click();
+	await page
+		.getByRole("navigation", { name: "Game dock" })
+		.getByRole("button", { name: "Stats" })
+		.click();
 	await expect(page.getByText("No save data")).toBeVisible();
 	expect(
 		await page.evaluate(() => localStorage.getItem("tc:browser")),
@@ -102,8 +106,13 @@ for (const width of [360, 768, 1280])
 		await expect(page.locator(".game")).toHaveClass(/dark/);
 		await page.getByText("Explore demo").click();
 		await expect(page.getByText(/SYNTHETIC DEMO/)).toBeVisible();
+		await page
+			.getByRole("navigation", { name: "Game dock" })
+			.getByRole("button", { name: "Stats" })
+			.click();
 		await page.getByRole("button", { name: "30 days" }).click();
 		await expect(page.locator(".chart div")).toHaveCount(30);
+		await page.keyboard.press("Escape");
 		await page.getByRole("button", { name: "Pet the cat" }).click();
 		await expect(page.getByText(/Celebrating/)).toBeVisible();
 		for (const path of [
@@ -164,26 +173,32 @@ test("room advances only while visible and responds to the window", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 800, height: 500 });
-	await page.goto("/dashboard?demo");
+	await page.goto("/dashboard");
 	const room = page.locator(".world canvas");
 	const pixels = () =>
 		room.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
 	await page.getByRole("button", { name: "Window rain" }).click();
 	const start = await pixels();
 	await expect.poll(pixels).not.toBe(start);
-	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	await room.evaluate((el) => {
+		(el as HTMLElement).style.visibility = "hidden";
+		(el as HTMLElement).style.transform = "translateX(-300vw)";
+	});
 	await page.waitForTimeout(200);
 	const frozen = await pixels();
 	await page.waitForTimeout(250);
 	expect(await pixels()).toBe(frozen);
-	await room.scrollIntoViewIfNeeded();
+	await room.evaluate((el) => {
+		(el as HTMLElement).style.visibility = "";
+		(el as HTMLElement).style.transform = "";
+	});
 	await expect.poll(pixels).not.toBe(frozen);
 });
 test("browser retention applies only to local snapshots", async ({ page }) => {
 	await page.goto("/settings");
 	page.once("dialog", (d) => d.accept());
 	await page.getByLabel("Browser retention").selectOption("30");
-	await page.goto("/dashboard");
+	await page.goto("/stats");
 	await page.locator("input[type=file]").setInputFiles({
 		name: "old.json",
 		mimeType: "application/json",
@@ -204,7 +219,7 @@ test("browser retention applies only to local snapshots", async ({ page }) => {
 		),
 	});
 	await expect(page.getByText("Imported 0 daily groups.")).toBeVisible();
-	await page.goto("/dashboard?demo");
+	await page.goto("/stats?demo");
 	await expect(page.locator(".metrics")).toBeVisible();
 });
 test("consented synthetic CLI scan through to rendered HQ", async ({
@@ -263,7 +278,7 @@ test("consented synthetic CLI scan through to rendered HQ", async ({
 		{ env: { ...process.env, TOKENCAT_HOME: root } },
 	);
 	expect(readFileSync(dest, "utf8")).not.toContain("private-");
-	await page.goto("/dashboard");
+	await page.goto("/stats");
 	await page.locator("input[type=file]").setInputFiles(dest);
 	await expect(page.locator(".metrics")).toContainText("2,345");
 	await expect(
@@ -276,6 +291,7 @@ const all: Asset[] = JSON.parse(
 	readFileSync("packages/ui/catalog.json", "utf8"),
 );
 const available = all.filter((a) => a.src);
+expect(available).toHaveLength(42);
 import { PNG } from "pngjs";
 test("production URLs expose the approved PNGs only", async ({
 	page,
@@ -369,7 +385,8 @@ test("all canonical animation cells, fixed scale and ground, inspector and HQ", 
 	await page.getByLabel("Toggle theme").click();
 	await gallery.scrollIntoViewIfNeeded();
 	await gallery.screenshot({ path: test.info().outputPath("Night-poses.png") });
-	await page.goto("/dashboard");
+	await page.goto("/pet");
+	await page.getByText("Inspect Mochi").click();
 	const c = page.locator(".world canvas");
 	for (const a of clips) {
 		await page.getByLabel("Mochi animation").selectOption(a.asset_id.slice(4));
@@ -388,7 +405,8 @@ test("local-only Hall remains usable and idle blinks occasionally", async ({
 	await expect(page.getByText(/Cloud rankings are disabled/)).toBeVisible();
 	await page.goto("/profile");
 	await expect(page.getByText(/Cloud access is disabled/)).toBeVisible();
-	await page.goto("/dashboard");
+	await page.goto("/pet");
+	await page.getByText("Inspect Mochi").click();
 	await page.getByLabel("Mochi animation").selectOption("idle");
 	const c = page.locator(".world canvas");
 	await expect(c).toHaveAttribute("data-clip", "cat-idle");

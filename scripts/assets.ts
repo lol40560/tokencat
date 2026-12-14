@@ -58,7 +58,7 @@ const catalog: Asset[] = manifest.assets.map((a: Entry) => {
 	const item: Asset = { ...a, src: "", issue: "", preview: [], original: [] };
 	try {
 		if (
-			!/^assets\/pixel-art\/(mascot|sprites|environments|items|achievements|cosmetics|reference|brand|providers|effects)\/[\w/-]+\.png$/.test(
+			!/^assets\/pixel-art\/(mascot|sprites|environments|items|achievements|cosmetics|reference|brand|providers|effects|factions)\/[\w/-]+\.png$/.test(
 				a.filename,
 			)
 		)
@@ -66,6 +66,23 @@ const catalog: Asset[] = manifest.assets.map((a: Entry) => {
 		const bytes = safe(a.filename),
 			p = PNG.sync.read(bytes);
 		item.issue = validate(a, p.width, p.height);
+		if (
+			a.overlay_placements?.some(({ env, x, y, scale }) => {
+				const room = manifest.assets.find((item) => item.asset_id === env);
+				return (
+					!room ||
+					!approved(room) ||
+					room.native_dimensions !== "320x180" ||
+					![x, y, scale].every(Number.isFinite) ||
+					x < 0 ||
+					y < 0 ||
+					scale <= 0 ||
+					x + a.frame_width * scale > 320 ||
+					y + a.frame_height * scale > 180
+				);
+			})
+		)
+			item.issue = "Invalid overlay placement";
 		if (!item.issue) {
 			for (let i = 0; i < a.frame_count; i++) {
 				const alpha = new Set<number>();
@@ -75,7 +92,8 @@ const catalog: Asset[] = manifest.assets.map((a: Entry) => {
 				if (
 					!alpha.has(255) ||
 					[...alpha].some((v) => v !== 0 && v !== 255) ||
-					(!a.filename.includes("/environments/") && !alpha.has(0))
+					((!a.filename.includes("/environments/") || !!a.overlay_placements) &&
+						!alpha.has(0))
 				)
 					item.issue = "Alpha or blank frame";
 			}
@@ -120,8 +138,9 @@ if (catalog.some((a) => a.issue) && !process.argv.includes("--prepare"))
 	process.exitCode = 1;
 if (
 	process.argv.includes("--strict") &&
-	Object.values(manifest.state_mappings).some(
-		(m) => !catalog.some((a) => a.asset_id === m.asset_id && a.src),
-	)
+	(catalog.some((a) => approved(a) && !a.src) ||
+		Object.values(manifest.state_mappings).some(
+			(m) => !catalog.some((a) => a.asset_id === m.asset_id && a.src),
+		))
 )
 	process.exitCode = 1;

@@ -10,7 +10,7 @@
     "lint": "biome lint apps packages scripts tests",
     "format": "biome format --write apps packages scripts tests",
     "test": "tsx scripts/assets.ts --prepare && vitest run tests/unit.test.ts",
-    "smoke": "playwright test tests/browser.spec.ts",
+    "smoke": "playwright test tests/browser.spec.ts tests/game-dock.spec.ts",
     "typecheck": "pnpm extension:art && tsc --noEmit",
     "assets": "tsx scripts/assets.ts",
     "extension:art": "tsx scripts/assets.ts --prepare && tsx scripts/extension-art.ts",

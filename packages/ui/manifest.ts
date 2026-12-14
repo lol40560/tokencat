@@ -1,4 +1,5 @@
 export type Entry = {
+	overlay_placements?: { env: string; x: number; y: number; scale: number }[];
 	default_layers?: string[];
 	z_index?: number;
 	layer_slot?: string;

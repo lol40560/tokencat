@@ -1,6 +1,6 @@
 {
   "project": "TokenCat",
-  "version": "1.0.0-canonical-mochi-pack",
+  "version": "1.1.1-world-expansion-complete",
   "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
   "canonical_traits": {
     "fur": "white / warm ivory (#EDEBD6 / #FAF8EE) with subtle sage-cream shading (#BBCB9D)",
@@ -618,6 +618,344 @@
       "distinct_frames": 6,
       "production_status": "canonical_approved",
       "review_flags": []
+    },
+    {
+      "asset_id": "env-data-center",
+      "filename": "assets/pixel-art/environments/data-center.png",
+      "description": "Retro 8-bit corporate data center server aisle (static base for animated LEDs & fans)",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-dry-lake",
+      "filename": "assets/pixel-art/environments/dry-lake.png",
+      "description": "Satirical cracked dry lakebed with stranded rowboat, shrinking puddle, and distant cooling towers",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-hall-of-shame",
+      "filename": "assets/pixel-art/environments/hall-of-shame.png",
+      "description": "Satirical 8-bit RPG Hall of Shame gallery with empty crooked golden frames and red velvet ropes",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-achievement-museum",
+      "filename": "assets/pixel-art/environments/achievement-museum.png",
+      "description": "Cozy 8-bit RPG Achievement Museum trophy hall with arched windows and empty display pedestals",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-peoples-republic-of-gpt",
+      "filename": "assets/pixel-art/factions/peoples-republic-of-gpt.png",
+      "description": "Original fantasy crest: The Peoples Republic of GPT (ChatGPT-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-church-of-anthropic",
+      "filename": "assets/pixel-art/factions/church-of-anthropic.png",
+      "description": "Original fantasy crest: The Church of Anthropic (Claude-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-order-of-technical-debt",
+      "filename": "assets/pixel-art/factions/order-of-technical-debt.png",
+      "description": "Original fantasy crest: The Order of Technical Debt (Claude Code-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-autonomous-republic",
+      "filename": "assets/pixel-art/factions/autonomous-republic.png",
+      "description": "Original fantasy crest: The Autonomous Republic (Codex-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-anti-newton-society",
+      "filename": "assets/pixel-art/factions/anti-newton-society.png",
+      "description": "Original fantasy crest: The Anti-Newton Society (Antigravity-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-twin-kingdom",
+      "filename": "assets/pixel-art/factions/twin-kingdom.png",
+      "description": "Original fantasy crest: The Twin Kingdom (Gemini-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "envanim-arena-sparkles",
+      "filename": "assets/pixel-art/environments/animations/arena-sparkles.png",
+      "description": "Transparent environmental animation layer: arena-sparkles",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 6,
+      "animation_duration_ms": 668,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/envanim-arena-sparkles.gif",
+      "frames_dir": "assets/pixel-art/environments/animations/frames/arena-sparkles/",
+      "overlay_placements": [
+        {
+          "env": "env-achievement-museum",
+          "x": 56,
+          "y": 78,
+          "scale": 1
+        },
+        {
+          "env": "env-achievement-museum",
+          "x": 232,
+          "y": 78,
+          "scale": 1
+        },
+        {
+          "env": "env-hall-of-shame",
+          "x": 144,
+          "y": 40,
+          "scale": 1
+        }
+      ],
+      "source_generation_method": "gemini-manual-gif (v1.1 world expansion)",
+      "distinct_frames": 4,
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "envanim-water-ripples",
+      "filename": "assets/pixel-art/environments/animations/water-ripples.png",
+      "description": "Transparent environmental animation layer: water-ripples",
+      "native_dimensions": "128x16",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 16,
+      "anchor_position": {
+        "x": 16,
+        "y": 8
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/envanim-water-ripples.gif",
+      "frames_dir": "assets/pixel-art/environments/animations/frames/water-ripples/",
+      "overlay_placements": [
+        {
+          "env": "env-dry-lake",
+          "x": 226,
+          "y": 80,
+          "scale": 1
+        }
+      ],
+      "source_generation_method": "gemini-manual-gif (v1.1 world expansion)",
+      "distinct_frames": 4,
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "envanim-cooling-fans",
+      "filename": "assets/pixel-art/environments/animations/cooling-fans.png",
+      "description": "Transparent environmental animation layer: cooling-fans",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 8,
+      "animation_duration_ms": 500,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/envanim-cooling-fans.gif",
+      "frames_dir": "assets/pixel-art/environments/animations/frames/cooling-fans/",
+      "overlay_placements": [
+        {
+          "env": "env-data-center",
+          "x": 12,
+          "y": 42,
+          "scale": 1
+        },
+        {
+          "env": "env-data-center",
+          "x": 276,
+          "y": 42,
+          "scale": 1
+        },
+        {
+          "env": "headquarters-day",
+          "x": 26,
+          "y": 142,
+          "scale": 0.5
+        },
+        {
+          "env": "headquarters-night",
+          "x": 26,
+          "y": 142,
+          "scale": 0.5
+        }
+      ],
+      "source_generation_method": "gemini-manual-gif (v1.1 world expansion)",
+      "distinct_frames": 4,
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "envanim-server-lights",
+      "filename": "assets/pixel-art/environments/animations/server-lights.png",
+      "description": "Transparent environmental animation layer: server-lights",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/envanim-server-lights.gif",
+      "frames_dir": "assets/pixel-art/environments/animations/frames/server-lights/",
+      "overlay_placements": [
+        {
+          "env": "env-data-center",
+          "x": 44,
+          "y": 48,
+          "scale": 1
+        },
+        {
+          "env": "env-data-center",
+          "x": 244,
+          "y": 48,
+          "scale": 1
+        },
+        {
+          "env": "headquarters-night",
+          "x": 22,
+          "y": 134,
+          "scale": 0.5
+        }
+      ],
+      "source_generation_method": "gemini-manual-gif (v1.1 world expansion)",
+      "distinct_frames": 4,
+      "production_status": "production_ready"
     }
   ],
   "mascot_name": "Mochi",

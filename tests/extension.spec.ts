@@ -287,7 +287,7 @@ for (const site of sites)
 					.prompts,
 			).toBe(2);
 			const hq = await ctx.newPage();
-			await hq.goto("http://127.0.0.1:3489/dashboard");
+			await hq.goto("http://127.0.0.1:3489/stats");
 			await hq.locator("input[type=file]").setInputFiles(path);
 			await expect(
 				hq.getByText("The Dependency", { exact: true }),
