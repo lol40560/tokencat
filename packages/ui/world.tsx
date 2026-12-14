@@ -55,6 +55,9 @@ export function World({
 	paused = false,
 	manual = 0,
 	autonomous = false,
+	gameCamera = false,
+	petCue = 0,
+	speech = "",
 }: {
 	state: string;
 	react: (e: keyof typeof reactions) => void;
@@ -69,10 +72,15 @@ export function World({
 	paused?: boolean;
 	manual?: number;
 	autonomous?: boolean;
+	gameCamera?: boolean;
+	petCue?: number;
+	speech?: string;
 }) {
 	const ref = useRef<HTMLCanvasElement>(null);
 	const hotspot = useRef<HTMLButtonElement>(null);
+	const bubble = useRef<HTMLDivElement>(null);
 	const petX = useRef(160);
+	const petAt = useRef(-100);
 	const walking = useRef(false);
 	const cache = useRef(new Map<string, HTMLImageElement>());
 	const env =
@@ -109,12 +117,16 @@ export function World({
 		};
 	}, []);
 	useEffect(() => {
+		if (petCue) petAt.current = elapsed.current;
+	}, [petCue]);
+
+	useEffect(() => {
 		start.current = elapsed.current;
 	}, [state, override, loop]);
 	useEffect(() => {
 		const canvas = ref.current,
 			ctx = canvas?.getContext("2d");
-		if (!ctx || !active) return;
+		if (!ctx) return;
 		const c = ctx;
 		c.imageSmoothingEnabled = false;
 		const images = cache.current;
@@ -210,9 +222,9 @@ export function World({
 					for (let i = 0; i < 3; i++)
 						for (let x = 0; x < 3 + ((i * 4 + f) % 8); x++)
 							box(mx + x, my + 3 * i - Math.floor(x * 0.5), 1, 1, green);
-				if (on("server"))
+				if (!gameCamera && on("server"))
 					box(night ? 38 : 25, night ? 146 : 162, 2, 1, f % 4 ? green : gold);
-				if (on("fan"))
+				if (!gameCamera && on("fan"))
 					for (let i = 0; i < 4; i++)
 						box(
 							(night ? 36 : 21) + Math.cos(t * 4 + (i * Math.PI) / 2) * 3,
@@ -236,8 +248,8 @@ export function World({
 				box(239, floor - 33, 36, 1, night ? leaf : tan);
 				if (on("fire") && fire)
 					for (let i = 0; i < 10; i++) {
-						const h = 6 + ((i * 7 + f * 3) % 11);
-						box(247 + i * 2, floor - 4 - h, 2, h, red);
+						const h = 6 + ((i * 7 + Math.floor(f / 2) * 3) % 11);
+						box(247 + i * 2, floor - 4 - h, 2, h, gameCamera ? "#aa573f" : red);
 						box(247 + i * 2, floor + 1 - h, 2, h - 5, gold);
 						box(247 + i * 2, floor - 5 - ((i * 5 + f) % 19), 1, 1, gold);
 					}
@@ -273,8 +285,19 @@ export function World({
 					});
 				}
 				const water = image(asset("item-water-drop")?.src);
-				if (water) c.drawImage(water, 201, 132);
-				if (on("droplets")) box(208, 121 + (f % 11), 2, 3, blue);
+				if (gameCamera) {
+					// A shallow ceramic bowl sits on the floor in the same native space as the furniture.
+					box(205, 149, 17, 1, night ? "#222922" : "#936e62");
+					box(206, 143, 13, 7, ink);
+					box(204, 144, 17, 3, ink);
+					box(205, 145, 15, 2, "#70929b");
+					box(207, 147, 11, 2, "#a79279");
+					box(208, 147, 9, 1, "#c8b18d");
+					if (on("droplets")) box(208 + (f % 5), 144, 3, 1, "#bcdbdf");
+				} else {
+					if (water) c.drawImage(water, 201, 132);
+					if (on("droplets")) box(208, 121 + (f % 11), 2, 3, blue);
+				}
 				if (state === "Error" || state === "Offline")
 					for (let i = 0; i < 6; i++)
 						box(
@@ -313,7 +336,7 @@ export function World({
 				}
 			}
 			const water = image(asset("item-water-drop")?.src);
-			if (state === "Celebrating")
+			if (state === "Celebrating" && (!gameCamera || t - petAt.current > 2.4))
 				for (let i = 0; i < 28; i++)
 					box(
 						122 + ((i * 17) % 78),
@@ -356,22 +379,47 @@ export function World({
 					? Math.round(Math.sin(t * 2) * 20)
 					: 0) +
 				(state === "Error" && motion && resolved.fallback ? (f % 3) - 1 : 0);
+			const ground = gameCamera && env === "env-hall-of-shame" ? 145 : 151;
 			const y =
-				151 -
+				ground -
 				(resolved.fallback && !override && !paused && motion
 					? state === "Celebrating"
 						? (f % 2) * 5
 						: Math.floor(t * 2) % 2
 					: 0);
-			const scale = Math.max(
-				1,
-				Math.min(
-					2,
-					Math.floor(135 / clip.frame_height),
-					Math.floor(140 / clip.frame_width),
-				),
+			const scale = gameCamera
+				? 1
+				: Math.max(
+						1,
+						Math.min(
+							2,
+							Math.floor(135 / clip.frame_height),
+							Math.floor(140 / clip.frame_width),
+						),
+					);
+			if (hotspot.current) {
+				hotspot.current.style.left = `${x / 3.2}%`;
+				if (gameCamera) hotspot.current.style.top = `${(ground - 14) / 1.8}%`;
+			}
+			if (bubble.current) {
+				bubble.current.style.left = `${x / 3.2}%`;
+				bubble.current.style.top = `${(ground - 38) / 1.8}%`;
+			}
+			const sincePet = t - petAt.current;
+			canvas?.setAttribute(
+				"data-petting",
+				String(gameCamera && motion && !paused && sincePet < 0.85),
 			);
-			if (hotspot.current) hotspot.current.style.left = `${x / 3.2}%`;
+			if (gameCamera && motion && !paused && sincePet < 0.85) {
+				const hy = Math.round(y - 31 - sincePet * 14);
+				box(x + 5, hy, 2, 2, "#d28382");
+				box(x + 9, hy, 2, 2, "#d28382");
+				box(x + 4, hy + 2, 8, 2, "#d28382");
+				box(x + 5, hy + 4, 6, 1, "#d28382");
+				box(x + 6, hy + 5, 4, 1, "#d28382");
+				box(x + 7, hy + 6, 2, 1, "#d28382");
+			}
+			canvas?.setAttribute("data-sprite-scale", String(scale));
 			canvas?.setAttribute("data-environment", env);
 			canvas?.setAttribute("data-pet-x", String(x));
 			const index = paused
@@ -420,10 +468,15 @@ export function World({
 				box(x, y - 9, 1, 19, red);
 			}
 		}
+		image(asset("cat-blink")?.src);
 		if (autonomous) {
 			for (const item of [...rooms, ...overlayLayers]) image(item.src);
 		}
 		draw();
+		if (!active)
+			return () => {
+				alive = false;
+			};
 		const timer = setInterval(
 			() => {
 				if (motion && !paused) {
@@ -463,6 +516,7 @@ export function World({
 		manual,
 		equipped,
 		autonomous,
+		gameCamera,
 		env,
 		headquarters,
 	]);
@@ -477,8 +531,13 @@ export function World({
 			},
 		],
 		["Window rain", night ? 192 : 104, night ? 41 : 34, () => setRain(!rain)],
-		["Pet the cat", 160, 121, () => react("pet")],
-		["Water", 209, 140, () => react("water")],
+		["Pet the cat", 160, gameCamera ? 137 : 121, () => react("pet")],
+		[
+			"Water",
+			gameCamera ? 213 : 209,
+			gameCamera ? 145 : 140,
+			() => react("water"),
+		],
 		[
 			"Television",
 			257,
@@ -498,6 +557,11 @@ export function World({
 				height={180}
 				aria-label={`Headquarters · ${state} · ${night ? "night" : "day"}`}
 			/>
+			{gameCamera && (
+				<div ref={bubble} className="game-dialogue" aria-live="polite">
+					{speech && <span>{speech}</span>}
+				</div>
+			)}
 			{actions
 				.filter(([label]) => headquarters || label === "Pet the cat")
 				.map(([label, x, y, handler]) => (
@@ -506,12 +570,14 @@ export function World({
 						ref={label === "Pet the cat" ? hotspot : undefined}
 						type="button"
 						aria-label={label}
-						title={label}
+						title={gameCamera ? undefined : label}
 						style={{
 							left: `${(label === "Pet the cat" ? petX.current : x) / 3.2}%`,
 							top: `${y / 1.8}%`,
-							width: label === "Pet the cat" ? "18%" : "8%",
-							height: label === "Pet the cat" ? "32%" : "13%",
+							width:
+								label === "Pet the cat" ? (gameCamera ? "12%" : "18%") : "8%",
+							height:
+								label === "Pet the cat" ? (gameCamera ? "23%" : "32%") : "13%",
 						}}
 						onClick={handler}
 					/>
