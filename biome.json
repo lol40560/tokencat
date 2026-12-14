@@ -1,1 +1,14 @@
-{"files":{"includes":["**","!!**/.next","!!**/.turbo","!!**/node_modules","!!**/next-env.d.ts"]}}
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/.next",
+      "!!**/.turbo",
+      "!!**/node_modules",
+      "!!**/next-env.d.ts",
+      "!!**/.output",
+      "!!**/.wxt",
+      "!!**/art.json"
+    ]
+  }
+}

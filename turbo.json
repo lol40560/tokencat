@@ -3,7 +3,8 @@
     "build": {
       "outputs": [
         ".next/**",
-        "!.next/cache/**"
+        "!.next/cache/**",
+        ".output/**"
       ]
     },
     "dev": {
@@ -17,6 +18,9 @@
     "packages/ui/*.tsx",
     "packages/ui/manifest.ts",
     "packages/ui/assets.ts",
-    "scripts/assets.ts"
+    "scripts/assets.ts",
+    "packages/shared/browser.ts",
+    "packages/humor-engine/browser.ts",
+    "scripts/extension-art.ts"
   ]
 }

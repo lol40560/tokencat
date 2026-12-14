@@ -11,8 +11,11 @@
     "format": "biome format --write apps packages scripts tests",
     "test": "tsx scripts/assets.ts --prepare && vitest run tests/unit.test.ts",
     "smoke": "playwright test tests/browser.spec.ts",
-    "typecheck": "tsx scripts/assets.ts --prepare && tsc --noEmit",
-    "assets": "tsx scripts/assets.ts"
+    "typecheck": "pnpm extension:art && tsc --noEmit",
+    "assets": "tsx scripts/assets.ts",
+    "extension:art": "tsx scripts/assets.ts --prepare && tsx scripts/extension-art.ts",
+    "extension:build": "pnpm --filter @tokencat/extension build",
+    "extension:test": "playwright test tests/extension.spec.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

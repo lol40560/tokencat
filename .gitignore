@@ -41,3 +41,9 @@ apps/web/public/art
 packages/ui/catalog.json
 assets/pixel-art/incoming/*
 !assets/pixel-art/incoming/README.md
+
+.wxt/
+.output/
+
+apps/extension/art.json
+apps/extension/public/mochi.png
