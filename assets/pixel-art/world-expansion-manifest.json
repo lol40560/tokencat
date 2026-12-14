@@ -146,7 +146,27 @@
         "headquarters-night"
       ],
       "description": "Vertical strip of retro server rack status LEDs blinking in alternating game-green, gold, and damage-red patterns.",
-      "status": "planned"
+      "status": "production_ready",
+      "overlay_placements": [
+        {
+          "env": "env-data-center",
+          "x": 44,
+          "y": 48,
+          "scale": 1
+        },
+        {
+          "env": "env-data-center",
+          "x": 244,
+          "y": 48,
+          "scale": 1
+        },
+        {
+          "env": "headquarters-night",
+          "x": 22,
+          "y": 134,
+          "scale": 0.5
+        }
+      ]
     },
     {
       "asset_id": "envanim-cooling-fans",
@@ -166,7 +186,33 @@
         "headquarters-night"
       ],
       "description": "Retro 8-bit industrial cooling fan / GPU fan blades rotating cleanly in 4 crisp 45-degree pixel steps.",
-      "status": "planned"
+      "status": "production_ready",
+      "overlay_placements": [
+        {
+          "env": "env-data-center",
+          "x": 12,
+          "y": 42,
+          "scale": 1
+        },
+        {
+          "env": "env-data-center",
+          "x": 276,
+          "y": 42,
+          "scale": 1
+        },
+        {
+          "env": "headquarters-day",
+          "x": 26,
+          "y": 142,
+          "scale": 0.5
+        },
+        {
+          "env": "headquarters-night",
+          "x": 26,
+          "y": 142,
+          "scale": 0.5
+        }
+      ]
     },
     {
       "asset_id": "envanim-water-ripples",
@@ -184,7 +230,15 @@
         "env-dry-lake"
       ],
       "description": "Concentric flat 8-bit oval water ripples expanding gently across a shallow puddle in water-blue and warm-paper highlights.",
-      "status": "planned"
+      "status": "production_ready",
+      "overlay_placements": [
+        {
+          "env": "env-dry-lake",
+          "x": 226,
+          "y": 80,
+          "scale": 1
+        }
+      ]
     },
     {
       "asset_id": "envanim-arena-sparkles",
@@ -203,7 +257,27 @@
         "env-hall-of-shame"
       ],
       "description": "Twinkling 4-point pixel dust motes and trophy sparkles in gold, ivory, and rare-purple expanding and fading seamlessly.",
-      "status": "planned"
+      "status": "production_ready",
+      "overlay_placements": [
+        {
+          "env": "env-achievement-museum",
+          "x": 56,
+          "y": 78,
+          "scale": 1
+        },
+        {
+          "env": "env-achievement-museum",
+          "x": 232,
+          "y": 78,
+          "scale": 1
+        },
+        {
+          "env": "env-hall-of-shame",
+          "x": 144,
+          "y": 40,
+          "scale": 1
+        }
+      ]
     }
   ]
 }
