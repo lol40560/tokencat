@@ -573,3 +573,14 @@ label {
 		gap: 8px;
 	}
 }
+.poses {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+	gap: 8px;
+}
+.poses > div {
+	display: grid;
+	place-items: center;
+	background: var(--tint);
+	padding: 8px 0;
+}

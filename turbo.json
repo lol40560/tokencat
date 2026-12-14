@@ -16,7 +16,7 @@
     "assets/pixel-art/**",
     "packages/**/index.ts",
     "packages/ui/*.tsx",
-    "packages/ui/manifest.ts",
+    "packages/ui/manifest.ts", "packages/ui/play.ts",
     "packages/ui/assets.ts",
     "scripts/assets.ts",
     "packages/shared/browser.ts",

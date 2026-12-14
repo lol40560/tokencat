@@ -373,3 +373,51 @@ test("two tabs, worker termination, persistent restart and full reset", async ()
 		rmSync(profile, { recursive: true, force: true });
 	}
 });
+test("popup and companion play all thirteen manifest states", async () => {
+	const dir = pregrant();
+	const { ctx, ui, base } = await launch(dir, "");
+	try {
+		await ui.getByLabel("Allow ChatGPT").click();
+		await expect(ui.getByLabel("Pause ChatGPT")).toBeVisible();
+		const names = Object.keys(
+			JSON.parse(readFileSync("assets/pixel-art/manifest.json", "utf8"))
+				.state_mappings,
+		);
+		expect(names).toHaveLength(13);
+		for (const name of names) {
+			await ui.getByLabel("Next Mochi pose").click();
+			const canvas = ui.locator("canvas");
+			await expect(canvas).toHaveAttribute("data-pose", name);
+			await expect
+				.poll(() =>
+					canvas.evaluate((c: HTMLCanvasElement) =>
+						Array.from(
+							c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data ??
+								[],
+						).some((v) => v > 0),
+					),
+				)
+				.toBe(true);
+			await ui
+				.locator(".dialog")
+				.screenshot({ path: test.info().outputPath(`popup-${name}.png`) });
+		}
+		await ui.goto(`${base}/options.html`);
+		await ui.getByLabel(/Show miniature/).click();
+		await expect(ui.getByLabel(/Show miniature/)).toBeChecked();
+		const p = await visit(ctx, "ChatGPT");
+		const host = p.locator('body > div[style*="2147483000"]');
+		for (const name of names) {
+			await p.mouse.click(66, 682);
+			await expect(host).toHaveAttribute("data-pose", name);
+			await p.waitForTimeout(100);
+			await p.screenshot({
+				path: test.info().outputPath(`pet-${name}.png`),
+				clip: { x: 0, y: 580, width: 170, height: 150 },
+			});
+		}
+	} finally {
+		await ctx.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

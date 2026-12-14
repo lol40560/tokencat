@@ -15,16 +15,41 @@ import { impact, reference } from "../../../packages/environment-engine";
 import { quip } from "../../../packages/humor-engine/browser";
 import { fresh } from "./ledger";
 import type { Control, Report } from "./types";
-import { animate, icon } from "./mochi";
+import { animate, icon, poses } from "./mochi";
 import "@fontsource/press-start-2p/latin-400.css";
 import "@fontsource/pixelify-sans/latin-700.css";
 import "./pixel.css";
-function Mochi({ state }: { state: string }) {
+function Mochi({ state: automatic }: { state: string }) {
+	const [demo, setDemo] = useState(-1);
+	const state = poses[demo] ?? automatic;
+	useEffect(() => {
+		if (demo < 0) return;
+		const t = setTimeout(() => setDemo(-1), 5000);
+		return () => clearTimeout(t);
+	}, [demo]);
 	const ref = useRef<HTMLCanvasElement>(null);
 	useEffect(() => {
 		if (ref.current) return animate(ref.current, state);
 	}, [state]);
-	return <canvas ref={ref} aria-label="Mochi" />;
+	return (
+		<button
+			type="button"
+			aria-label="Next Mochi pose"
+			title={state}
+			onClick={() => setDemo((demo + 1) % poses.length)}
+			style={{
+				position: "relative",
+				width: 128,
+				height: 96,
+				flexShrink: 0,
+				background: "transparent",
+				border: 0,
+				boxShadow: "none",
+			}}
+		>
+			<canvas ref={ref} aria-label="Mochi" />
+		</button>
+	);
 }
 const fmt = (n: number | null) => n?.toLocaleString("en-US") ?? "—";
 const prompts = (rows: BrowserRow[]) => measured(rows.map((r) => r.prompts));
@@ -213,7 +238,17 @@ function App({ full }: { full: boolean }) {
 				</div>
 			</div>
 			<div className="dialog">
-				<Mochi state={p.paused ? "sleeping" : "idle"} />
+				<Mochi
+					state={
+						error
+							? "error"
+							: p.paused
+								? "sleeping"
+								: sites.some((s) => p.sites[s].health === "Degraded")
+									? "confused"
+									: "idle"
+					}
+				/>
 				<div>
 					<b>MOCHI</b>
 					<div>

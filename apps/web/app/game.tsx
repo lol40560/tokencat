@@ -23,13 +23,14 @@ import {
 	PixelDropdown,
 	PixelTooltip,
 } from "../../../packages/ui";
-import { resolveState, available } from "../../../packages/ui/assets";
+import { resolveState, available, mappings } from "../../../packages/ui/assets";
 import { World } from "../../../packages/ui/world";
 import {
 	browserSnapshot,
 	type BrowserSnapshot,
 } from "../../../packages/shared/browser";
 import { BrowserReport, trimBrowser } from "./browser-report";
+import { Pose } from "./poses";
 import Lab from "./lab";
 import { titles } from "./routes";
 const nav = ["dashboard", "stats", "environment", "providers", "settings"];
@@ -333,11 +334,13 @@ export default function Game({ route }: { route: string }) {
 			{!data && !browser?.days.length && <a href="/dashboard?demo">Try demo</a>}
 		</div>
 	);
+	const [pose, previewPose] = useState("");
 	const world = (
 		<World
-			state={state}
+			state={pose || state}
 			night={night || dark}
 			react={(e) => {
+				previewPose("");
 				react(e);
 				if (sound) beep();
 			}}
@@ -529,10 +532,26 @@ export default function Game({ route }: { route: string }) {
 								{world}
 								<PixelDialog>
 									<PixelAvatar id="mascot_portrait" size={56} />
-									<b>Mochi · {state}</b>
+									<b>Mochi · {pose || state}</b>
+									{route === "dashboard" && (
+										<select
+											aria-label="Mochi animation"
+											value={pose}
+											onChange={(e) => previewPose(e.target.value)}
+										>
+											<option value="">Auto</option>
+											{Object.keys(mappings).map((k) => (
+												<option key={k} value={k}>
+													{k}
+												</option>
+											))}
+										</select>
+									)}
 									<span>{line || "Local mode"}</span>
 									<small>
-										{resolveState(state).fallback ? "Static pose" : "Animated"}
+										{resolveState(pose || state).fallback
+											? "Static pose"
+											: "Animated"}
 									</small>
 								</PixelDialog>
 							</>
@@ -635,7 +654,8 @@ export default function Game({ route }: { route: string }) {
 												{breakdown}
 												{report}
 												<PixelPanel title="Latest achievements">
-													<PixelBadge>Planned</PixelBadge>
+													<Pose state="Celebrating" />
+													<PixelBadge>Preview</PixelBadge>
 													<div className="row">
 														{available
 															.filter((a) => a.asset_id.startsWith("ach-"))

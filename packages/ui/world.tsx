@@ -269,7 +269,7 @@ export function World({
 					);
 			const seconds = t - start.current;
 			const blinking =
-				state === "Idle" &&
+				state.toLowerCase() === "idle" &&
 				!paused &&
 				motion &&
 				t % 6 > 5 &&
@@ -301,6 +301,8 @@ export function World({
 			const index = paused
 				? Math.min(manual, clip.frame_count - 1)
 				: frameAt(clip, (blinking ? (t % 6) - 5 : seconds) * 1000, fps, loop);
+			canvas?.setAttribute("data-clip", clip.asset_id);
+			canvas?.setAttribute("data-frame", String(index));
 			for (const part of composition(clip, equipped)) {
 				const img = image(part.src);
 				if (!img) continue;

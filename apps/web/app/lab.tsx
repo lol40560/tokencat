@@ -26,6 +26,7 @@ const choices = [
 	]),
 ];
 const wearables = available.filter((a) => a.layer_slot?.startsWith("neck_"));
+import { Gallery } from "./poses";
 export default function Lab() {
 	const [state, set] = useState<string>("Idle"),
 		[fps, speed] = useState<number>(),
@@ -273,6 +274,7 @@ export default function Lab() {
 				</section>
 			</div>
 			<section className="panel">
+                <Gallery/>
 				<h2>Production assets</h2>
 				<div className="row assets">
 					{available.map((a) => (

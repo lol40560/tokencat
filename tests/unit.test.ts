@@ -392,3 +392,33 @@ it("keeps rejection categories independent of transcript fields", () => {
 	c.line(JSON.stringify({ type: "assistant", message: {} }));
 	expect(c.audit().issues).toEqual({ claudeUsage: 1 });
 });
+it("keeps every canonical sheet opaque or transparent, cleanly keyed and singly composited", () => {
+	const clips = all.filter((a) => a.asset_id.startsWith("cat-"));
+	expect(clips).toHaveLength(13);
+	for (const a of clips) {
+		expect(
+			composition(a, ["cosmetic-collar-purple", "cosmetic-bell-gold"]),
+		).toEqual([a]);
+		expect(a.anchor_position).toEqual({
+			x: a.frame_width / 2,
+			y: a.frame_height - 1,
+		});
+		const { data } = PNG.sync.read(readFileSync(a.filename));
+		let bad = 0;
+		for (let i = 0; i < data.length; i += 4) {
+			const [r, g, b, alpha] = data.subarray(i, i + 4);
+			if (
+				alpha !== 0 &&
+				(alpha !== 255 ||
+					(g > 210 && r < 60 && b < 60) ||
+					(r > 210 && g < 60 && b > 210))
+			)
+				bad++;
+		}
+		expect(bad).toBe(0);
+		expect(frameAt(a, 120000)).toBe(
+			a.loop_behavior === "loop" ? 0 : a.frame_count - 1,
+		);
+	}
+});
+import { PNG } from "pngjs";

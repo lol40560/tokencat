@@ -134,15 +134,18 @@ test("lab, local PNGs, motion, offline and water interaction", async ({
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/dev/sprite-lab");
 	await page.getByText("Night", { exact: true }).click();
-	await page.getByRole("button", { name: "Coding" }).click();
-	await expect(page.locator("canvas")).toHaveAttribute("aria-label", /Coding/);
+	await page.getByRole("button", { name: "Coding", exact: true }).click();
+	await expect(page.locator(".world canvas")).toHaveAttribute(
+		"aria-label",
+		/Coding/,
+	);
 	await page
 		.locator("input[type=file]")
 		.first()
 		.setInputFiles("tests/placeholder.png");
 	const canvas = () =>
 		page
-			.locator("canvas")
+			.locator(".world canvas")
 			.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
 	await page.waitForTimeout(150);
 	const before = await canvas();
@@ -162,7 +165,7 @@ test("room advances only while visible and responds to the window", async ({
 }) => {
 	await page.setViewportSize({ width: 800, height: 500 });
 	await page.goto("/dashboard?demo");
-	const room = page.locator("canvas");
+	const room = page.locator(".world canvas");
 	const pixels = () =>
 		room.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
 	await page.getByRole("button", { name: "Window rain" }).click();
@@ -311,7 +314,10 @@ test("production URLs expose the approved PNGs only", async ({
 	await page.getByRole("button", { name: "Coding", exact: true }).click();
 	await expect(page.getByText("Legacy · blocked")).toBeVisible();
 	await page.getByRole("button", { name: "headquarters-night" }).click();
-	await expect(page.locator("canvas")).toHaveAttribute("aria-label", /night/);
+	await expect(page.locator(".world canvas")).toHaveAttribute(
+		"aria-label",
+		/night/,
+	);
 	await expect
 		.poll(() => requests.includes("/art/headquarters-night.png"))
 		.toBe(true);
@@ -326,7 +332,7 @@ test("inspector previews variable sheets, anchor and manual frames", async ({
 	await page.getByLabel("Pause").check();
 	const pixels = () =>
 		page
-			.locator("canvas")
+			.locator(".world canvas")
 			.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
 	await page.waitForTimeout(200);
 	const before = await pixels();
@@ -334,4 +340,44 @@ test("inspector previews variable sheets, anchor and manual frames", async ({
 	await expect(page.getByLabel(/Frame/)).toHaveValue("3");
 	await page.waitForTimeout(150);
 	expect(await pixels()).not.toBe(before);
+});
+test("all canonical animation cells, fixed scale and ground, inspector and HQ", async ({
+	page,
+}) => {
+	const clips = available.filter((a) => a.asset_id.startsWith("cat-"));
+	expect(clips).toHaveLength(13);
+	await page.setViewportSize({ width: 1360, height: 1060 });
+	await page.goto("/dev/sprite-lab");
+	const gallery = page.locator(".poses");
+	await gallery.scrollIntoViewIfNeeded();
+	await expect(gallery.locator("canvas[data-frame]")).toHaveCount(13);
+	for (const a of clips) {
+		const c = gallery.locator(`canvas[aria-label="${a.asset_id.slice(4)}"]`);
+		expect(
+			await c.evaluate((el) => {
+				const box = el.getBoundingClientRect();
+				return [
+					box.width,
+					box.height,
+					el.parentElement?.getBoundingClientRect().bottom === box.bottom,
+					getComputedStyle(el).imageRendering,
+				];
+			}),
+		).toEqual([2 * a.frame_width, 2 * a.frame_height, true, "pixelated"]);
+	}
+	await gallery.screenshot({ path: test.info().outputPath("All-poses.png") });
+	await page.getByLabel("Toggle theme").click();
+	await gallery.scrollIntoViewIfNeeded();
+	await gallery.screenshot({ path: test.info().outputPath("Night-poses.png") });
+	await page.goto("/dashboard");
+	const c = page.locator(".world canvas");
+	for (const a of clips) {
+		await page.getByLabel("Mochi animation").selectOption(a.asset_id.slice(4));
+		await expect(c).toHaveAttribute("data-clip", a.asset_id);
+		if (a.loop_behavior === "once") {
+			await page.waitForTimeout(980);
+			await expect(c).toHaveAttribute("data-frame", String(a.frame_count - 1));
+		}
+		await c.screenshot({ path: test.info().outputPath(`${a.asset_id}.png`) });
+	}
 });

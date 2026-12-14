@@ -1,4 +1,4 @@
-import { animate } from "./mochi";
+import { animate, poses } from "./mochi";
 import { quip } from "../../../packages/humor-engine/browser";
 export function companion(jokes: boolean) {
 	const host = document.createElement("div");
@@ -7,7 +7,7 @@ export function companion(jokes: boolean) {
 	const root = host.attachShadow({ mode: "closed" });
 	const style = document.createElement("style");
 	style.textContent =
-		"div{position:relative;display:flex;align-items:center;pointer-events:auto}canvas{width:64px;image-rendering:pixelated;cursor:grab;touch-action:none}button{background:#edebd6;border:2px solid #30372b;color:#30372b;position:absolute;top:-9px;right:-10px;cursor:pointer}span{position:absolute;width:150px;bottom:74px;background:#edebd6;border:2px solid #30372b;padding:6px;font:13px monospace;color:#30372b;pointer-events:none}";
+		"div{position:relative;width:64px;height:64px;display:flex;align-items:center;pointer-events:auto}canvas{width:64px;image-rendering:pixelated;cursor:grab;touch-action:none}button{background:#edebd6;border:2px solid #30372b;color:#30372b;position:absolute;top:-30px;right:-30px;cursor:pointer}span{position:absolute;width:150px;bottom:102px;background:#edebd6;border:2px solid #30372b;padding:6px;font:13px monospace;color:#30372b;pointer-events:none}";
 	const wrap = document.createElement("div"),
 		cat = document.createElement("canvas"),
 		close = document.createElement("button"),
@@ -25,11 +25,29 @@ export function companion(jokes: boolean) {
 		y = innerHeight - 170,
 		drag = false,
 		count = 0,
-		timer = 0;
+		timer = 0,
+		demo = -1,
+		moved = false;
+	cat.title = "Click for a pose · drag to move";
+	cat.onclick = () => {
+		if (moved) return;
+		clearTimeout(timer);
+		stop();
+		line.hidden = true;
+		demo = (demo + 1) % poses.length;
+		stop = animate(cat, poses[demo]);
+		host.dataset.pose = poses[demo];
+		timer = window.setTimeout(() => {
+			stop();
+			stop = animate(cat, "idle");
+			demo = -1;
+			delete host.dataset.pose;
+		}, 5000);
+	};
 	function position() {
 		if (!host.isConnected || document.hidden) return;
-		x = Math.max(10, Math.min(x, innerWidth - 78));
-		y = Math.max(12, Math.min(y, innerHeight - 72));
+		x = Math.max(34, Math.min(x, innerWidth - 98));
+		y = Math.max(42, Math.min(y, innerHeight - 72));
 		host.style.setProperty("left", `${x}px`, "important");
 		host.style.setProperty("top", `${y}px`, "important");
 		line.style.left = x > innerWidth / 2 ? "-118px" : "0px";
@@ -49,20 +67,22 @@ export function companion(jokes: boolean) {
 					r.right > bubble.left &&
 					r.top < bubble.bottom &&
 					r.bottom > bubble.top) ||
-					(r.left < x + 76 &&
-						r.right > x &&
+					(r.left < x + 98 &&
+						r.right > x - 34 &&
 						r.top < y + 66 &&
-						r.bottom > y - 12))
+						r.bottom > y - 42))
 			);
 		});
 		wrap.style.visibility = busy ? "hidden" : "visible";
 	}
 	cat.onpointerdown = (e) => {
 		drag = true;
+		moved = false;
 		cat.setPointerCapture(e.pointerId);
 	};
 	cat.onpointermove = (e) => {
 		if (drag) {
+			moved = true;
 			x = e.clientX - 32;
 			y = e.clientY - 32;
 			position();
@@ -93,15 +113,6 @@ export function companion(jokes: boolean) {
 			if (!host.isConnected || document.hidden) return;
 			stop();
 			stop = animate(cat, "celebrating");
-			if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-				cat.animate(
-					[
-						{ transform: "translateY(0)" },
-						{ transform: "translateY(-9px)" },
-						{ transform: "translateY(0)" },
-					],
-					{ duration: 400, easing: "steps(4)" },
-				);
 			line.textContent = quip(retry ? "retry" : "prompt", count);
 			line.hidden = !jokes || count++ % 3 !== 0 || y < 172;
 			position();

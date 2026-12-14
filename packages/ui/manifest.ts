@@ -9,7 +9,7 @@ export type Entry = {
 	frame_height: number;
 	frame_count: number;
 	anchor_position: { x: number; y: number };
-	fps: number;
+	fps?: number;
 	loop_behavior: string;
 	production_status: string;
 	frame_durations_ms?: number[];
@@ -63,7 +63,7 @@ export function validate(a: Entry, w: number, h: number) {
 		n > 1 &&
 		a.loop_behavior !== "none" &&
 		!a.frame_durations_ms &&
-		!(a.fps > 0)
+		!((a.fps ?? 0) > 0)
 	)
 		return "Missing FPS";
 	return "";

@@ -1,5 +1,5 @@
 import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
-import { available, asset } from "../packages/ui/assets";
+import { available, asset, mappings } from "../packages/ui/assets";
 const icon = asset("mascot_icon");
 if (!icon || !asset("mascot_idle")) throw Error("Approved Mochi missing");
 const base = "apps/extension/";
@@ -15,4 +15,4 @@ const list = available
 		...a,
 		src: `data:image/png;base64,${readFileSync(a.filename).toString("base64")}`,
 	}));
-writeFileSync(`${base}art.json`, JSON.stringify(list));
+writeFileSync(`${base}art.json`, JSON.stringify({ list, mappings }));
