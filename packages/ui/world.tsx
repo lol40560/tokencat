@@ -272,7 +272,7 @@ export function World({
 				state.toLowerCase() === "idle" &&
 				!paused &&
 				motion &&
-				t % 6 > 5 &&
+				t % 6 > 5.5 &&
 				asset("cat-blink") &&
 				!override;
 			const resolved = resolveState(blinking ? "Blink" : state);
@@ -282,7 +282,7 @@ export function World({
 			const x =
 				160 +
 				(state === "Walk" ? Math.round(Math.sin(t * 2) * 20) : 0) +
-				(state === "Error" && motion ? (f % 3) - 1 : 0);
+				(state === "Error" && motion && resolved.fallback ? (f % 3) - 1 : 0);
 			const y =
 				151 -
 				(resolved.fallback && !override && !paused && motion
@@ -300,7 +300,7 @@ export function World({
 			);
 			const index = paused
 				? Math.min(manual, clip.frame_count - 1)
-				: frameAt(clip, (blinking ? (t % 6) - 5 : seconds) * 1000, fps, loop);
+				: frameAt(clip, (blinking ? (t % 6) - 5.5 : seconds) * 1000, fps, loop);
 			canvas?.setAttribute("data-clip", clip.asset_id);
 			canvas?.setAttribute("data-frame", String(index));
 			for (const part of composition(clip, equipped)) {

@@ -584,3 +584,238 @@ label {
 	background: var(--tint);
 	padding: 8px 0;
 }
+.arena {
+	display: grid;
+	gap: 20px;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-wrap: anywhere;
+}
+.arena label {
+	display: block;
+	margin: 10px 0;
+}
+.arena input:not([type="checkbox"]),
+.arena select {
+	display: block;
+	color: var(--fg);
+	font: 16px system-ui;
+	background: var(--surface);
+	border: 3px solid var(--edge);
+	padding: 8px;
+	width: 100%;
+	margin-top: 6px;
+	min-height: 44px;
+}
+.arena fieldset {
+	margin: 20px 0;
+	min-width: 0;
+	border: 2px dashed var(--fill);
+}
+.arena input[type="checkbox"] {
+	accent-color: var(--fill);
+	margin-right: 10px;
+	width: 18px;
+	height: 18px;
+	vertical-align: middle;
+}
+.arena form .row,
+.arena .pair {
+	margin: 12px 0;
+}
+.arena button:disabled {
+	opacity: 0.65;
+	cursor: default;
+}
+.arc-filter {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr 1fr 1fr;
+	gap: 16px;
+}
+.arc-filter > * {
+	min-width: 0;
+}
+.stage {
+	color: var(--paper);
+	background: linear-gradient(#20302d 65%, #34483c 65%);
+	padding: 22px 24px 0;
+	border: 4px solid var(--edge);
+	box-shadow: 4px 4px var(--edge);
+	background-size: 100% 100%;
+}
+.stage h2 {
+	color: var(--gold);
+	margin: 0;
+}
+.podium {
+	display: flex;
+	justify-content: center;
+	align-items: end;
+	gap: 6px;
+	margin: 26px auto 0;
+	max-width: 740px;
+	text-align: center;
+}
+.step {
+	display: grid;
+	justify-items: center;
+	width: 31%;
+	gap: 6px;
+	min-width: 0;
+}
+.game .arena .step a {
+	max-width: 100%;
+	color: var(--paper);
+}
+.game .arena .step b {
+	color: var(--ink);
+	padding: 12px 0;
+	width: 100%;
+	background: var(--water);
+	font: 16px var(--title);
+	height: 60px;
+	box-shadow:
+		inset 0 5px #ffffff55,
+		inset -6px 0 #0002;
+}
+.game .arena .step1 b {
+	height: 86px;
+	background: var(--gold);
+}
+.game .arena .step3 b {
+	height: 44px;
+	background: #d49d80;
+}
+.crown {
+	display: block;
+	width: 42px;
+	height: 24px;
+	background: var(--gold);
+	clip-path: polygon(
+		0 10%,
+		20% 10%,
+		20% 40%,
+		40% 40%,
+		40% 0,
+		60% 0,
+		60% 40%,
+		80% 40%,
+		80% 10%,
+		100% 10%,
+		100% 100%,
+		0 100%
+	);
+}
+.rank-table {
+	overflow: auto;
+}
+.rank-table table {
+	width: 100%;
+	border-collapse: collapse;
+	white-space: nowrap;
+}
+.rank-table td,
+.rank-table th {
+	padding: 14px;
+	text-align: left;
+	border-bottom: 2px dotted var(--fill);
+}
+.rank-table th {
+	background: var(--tint);
+}
+.arc-line {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 0;
+}
+.arc-map {
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	gap: 4px;
+	max-width: 400px;
+}
+.game .arena .arc-map span {
+	aspect-ratio: 1;
+	background: var(--tile);
+}
+.arc-map span[data-on="true"] {
+	background: var(--fill);
+}
+@media (max-width: 720px) {
+	.arc-filter {
+		grid-template-columns: 1fr 1fr;
+		gap: 0 12px;
+	}
+	.stage {
+		padding: 16px 10px 0;
+	}
+	.step {
+		font-size: 14px;
+	}
+	.arc-filter label:first-child {
+		grid-column: 1 / -1;
+	}
+	.arc-filter label:last-child {
+		grid-column: 1 / -1;
+	}
+	.arena .panel {
+		padding: 14px;
+		min-width: 0;
+	}
+}
+.arena > .panel {
+	margin: 0;
+}
+@media (max-width: 620px) {
+	.game nav {
+		justify-content: start;
+		column-gap: 16px;
+		row-gap: 0;
+	}
+	.game .rank-table table,
+	.game .rank-table tbody {
+		display: block;
+	}
+	.game .rank-table thead {
+		position: absolute;
+		clip-path: inset(100%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.game .rank-table tr {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 10px;
+		border-top: 2px dotted var(--fill);
+		padding: 14px 0;
+	}
+	.game .rank-table td {
+		white-space: normal;
+		min-width: 0;
+		border: 0;
+		padding: 0;
+		font-size: 16px;
+	}
+	.game .rank-table td:nth-child(4) {
+		grid-column: 1 / 3;
+	}
+	.game .rank-table td[data-name]::before {
+		content: attr(data-name) " ";
+		font: 12px system-ui;
+	}
+	.game .rank-table td:last-child {
+		grid-column: 1 / -1;
+	}
+	.game .rank-table td:last-child::before {
+		content: "Move ";
+		font: 12px system-ui;
+	}
+	.game .arena .step a {
+		font-size: 13px;
+	}
+	.game .arena .step b {
+		font-size: 13px;
+	}
+}

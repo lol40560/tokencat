@@ -15,7 +15,9 @@
     "assets": "tsx scripts/assets.ts",
     "extension:art": "tsx scripts/assets.ts --prepare && tsx scripts/extension-art.ts",
     "extension:build": "pnpm --filter @tokencat/extension build",
-    "extension:test": "playwright test tests/extension.spec.ts"
+    "extension:test": "playwright test tests/extension.spec.ts",
+    "hall:start": "node scripts/local-hall.mjs",
+    "hall:test": "node scripts/local-hall.mjs --test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

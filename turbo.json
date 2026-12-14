@@ -10,17 +10,27 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "hall:test": {
+      "cache": false,
+      "passThroughEnv": [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ]
     }
   },
   "globalDependencies": [
     "assets/pixel-art/**",
     "packages/**/index.ts",
     "packages/ui/*.tsx",
-    "packages/ui/manifest.ts", "packages/ui/play.ts",
+    "packages/ui/manifest.ts",
+    "packages/ui/play.ts",
     "packages/ui/assets.ts",
     "scripts/assets.ts",
     "packages/shared/browser.ts",
     "packages/humor-engine/browser.ts",
-    "scripts/extension-art.ts"
+    "scripts/extension-art.ts",
+    "packages/humor-engine/social.ts"
   ]
 }

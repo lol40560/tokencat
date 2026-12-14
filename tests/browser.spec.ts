@@ -381,3 +381,26 @@ test("all canonical animation cells, fixed scale and ground, inspector and HQ", 
 		await c.screenshot({ path: test.info().outputPath(`${a.asset_id}.png`) });
 	}
 });
+test("local-only Hall remains usable and idle blinks occasionally", async ({
+	page,
+}) => {
+	await page.goto("/leaderboard");
+	await expect(page.getByText(/Cloud rankings are disabled/)).toBeVisible();
+	await page.goto("/profile");
+	await expect(page.getByText(/Cloud access is disabled/)).toBeVisible();
+	await page.goto("/dashboard");
+	await page.getByLabel("Mochi animation").selectOption("idle");
+	const c = page.locator(".world canvas");
+	await expect(c).toHaveAttribute("data-clip", "cat-idle");
+	await expect
+		.poll(() => c.getAttribute("data-clip"), {
+			intervals: [100],
+			timeout: 10000,
+		})
+		.toBe("cat-blink");
+	await expect(c).toHaveAttribute("data-clip", "cat-idle");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.getByLabel("Mochi animation").selectOption("celebrating");
+	await page.waitForTimeout(850);
+	await expect(c).toHaveAttribute("data-frame", "0");
+});

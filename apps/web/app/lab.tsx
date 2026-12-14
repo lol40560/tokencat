@@ -274,7 +274,7 @@ export default function Lab() {
 				</section>
 			</div>
 			<section className="panel">
-                <Gallery/>
+				<Gallery />
 				<h2>Production assets</h2>
 				<div className="row assets">
 					{available.map((a) => (

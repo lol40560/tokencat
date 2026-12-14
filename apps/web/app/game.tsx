@@ -31,6 +31,7 @@ import {
 } from "../../../packages/shared/browser";
 import { BrowserReport, trimBrowser } from "./browser-report";
 import { Pose } from "./poses";
+import { Arena, Museum } from "./arena";
 import Lab from "./lab";
 import { titles } from "./routes";
 const nav = ["dashboard", "stats", "environment", "providers", "settings"];
@@ -78,7 +79,13 @@ function prune(source: Snapshot, limit: string) {
 	const cutoff = dateAt(day(new Date(), source.timezone), Number(limit) - 1);
 	return { ...source, days: source.days.filter((d) => d.date >= cutoff) };
 }
-export default function Game({ route }: { route: string }) {
+export default function Game({
+	route,
+	player,
+}: {
+	route: string;
+	player?: string;
+}) {
 	const [retention, retain] = useState("0");
 	const [water, showWater] = useState(false);
 	const [browser, keepBrowser] = useState<BrowserSnapshot | null>(null);
@@ -276,6 +283,9 @@ export default function Game({ route }: { route: string }) {
 				"retention",
 			])
 				localStorage.removeItem(`tc:${key}`);
+			for (const k of Object.keys(localStorage))
+				if (k.startsWith("tc:pending:") || k.startsWith("tc:device:"))
+					localStorage.removeItem(k);
 			sessionStorage.removeItem("cat-lines");
 			sessionStorage.removeItem("sound");
 			location.assign("/dashboard");
@@ -413,8 +423,8 @@ export default function Game({ route }: { route: string }) {
 					);
 				})}
 				<p>
-					{demo ? "Synthetic preview" : "Imported snapshots only"} · live sync
-					planned
+					{demo ? "Synthetic preview" : "Imported snapshots only"} · optional
+					upload in Player
 				</p>
 				<a href={link("connect")}>Collector setup →</a>
 			</PixelPanel>
@@ -464,6 +474,8 @@ export default function Game({ route }: { route: string }) {
 							{["HQ", "Stats", "Footprint", "Model Dex", "Settings"][i]}
 						</a>
 					))}
+					<a href={link("leaderboard")}>Arena</a>
+					<a href={link("profile")}>Player</a>
 				</nav>
 				<button
 					type="button"
@@ -691,6 +703,14 @@ export default function Game({ route }: { route: string }) {
 									v2 cache. Browser adapters · experimental JSON imports.
 								</p>
 							</>
+						) : route === "achievements" ? (
+							<Museum />
+						) : ["leaderboard", "profile", "public"].includes(route) ? (
+							demo ? (
+								<p>Cloud tools are disabled in demo mode.</p>
+							) : (
+								<Arena route={route} player={player} />
+							)
 						) : route === "settings" ? (
 							<PixelPanel title="Local preferences">
 								<div className="row">
@@ -776,7 +796,7 @@ export default function Game({ route }: { route: string }) {
 								</p>
 								<p>
 									Applied when opening a local save or importing a snapshot.
-									Cloud sync and accounts are planned.
+									Manage optional cloud saves in Player.
 								</p>
 								<div className="row">
 									{data && !demo && (
@@ -827,7 +847,7 @@ export default function Game({ route }: { route: string }) {
 				)}
 			</main>
 			<footer>
-				<span>TokenCat / Local edition</span>
+				<span>TokenCat / Local-first</span>
 				<a href="/dev/sprite-lab">Sprite lab</a>
 				<a href="/connect">Collector guide</a>
 				{route === "" && <span>{line}</span>}

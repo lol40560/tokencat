@@ -422,3 +422,7 @@ it("keeps every canonical sheet opaque or transparent, cleanly keyed and singly 
 	}
 });
 import { PNG } from "pngjs";
+import { social } from "../packages/humor-engine/social";
+it("offers at least 60 unique local Hall lines", () => {
+	expect(new Set(Object.values(social).flat()).size).toBeGreaterThanOrEqual(60);
+});
