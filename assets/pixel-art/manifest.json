@@ -1,6 +1,6 @@
 {
   "project": "TokenCat",
-  "version": "0.2.1-canonical-handoff",
+  "version": "1.0.0-canonical-mochi-pack",
   "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
   "canonical_traits": {
     "fur": "white / warm ivory (#EDEBD6 / #FAF8EE) with subtle sage-cream shading (#BBCB9D)",
@@ -411,6 +411,213 @@
       "distinct_frames": 6,
       "production_status": "canonical_approved",
       "review_flags": []
+    },
+    {
+      "asset_id": "cat-blink",
+      "filename": "assets/pixel-art/sprites/cat-blink.png",
+      "description": "Canonical Mochi animation: cat-blink",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 8,
+      "animation_duration_ms": 500,
+      "loop_behavior": "occasional",
+      "preview_gif": "assets/pixel-art/previews/cat-blink.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-blink/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-walk",
+      "filename": "assets/pixel-art/sprites/cat-walk.png",
+      "description": "Canonical Mochi animation: cat-walk",
+      "native_dimensions": "256x32",
+      "frame_count": 8,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 8,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-walk.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-walk/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 8,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-crying",
+      "filename": "assets/pixel-art/sprites/cat-crying.png",
+      "description": "Canonical Mochi animation: cat-crying",
+      "native_dimensions": "128x32",
+      "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 6,
+      "animation_duration_ms": 668,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-crying.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-crying/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-sleeping",
+      "filename": "assets/pixel-art/sprites/cat-sleeping.png",
+      "description": "Canonical Mochi animation: cat-sleeping",
+      "native_dimensions": "192x32",
+      "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 24,
+        "y": 31
+      },
+      "fps": 3,
+      "animation_duration_ms": 1332,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-sleeping.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-sleeping/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-confused",
+      "filename": "assets/pixel-art/sprites/cat-confused.png",
+      "description": "Canonical Mochi animation: cat-confused",
+      "native_dimensions": "160x40",
+      "frame_count": 4,
+      "frame_width": 40,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 20,
+        "y": 39
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-confused.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-confused/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-celebrating",
+      "filename": "assets/pixel-art/sprites/cat-celebrating.png",
+      "description": "Canonical Mochi animation: cat-celebrating",
+      "native_dimensions": "288x48",
+      "frame_count": 6,
+      "frame_width": 48,
+      "frame_height": 48,
+      "anchor_position": {
+        "x": 24,
+        "y": 47
+      },
+      "fps": 10,
+      "animation_duration_ms": 600,
+      "loop_behavior": "once",
+      "preview_gif": "assets/pixel-art/previews/cat-celebrating.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-celebrating/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 6,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-touch-grass",
+      "filename": "assets/pixel-art/sprites/cat-touch-grass.png",
+      "description": "Canonical Mochi animation: cat-touch-grass",
+      "native_dimensions": "192x32",
+      "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 24,
+        "y": 31
+      },
+      "fps": 4,
+      "animation_duration_ms": 1000,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-touch-grass.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-touch-grass/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-philosophical",
+      "filename": "assets/pixel-art/sprites/cat-philosophical.png",
+      "description": "Canonical Mochi animation: cat-philosophical",
+      "native_dimensions": "192x40",
+      "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 24,
+        "y": 39
+      },
+      "fps": 3,
+      "animation_duration_ms": 1332,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-philosophical.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-philosophical/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
+    },
+    {
+      "asset_id": "cat-error",
+      "filename": "assets/pixel-art/sprites/cat-error.png",
+      "description": "Canonical Mochi animation: cat-error",
+      "native_dimensions": "384x40",
+      "frame_count": 6,
+      "frame_width": 64,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 32,
+        "y": 39
+      },
+      "fps": 8,
+      "animation_duration_ms": 750,
+      "loop_behavior": "once",
+      "preview_gif": "assets/pixel-art/previews/cat-error.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-error/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 6,
+      "production_status": "canonical_approved",
+      "review_flags": []
     }
   ],
   "mascot_name": "Mochi",
@@ -422,22 +629,40 @@
       "frame_count": 4,
       "fps": 4,
       "frame_duration_ms": 250,
-      "loop": "loop"
+      "loop": "loop",
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      }
     },
     "blink": {
       "asset_id": "cat-blink",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
       "fps": 8,
       "frame_duration_ms": 125,
       "loop": "occasional"
     },
     "walk": {
       "asset_id": "cat-walk",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 8,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
       "fps": 8,
       "frame_duration_ms": 125,
       "loop": "loop"
@@ -449,7 +674,13 @@
       "frame_count": 6,
       "fps": 8,
       "frame_duration_ms": 125,
-      "loop": "loop"
+      "loop": "loop",
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      }
     },
     "drinking": {
       "asset_id": "cat-drinking",
@@ -458,40 +689,70 @@
       "frame_count": 6,
       "fps": 6,
       "frame_duration_ms": 167,
-      "loop": "loop"
+      "loop": "loop",
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      }
     },
     "sleeping": {
       "asset_id": "cat-sleeping",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 24,
+        "y": 31
+      },
       "fps": 3,
       "frame_duration_ms": 333,
       "loop": "loop"
     },
     "crying": {
       "asset_id": "cat-crying",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
       "fps": 6,
       "frame_duration_ms": 167,
       "loop": "loop"
     },
     "confused": {
       "asset_id": "cat-confused",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 40,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 20,
+        "y": 39
+      },
       "fps": 4,
       "frame_duration_ms": 250,
       "loop": "loop"
     },
     "celebrating": {
       "asset_id": "cat-celebrating",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 6,
+      "frame_width": 48,
+      "frame_height": 48,
+      "anchor_position": {
+        "x": 24,
+        "y": 47
+      },
       "fps": 10,
       "frame_duration_ms": 100,
       "loop": "once"
@@ -503,31 +764,55 @@
       "frame_count": 6,
       "fps": 8,
       "frame_duration_ms": 125,
-      "loop": "loop"
+      "loop": "loop",
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      }
     },
     "touch-grass": {
       "asset_id": "cat-touch-grass",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 24,
+        "y": 31
+      },
       "fps": 4,
       "frame_duration_ms": 250,
       "loop": "loop"
     },
     "philosophical": {
       "asset_id": "cat-philosophical",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
+      "frame_width": 48,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 24,
+        "y": 39
+      },
       "fps": 3,
       "frame_duration_ms": 333,
       "loop": "loop"
     },
     "error": {
       "asset_id": "cat-error",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 6,
+      "frame_width": 64,
+      "frame_height": 40,
+      "anchor_position": {
+        "x": 32,
+        "y": 39
+      },
       "fps": 8,
       "frame_duration_ms": 125,
       "loop": "once"

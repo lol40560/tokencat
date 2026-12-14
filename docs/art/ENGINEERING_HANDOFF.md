@@ -44,32 +44,35 @@ All sprites use crisp nearest-neighbor pixel art (`image-rendering: pixelated;`)
 
 ---
 
-## 3. Complete 13-State Mascot Animation Mapping (Codex Engine)
+## 3. Complete 13-State Mascot Animation Mapping (Codex Engine — 13 / 13 READY)
 
-Codex's 13-state animation engine currently expects a placeholder `cat.png`. Map each state to its dedicated horizontal PNG sprite sheet (`32×32` per frame, arranged left-to-right, anchor `{x: 16, y: 31}`).
+All **13 / 13** canonical Mochi states expected by Codex are now **`canonical_approved` and ready for immediate integration** in both the web dashboard and browser extension!
 
-| # | Engine State | Target Sprite Sheet Path | Sheet Size | Frames | Frame Duration | FPS | Loop Behavior | Status | Recommended Fallback Until Canonical GIF Arrives |
-|---:|---|---|---:|---:|---:|---:|---|---|---|
-| 1 | `idle` | `assets/pixel-art/sprites/cat-idle.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | **`canonical_approved` (READY)** | — |
-| 2 | `blink` | `assets/pixel-art/sprites/cat-blink.png` | `128×32` | 4 | `125 ms` | 8 | `occasional` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` or `mascot_idle.png` |
-| 3 | `walk` | `assets/pixel-art/sprites/cat-walk.png` | `256×32` | 8 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render View 2 (`x=32..64`) of `mascot_reference.png` |
-| 4 | `coding` | `assets/pixel-art/sprites/cat-coding.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | **`canonical_approved` (READY)** | — |
-| 5 | `drinking` | `assets/pixel-art/sprites/cat-drinking.png` | `192×32` | 6 | `167 ms` | 6 | `loop` | **`canonical_approved` (READY)** | — |
-| 6 | `sleeping` | `assets/pixel-art/sprites/cat-sleeping.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 7 | `crying` | `assets/pixel-art/sprites/cat-crying.png` | `128×32` | 4 | `167 ms` | 6 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 8 | `confused` | `assets/pixel-art/sprites/cat-confused.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 9 | `celebrating` | `assets/pixel-art/sprites/cat-celebrating.png` | `192×32` | 6 | `100 ms` | 10 | `once` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 10 | `cooked` | `assets/pixel-art/sprites/cat-cooked.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | **`canonical_approved` (READY)** | — |
-| 11 | `touch-grass` | `assets/pixel-art/sprites/cat-touch-grass.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 12 | `philosophical` | `assets/pixel-art/sprites/cat-philosophical.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
-| 13 | `error` | `assets/pixel-art/sprites/cat-error.png` | `192×32` | 6 | `125 ms` | 8 | `once` | `missing` (awaiting manual Gemini GIF) | Render `cat-cooked.png` or `mascot_idle.png` |
+> **IMPORTANT MANIFEST SCHEMA NOTICE FOR ENGINEERING (`v1.0.0-canonical-mochi-pack`)**:
+> To preserve Mochi's exact ~28px visual height without blindly shrinking wider/taller scenes (grass, smoking CRT computer, confetti jump, `?`, sleep bubbles, thought cloud), `state_mappings[state]` now includes explicit **`frame_width`**, **`frame_height`**, and **`anchor_position`** fields (matching `assets[]`).
+> **Integration rule**: Always read `frame_width`, `frame_height`, and `anchor_position` dynamically from `manifest.json` rather than hardcoding `32×32`, and align each sprite by its bottom-center `anchor_position` (`x = frame_width / 2`, `y = frame_height - 1`) so transitions across all 13 states stay 100% locked to the exact same floor baseline with zero scale jump!
+
+| # | Engine State | Target Sprite Sheet Path | Frame Size | Sheet Size | Frames | Frame Duration | FPS | Loop Behavior | Anchor `(x, y)` | Status |
+|---:|---|---|---:|---:|---:|---:|---:|---|---|---|
+| 1 | `idle` | `assets/pixel-art/sprites/cat-idle.png` | `32×32` | `128×32` | 4 | `250 ms` | 4 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 2 | `blink` | `assets/pixel-art/sprites/cat-blink.png` | `32×32` | `128×32` | 4 | `125 ms` | 8 | `occasional` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 3 | `walk` | `assets/pixel-art/sprites/cat-walk.png` | `32×32` | `256×32` | 8 | `125 ms` | 8 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 4 | `coding` | `assets/pixel-art/sprites/cat-coding.png` | `32×32` | `192×32` | 6 | `125 ms` | 8 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 5 | `drinking` | `assets/pixel-art/sprites/cat-drinking.png` | `32×32` | `192×32` | 6 | `167 ms` | 6 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 6 | `sleeping` | `assets/pixel-art/sprites/cat-sleeping.png` | `48×32` | `192×32` | 4 | `333 ms` | 3 | `loop` | `(24, 31)` | **`canonical_approved` (READY)** |
+| 7 | `crying` | `assets/pixel-art/sprites/cat-crying.png` | `32×32` | `128×32` | 4 | `167 ms` | 6 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 8 | `confused` | `assets/pixel-art/sprites/cat-confused.png` | `40×40` | `160×40` | 4 | `250 ms` | 4 | `loop` | `(20, 39)` | **`canonical_approved` (READY)** |
+| 9 | `celebrating` | `assets/pixel-art/sprites/cat-celebrating.png` | `48×48` | `288×48` | 6 | `100 ms` | 10 | `once` | `(24, 47)` | **`canonical_approved` (READY)** |
+| 10 | `cooked` | `assets/pixel-art/sprites/cat-cooked.png` | `32×32` | `192×32` | 6 | `125 ms` | 8 | `loop` | `(16, 31)` | **`canonical_approved` (READY)** |
+| 11 | `touch-grass` | `assets/pixel-art/sprites/cat-touch-grass.png` | `48×32` | `192×32` | 4 | `250 ms` | 4 | `loop` | `(24, 31)` | **`canonical_approved` (READY)** |
+| 12 | `philosophical` | `assets/pixel-art/sprites/cat-philosophical.png` | `48×40` | `192×40` | 4 | `333 ms` | 3 | `loop` | `(24, 39)` | **`canonical_approved` (READY)** |
+| 13 | `error` | `assets/pixel-art/sprites/cat-error.png` | `64×40` | `384×40` | 6 | `125 ms` | 8 | `once` | `(32, 39)` | **`canonical_approved` (READY)** |
 
 ### Browser Extension Popup & In-Page Companion Guidance
-- All 4 approved canonical Mochi animations (`cat-idle`, `cat-coding`, `cat-drinking`, `cat-cooked`) and `mascot_idle.png` / `mascot_icon.png` (`16×16`) have been visually verified on both light (`#EDEBD6`) and dark (`#1C2119`) surfaces with zero chroma fringe.
+- All **13 / 13** approved canonical Mochi animations, `mascot_idle.png`, and `mascot_icon.png` (`16×16`) have been visually verified on both light (`#EDEBD6`) and dark (`#1C2119`) surfaces with zero chroma fringe.
 - Recommended extension rendering sizes:
   - **Toolbar icon**: `assets/pixel-art/mascot/mascot_icon.png` (`16×16`, nearest-neighbor scaled to `32×32` / `48×48` / `128×128`)
-  - **Popup companion**: `32×32` sprite sheet rendered at `64×64` (`2×`) or `96×96` (`3×`) with `image-rendering: pixelated`
-  - **In-page floating companion**: `64×64` (`2×`) transparent canvas/div, anchored at bottom-center `(16, 31)` so state transitions between `idle`, `coding`, `drinking`, and `cooked` never jitter.
+  - **Popup / in-page companion**: render at integer `2×` (`64×64` for `32×32` frames, up to `128×80` for `cat-error`) with `image-rendering: pixelated` and bottom-center alignment (`bottom: 0; left: 50%; transform: translateX(-50%)`) so Mochi's feet remain pinned across variable-width prop states (`sleeping`, `touch-grass`, `celebrating`, `error`).
 
 > **Extended / Optional States** (planned after the 13 core states, also `missing` awaiting manual Gemini GIFs): `sunglasses` (`128×32`, 4f @ 6 FPS, `once`), `ghost` (`128×32`, 4f @ 4 FPS, `loop`), `robot` (`128×32`, 4f @ 6 FPS, `loop`), `server-admin` (`128×32`, 4f @ 6 FPS, `loop`).
 
