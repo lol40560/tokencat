@@ -25,31 +25,55 @@ for (const [width, height] of [
 		await expect(room).toHaveAttribute("data-clip", /cat-/);
 		const bounds = await room.boundingBox();
 		const dock = page.getByRole("navigation", { name: "Game dock" });
+		const hud = page.locator(".game-hud");
 		await expect(dock.getByRole("button")).toHaveCount(7);
 		await expect(page.getByRole("dialog")).toHaveCount(0);
 		await expect(page.locator(".metrics")).toHaveCount(0);
 		await room.evaluate((el) => {
 			el.setAttribute("data-instance", "original");
 		});
+		const hudBox = await hud.boundingBox();
+		const dockBox = await dock.boundingBox();
+		const safeCenterY =
+			((hudBox?.y ?? 0) + (hudBox?.height ?? 0) + (dockBox?.y ?? height)) / 2;
+
 		for (const label of labels) {
 			const button = dock.getByRole("button", { name: label, exact: true });
 			await button.click();
 			await expect(button).toHaveAttribute("aria-expanded", "true");
-			await expect(page.getByRole("dialog")).toHaveCount(1);
+			const dialog = page.getByRole("dialog");
+			await expect(dialog).toHaveCount(1);
+			await expect(dialog).toHaveCSS("opacity", "1");
+			await expect(dialog).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+
 			const position = await page
 				.locator(".game-window-position")
 				.boundingBox();
+			const winBox = await dialog.boundingBox();
 			expect((position?.x ?? 0) + (position?.width ?? 0) / 2).toBeCloseTo(
 				width / 2,
 				0,
 			);
-			expect((position?.y ?? 0) + (position?.height ?? 0) / 2).toBeCloseTo(
-				height / 2,
+			expect((winBox?.x ?? 0) + (winBox?.width ?? 0) / 2).toBeCloseTo(
+				width / 2,
 				0,
 			);
-			await expect(
-				page.getByRole("dialog").getByRole("heading", { level: 1 }),
-			).toBeFocused();
+			expect(
+				Math.abs(
+					(position?.y ?? 0) + (position?.height ?? 0) / 2 - safeCenterY,
+				),
+			).toBeLessThanOrEqual(4);
+			expect(
+				Math.abs((winBox?.y ?? 0) + (winBox?.height ?? 0) / 2 - safeCenterY),
+			).toBeLessThanOrEqual(4);
+			expect(winBox?.y ?? 0).toBeGreaterThanOrEqual(
+				(hudBox?.y ?? 0) + (hudBox?.height ?? 0),
+			);
+			expect((winBox?.y ?? 0) + (winBox?.height ?? 0)).toBeLessThanOrEqual(
+				dockBox?.y ?? height,
+			);
+
+			await expect(dialog.getByRole("heading", { level: 1 })).toBeFocused();
 			expect(await room.boundingBox()).toEqual(bounds);
 			expect(
 				await page.evaluate(() => [
@@ -196,4 +220,36 @@ test("quiet HUD, pet feedback and inventory preview distinguish actual ownership
 	await expect(page.getByRole("dialog")).toHaveAccessibleName(
 		"The Damage Report",
 	);
+});
+
+test("window tabs cover Stats, Water, Settings, and empty-state Data handoff", async ({
+	page,
+}) => {
+	await page.goto("/dashboard");
+	const dock = page.getByRole("navigation", { name: "Game dock" });
+	await dock.getByRole("button", { name: "Stats" }).click();
+	await expect(page.getByText("No save data")).toBeVisible();
+	await page.getByRole("button", { name: "Open Data Management" }).click();
+	await expect(page.getByRole("dialog")).toHaveAccessibleName("Settings");
+	await expect(
+		page.getByRole("button", { name: "↑ Import JSON" }),
+	).toBeVisible();
+	for (const tab of [
+		"General",
+		"Tracking",
+		"Sync",
+		"Data",
+		"Privacy",
+		"Advanced",
+	]) {
+		await page.getByRole("button", { name: tab, exact: true }).click();
+	}
+	await expect(page.getByText("Local Diagnostics")).toBeVisible();
+
+	await page.goto("/dashboard?demo");
+	await dock.getByRole("button", { name: "Stats" }).click();
+	for (const tab of ["Overview", "Activity", "Models", "Wrapped"]) {
+		await page.getByRole("button", { name: tab, exact: true }).click();
+	}
+	await expect(page.getByRole("button", { name: "Save PNG" })).toBeVisible();
 });

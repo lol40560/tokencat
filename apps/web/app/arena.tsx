@@ -22,11 +22,20 @@ import {
 	upload,
 	settings,
 } from "./cloud";
+import {
+	GameButton,
+	GameList,
+	GameListRow,
+	GameSection,
+	GameStat,
+} from "./game-ui";
 import { Pose } from "./poses";
 import { available } from "../../../packages/ui/assets";
+
 type Config = { url: string; key: string; site: string };
 type Client = { db: SupabaseClient; site: string; session: Session | null };
 type Call = <T>(op: string, data?: unknown) => Promise<T>;
+
 class Failure extends Error {
 	constructor(
 		message: string,
@@ -35,11 +44,13 @@ class Failure extends Error {
 		super(message);
 	}
 }
+
 function reason(e: unknown) {
 	return e instanceof Failure
 		? e.message
 		: "Could not complete this action. Check connection and settings.";
 }
+
 function request(client: Client): Call {
 	return async (op, data = {}) => {
 		const token = (await client.db.auth.getSession()).data.session
@@ -61,6 +72,7 @@ function request(client: Client): Call {
 		return result;
 	};
 }
+
 function Line({ topic }: { topic: keyof typeof social }) {
 	const [text, set] = useState("");
 	useEffect(() => {
@@ -72,12 +84,13 @@ function Line({ topic }: { topic: keyof typeof social }) {
 			set(list[new Date().getDate() % list.length]);
 	}, [topic]);
 	return text ? (
-		<div className="arc-line">
-			<PixelAvatar id="mascot_icon" size={32} />
-			{text}
+		<div className="arc-line game-notice" data-tone="gold">
+			<PixelAvatar id="mascot_icon" size={28} />
+			<span>{text}</span>
 		</div>
 	) : null;
 }
+
 export function Arena({ route, player }: { route: string; player?: string }) {
 	const [client, set] = useState<Client | null>(),
 		[failed, fail] = useState(false);
@@ -114,8 +127,17 @@ export function Arena({ route, player }: { route: string; player?: string }) {
 		};
 	}, []);
 	if (failed)
-		return <p role="alert">Cloud unavailable. Local HQ remains available.</p>;
-	if (client === undefined) return <p role="status">Loading player data…</p>;
+		return (
+			<div className="game-notice" data-tone="danger" role="alert">
+				Cloud unavailable. Local HQ remains available.
+			</div>
+		);
+	if (client === undefined)
+		return (
+			<p className="game-prose" role="status">
+				Loading player data…
+			</p>
+		);
 	return (
 		<div className="arena">
 			<div className="row">
@@ -128,11 +150,40 @@ export function Arena({ route, player }: { route: string; player?: string }) {
 				<Ranks client={client} />
 			) : !client ? (
 				<section className="panel">
-					<Pose state="sleeping" />
-					<h2>Local edition</h2>
-					<p>
-						Cloud access is disabled. Local saves and the extension still work.
-					</p>
+					<div className="player-sheet-header">
+						<div className="player-sheet-id">
+							<PixelAvatar id="mascot_portrait" size={64} />
+							<div>
+								<strong
+									style={{
+										display: "block",
+										font: "700 18px/1.2 var(--pixel)",
+									}}
+								>
+									Local Adventurer
+								</strong>
+								<span className="game-prose" style={{ fontSize: 13 }}>
+									Local edition · offline-first mode
+								</span>
+							</div>
+						</div>
+						<span className="game-badge" data-tone="muted">
+							Local only
+						</span>
+					</div>
+					<div
+						className="row"
+						style={{ gap: 12, marginTop: 12, alignItems: "center" }}
+					>
+						<Pose state="sleeping" />
+						<div style={{ flex: 1 }}>
+							<h2 style={{ marginBottom: 4 }}>Local edition</h2>
+							<p className="game-prose">
+								Cloud access is disabled. Local saves and the extension still
+								work.
+							</p>
+						</div>
+					</div>
 				</section>
 			) : route === "public" ? (
 				<Character client={client} name={player ?? ""} />
@@ -148,6 +199,7 @@ export function Arena({ route, player }: { route: string; player?: string }) {
 		</div>
 	);
 }
+
 function Login({ db }: { db: SupabaseClient }) {
 	const [message, set] = useState(""),
 		[pending, busy] = useState(false);
@@ -184,70 +236,99 @@ function Login({ db }: { db: SupabaseClient }) {
 		}
 	}
 	return (
-		<div className="columns">
-			<section className="panel">
-				<h2>Player access</h2>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						void auth(
-							((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)
-								?.value,
-							new FormData(e.currentTarget),
-						);
-					}}
-				>
-					<label>
-						Email
-						<input required type="email" name="email" autoComplete="email" />
-					</label>
-					<label>
-						Password
-						<input
-							required
-							type="password"
-							minLength={8}
-							name="password"
-							autoComplete="current-password"
-						/>
-					</label>
-					<div className="row">
-						<button
-							disabled={pending}
-							type="submit"
-							className="primary"
-							value="login"
+		<div className="game-section">
+			<div className="player-sheet-header">
+				<div className="player-sheet-id">
+					<PixelAvatar id="mascot_portrait" size={64} />
+					<div>
+						<strong
+							style={{
+								display: "block",
+								font: "700 18px/1.2 var(--pixel)",
+							}}
 						>
-							Sign in
-						</button>
-						<button disabled={pending} type="submit" value="signup">
-							Create account
-						</button>
+							Private Adventurer
+						</strong>
+						<span className="game-prose" style={{ fontSize: 13 }}>
+							Sign in optionally to sync UTC aggregates or customize a public
+							sheet
+						</span>
 					</div>
-				</form>
-				<p role="status">{message}</p>
-				<div className="row">
-					{(["github", "google"] as const).map((v) => (
-						<button key={v} type="button" onClick={() => auth(v)}>
-							{v === "github" ? "GitHub" : "Google"}
-						</button>
-					))}
 				</div>
-				<p>OAuth requires provider setup.</p>
-			</section>
-			<section className="panel">
-				<Pose state="coding" />
-				<h2>Private by default</h2>
-				<p>
-					Sign-in does not upload usage, publish your character or enter a
-					competition. Each needs separate consent. Your session lives in this
-					tab.
-				</p>
-				<Line topic="account" />
-			</section>
+				<span className="game-badge" data-tone="olive">
+					Private by default
+				</span>
+			</div>
+
+			<div className="columns">
+				<GameSection title="Player access">
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							void auth(
+								((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)
+									?.value,
+								new FormData(e.currentTarget),
+							);
+						}}
+					>
+						<label>
+							Email
+							<input required type="email" name="email" autoComplete="email" />
+						</label>
+						<label>
+							Password
+							<input
+								required
+								type="password"
+								minLength={8}
+								name="password"
+								autoComplete="current-password"
+							/>
+						</label>
+						<div className="row" style={{ gap: 8 }}>
+							<GameButton
+								disabled={pending}
+								type="submit"
+								variant="primary"
+								value="login"
+							>
+								Sign in
+							</GameButton>
+							<GameButton disabled={pending} type="submit" value="signup">
+								Create account
+							</GameButton>
+						</div>
+					</form>
+					{message && (
+						<p className="game-prose" role="status">
+							{message}
+						</p>
+					)}
+					<div className="row" style={{ gap: 8 }}>
+						{(["github", "google"] as const).map((v) => (
+							<GameButton key={v} size="sm" onClick={() => auth(v)}>
+								{v === "github" ? "GitHub" : "Google"}
+							</GameButton>
+						))}
+					</div>
+					<p className="game-prose">OAuth requires provider setup.</p>
+				</GameSection>
+
+				<GameSection title="Private by default">
+					<Pose state="coding" />
+					<p className="game-prose">
+						Sign-in does not upload usage, publish your character or enter a
+						competition. Each needs separate consent. Your session lives in this
+						tab.
+					</p>
+					<Line topic="account" />
+				</GameSection>
+			</div>
 		</div>
 	);
 }
+
 function Ranks({ client }: { client: Client | null }) {
 	const [metric, pick] = useState<Metric>("tokens"),
 		[period, range] = useState("week"),
@@ -283,6 +364,22 @@ function Ranks({ client }: { client: Client | null }) {
 	const rows = board?.rows ?? [];
 	return (
 		<>
+			<div className="game-notice" data-tone="gold">
+				<div
+					className="row"
+					style={{ justifyContent: "space-between", gap: 8 }}
+				>
+					<span>
+						<strong>Private beta · Public competition disabled</strong> · UTC ·{" "}
+						{categories[metric][1]}
+					</span>
+					<span className="game-badge" data-tone="muted">
+						My rank {board?.mine ? `#${board.mine}` : "—"} ·{" "}
+						{board?.total ?? "—"} entries
+					</span>
+				</div>
+			</div>
+
 			<div className="arc-filter">
 				<label>
 					Event
@@ -344,6 +441,7 @@ function Ranks({ client }: { client: Client | null }) {
 					/>
 				</label>
 			</div>
+
 			<section className="stage">
 				<div className="pair">
 					<h2>{categories[metric][0]}</h2>
@@ -357,8 +455,11 @@ function Ranks({ client }: { client: Client | null }) {
 								{n === 1 && <span className="crown" />}
 								{row ? (
 									<>
-										<PixelAvatar id="mascot_portrait" size={64} />
+										<PixelAvatar id="mascot_portrait" size={56} />
 										<a href={`/u/${row.handle}`}>@{row.handle}</a>
+										<small style={{ color: "#d9b65e", fontSize: 12 }}>
+											{row.faction}
+										</small>
 									</>
 								) : (
 									<span>{n === 1 ? <Pose state="idle" /> : "—"}</span>
@@ -369,30 +470,34 @@ function Ranks({ client }: { client: Client | null }) {
 					})}
 				</div>
 			</section>
-			<section className="panel">
-				<div className="pair">
-					<h2>Standings</h2>
-					<small>Private beta · Public competition disabled</small>
-					<span>
-						My rank {board?.mine ? `#${board.mine}` : "—"} ·{" "}
-						{board?.total ?? "—"} entries
-					</span>
-					<button type="button" onClick={() => refresh(nonce + 1)}>
+
+			<GameSection
+				title="Standings"
+				meta="Reviewed submissions only"
+				action={
+					<GameButton size="sm" onClick={() => refresh(nonce + 1)}>
 						Refresh
-					</button>
-				</div>
+					</GameButton>
+				}
+			>
 				{!client ? (
-					<p>Local edition · Cloud rankings are disabled.</p>
+					<div className="game-notice">
+						Local edition · Cloud rankings are disabled.
+					</div>
 				) : error ? (
-					<p role="alert">{error}</p>
+					<div className="game-notice" data-tone="danger" role="alert">
+						{error}
+					</div>
 				) : !board ? (
-					<p role="status">Checking scores…</p>
+					<p className="game-prose" role="status">
+						Checking scores…
+					</p>
 				) : !rows.length ? (
-					<p>
+					<div className="game-notice">
 						{term
 							? "No matching eligible players."
 							: "No eligible scores yet. Unreviewed activity stays private."}
-					</p>
+					</div>
 				) : (
 					<div className="rank-table">
 						<table>
@@ -418,7 +523,9 @@ function Ranks({ client }: { client: Client | null }) {
 											<a href={`/u/${r.handle}`}>@{r.handle}</a>
 										</td>
 										<td>
-											<b className="badge">{r.faction}</b>
+											<span className="game-badge" data-tone="olive">
+												{r.faction}
+											</span>
 										</td>
 										<td data-name="Score">{score(metric, r.score)}</td>
 										<td data-name="Percentile">{r.percentile}%</td>
@@ -435,29 +542,33 @@ function Ranks({ client }: { client: Client | null }) {
 						</table>
 					</div>
 				)}
-				<div className="pair">
-					<button type="button" disabled={!page} onClick={() => turn(page - 1)}>
+				<div
+					className="row"
+					style={{ justifyContent: "space-between", gap: 10 }}
+				>
+					<GameButton size="sm" disabled={!page} onClick={() => turn(page - 1)}>
 						Previous
-					</button>
-					Page {page + 1}
-					<button
-						type="button"
+					</GameButton>
+					<span className="game-section-meta">Page {page + 1}</span>
+					<GameButton
+						size="sm"
 						disabled={(board?.total ?? 0) <= (page + 1) * 10}
 						onClick={() => turn(page + 1)}
 					>
 						Next
-					</button>
+					</GameButton>
 				</div>
-				<p>
+				<p className="game-prose">
 					Complete, reviewed submissions only · Self-reported usage. No provider
 					billing verification. Estimated cost uses supported model prices.{" "}
 					{board && `Updated ${board.asOf.slice(0, 19).replace("T", " ")} UTC`}
 				</p>
-			</section>
+			</GameSection>
 			<Line topic="arena" />
 		</>
 	);
 }
+
 function Character({ client, name }: { client: Client; name: string }) {
 	const [s, set] = useState<Sheet | null>(),
 		[note, notify] = useState("");
@@ -483,68 +594,84 @@ function Character({ client, name }: { client: Client; name: string }) {
 	}
 	if (!s)
 		return (
-			<section className="panel">
+			<GameSection
+				title={s === null ? "Private or unavailable" : "Loading character…"}
+			>
 				<Pose state="sleeping" />
-				<h2>{s === null ? "Private or unavailable" : "Loading character…"}</h2>
-				{note}
-			</section>
+				{note && <p className="game-prose">{note}</p>}
+			</GameSection>
 		);
 	return (
 		<>
-			<section className="panel">
-				<div className="row">
-					<PixelAvatar id="mascot_portrait" size={128} />
+			<div className="player-sheet-header">
+				<div className="player-sheet-id">
+					<PixelAvatar id="mascot_portrait" size={84} />
 					<div>
-						<h2>@{s.handle}</h2>
-						<b className="badge">{s.faction}</b> {s.title}
-						<p>{s.bio}</p>
+						<h2 style={{ margin: 0 }}>@{s.handle}</h2>
+						<div className="row" style={{ gap: 6, marginTop: 4 }}>
+							<span className="game-badge">{s.faction}</span>
+							<span className="game-badge" data-tone="olive">
+								{s.title}
+							</span>
+						</div>
+						{s.bio && (
+							<p className="game-prose" style={{ marginTop: 6 }}>
+								{s.bio}
+							</p>
+						)}
 					</div>
 				</div>
-				<a href={`/u/${name}`}>
+				<a className="game-btn" data-size="sm" href={`/u/${name}`}>
 					{client.site}/u/{name}
 				</a>
-				{s.achievements && (
-					<div className="row">
-						<h3>Achievements</h3>
+			</div>
+
+			{s.achievements && (
+				<GameSection title="Achievements">
+					<div className="row" style={{ gap: 8 }}>
 						{s.achievements.length
 							? s.achievements.map((a) => (
-									<PixelAvatar key={a} id={a} label={a} size={64} />
+									<PixelAvatar key={a} id={a} label={a} size={56} />
 								))
 							: "None earned"}
 					</div>
-				)}
-			</section>
-			<section className="panel">
-				<h2>Published activity</h2>
+				</GameSection>
+			)}
+
+			<GameSection title="Published activity" meta="UTC · client-reported">
 				{s.metrics.length ? (
-					s.metrics.map((m) => (
-						<div key={m.metric} className="pair">
-							<span>
-								{categories[m.metric][0]} {m.place && `#${m.place}`}
-							</span>
-							<b>
-								{score(m.metric, m.score)} · {categories[m.metric][1]}
-							</b>
-						</div>
-					))
-				) : (
-					<p>No approved scores shared.</p>
-				)}
-				{s.providers?.map((p) => (
-					<div className="pair" key={p.provider}>
-						{p.provider}
-						<b>
-							{p.tokens !== null
-								? `${p.tokens} tokens`
-								: p.prompts !== null
-									? `${p.prompts} prompts`
-									: "—"}
-						</b>
+					<div className="game-stat-grid">
+						{s.metrics.map((m) => (
+							<GameStat
+								key={m.metric}
+								label={`${categories[m.metric][0]}${m.place ? ` · #${m.place}` : ""}`}
+								value={score(m.metric, m.score)}
+								note={categories[m.metric][1]}
+							/>
+						))}
 					</div>
-				))}
+				) : (
+					<p className="game-prose">No approved scores shared.</p>
+				)}
+				{s.providers && s.providers.length > 0 && (
+					<GameList>
+						{s.providers.map((p) => (
+							<GameListRow
+								key={p.provider}
+								label={p.provider}
+								value={
+									p.tokens !== null
+										? `${p.tokens} tokens`
+										: p.prompts !== null
+											? `${p.prompts} prompts`
+											: "—"
+								}
+							/>
+						))}
+					</GameList>
+				)}
 				{s.heatmap && (
-					<>
-						<h3>12 weeks · published days</h3>
+					<GameSection title="12 weeks · published days">
 						<div className="arc-map">
 							{Array.from({ length: 84 }, (_, i) => 83 - i).map((offset) => (
 								<span
@@ -554,24 +681,37 @@ function Character({ client, name }: { client: Client; name: string }) {
 								/>
 							))}
 						</div>
-					</>
+					</GameSection>
 				)}
-				<p>UTC · All retained, approved values. Client-reported activity.</p>
-			</section>
+				<p className="game-prose">
+					UTC · All retained, approved values. Client-reported activity.
+				</p>
+			</GameSection>
+
 			{client.session && (
-				<div className="row">
+				<div className="row" style={{ gap: 8 }}>
 					{["block", "spam", "abuse", "inflation"].map((k) => (
-						<button key={k} type="button" onClick={() => action(k)}>
+						<GameButton
+							key={k}
+							size="sm"
+							variant={k === "block" ? "danger" : "default"}
+							onClick={() => action(k)}
+						>
 							{k === "block" ? "Block" : `Report ${k}`}
-						</button>
+						</GameButton>
 					))}
-					<span role="status">{note}</span>
+					{note && (
+						<span className="game-prose" role="status">
+							{note}
+						</span>
+					)}
 				</div>
 			)}
 			<Line topic="profile" />
 		</>
 	);
 }
+
 export function Museum() {
 	return (
 		<section className="panel">
@@ -595,6 +735,7 @@ export function Museum() {
 		</section>
 	);
 }
+
 function Control({ client, uid }: { client: Client; uid: string }) {
 	const [account, set] = useState<Account>(),
 		[msg, note] = useState(""),
@@ -746,7 +887,12 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 			);
 		}
 	}
-	if (!account) return <p role="status">{msg || "Loading account…"}</p>;
+	if (!account)
+		return (
+			<p className="game-prose" role="status">
+				{msg || "Loading account…"}
+			</p>
+		);
 	const { profile: p, preferences: pref } = account;
 	function download() {
 		const a = document.createElement("a");
@@ -768,46 +914,74 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 	}
 	return (
 		<>
-			<div className="pair">
-				<span>{client.session?.user.email}</span>
-				<button type="button" onClick={() => run("logout")}>
-					Sign out
-				</button>
-			</div>
-			<div role="status">{busy ? "Saving…" : msg}</div>
-			<div className="columns">
-				<section className="panel">
-					<div className="row">
-						<PixelAvatar id="mascot_portrait" size={64} />
-						<h2>{p.is_public ? "Public character" : "Private character"}</h2>
+			<div className="player-sheet-header">
+				<div className="player-sheet-id">
+					<PixelAvatar id="mascot_portrait" size={64} />
+					<div>
+						<strong
+							style={{
+								display: "block",
+								font: "700 18px/1.2 var(--pixel)",
+							}}
+						>
+							{p.handle ? `@${p.handle}` : "New Adventurer"}
+						</strong>
+						<span className="game-prose" style={{ fontSize: 13 }}>
+							{client.session?.user.email} · {p.faction} · {p.title}
+						</span>
 					</div>
-					<form
-						key={JSON.stringify([p, pref.retention_days])}
-						onSubmit={(e) => {
-							e.preventDefault();
-							const f = new FormData(e.currentTarget);
-							const pub = f.has("public");
-							const data = settings.safeParse({
-								handle: f.get("handle"),
-								bio: f.get("bio"),
-								title: f.get("title"),
-								faction: f.get("faction"),
-								retention: Number(f.get("retention")),
-								public: pub,
-								ranking: pub && f.has("ranking"),
-								card: pub && f.has("card"),
-								share: pub ? f.getAll("share") : [],
-							});
-							if (data.success) {
-								if (
-									data.data.retention < pref.retention_days &&
-									!confirm("Permanently remove older cloud rows?")
-								)
-									return;
-								void run("settings", data.data);
-							} else note("Check username, bio and retention.");
-						}}
+				</div>
+				<div className="row" style={{ gap: 8 }}>
+					<span
+						className="game-badge"
+						data-tone={p.is_public ? "olive" : "muted"}
 					>
+						{p.is_public ? "Public character" : "Private character"}
+					</span>
+					<GameButton size="sm" onClick={() => run("logout")}>
+						Sign out
+					</GameButton>
+				</div>
+			</div>
+
+			{(busy || msg) && (
+				<div className="game-notice" role="status">
+					{busy ? "Saving…" : msg}
+				</div>
+			)}
+
+			<GameSection
+				title="Character identity & sharing"
+				meta={p.is_public ? "Public" : "Private"}
+			>
+				<form
+					key={JSON.stringify([p, pref.retention_days])}
+					onSubmit={(e) => {
+						e.preventDefault();
+						const f = new FormData(e.currentTarget);
+						const pub = f.has("public");
+						const data = settings.safeParse({
+							handle: f.get("handle"),
+							bio: f.get("bio"),
+							title: f.get("title"),
+							faction: f.get("faction"),
+							retention: Number(f.get("retention")),
+							public: pub,
+							ranking: pub && f.has("ranking"),
+							card: pub && f.has("card"),
+							share: pub ? f.getAll("share") : [],
+						});
+						if (data.success) {
+							if (
+								data.data.retention < pref.retention_days &&
+								!confirm("Permanently remove older cloud rows?")
+							)
+								return;
+							void run("settings", data.data);
+						} else note("Check username, bio and retention.");
+					}}
+				>
+					<div className="columns" style={{ gap: 10 }}>
 						<label>
 							Username
 							<input
@@ -822,111 +996,115 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 							Bio
 							<input name="bio" maxLength={140} defaultValue={p.bio} />
 						</label>
-						<div className="row">
-							<label>
-								Faction
-								<select name="faction" defaultValue={p.faction}>
-									{factions.map((f) => (
-										<option key={f}>{f}</option>
-									))}
-								</select>
-							</label>
-							<label>
-								Title
-								<select name="title" defaultValue={p.title}>
-									{titles.map((t) => (
-										<option key={t}>{t}</option>
-									))}
-								</select>
-							</label>
-						</div>
+					</div>
+					<div className="columns" style={{ gap: 10 }}>
 						<label>
-							Retain cloud usage for days
-							<input
-								name="retention"
-								type="number"
-								min="1"
-								max="3650"
-								required
-								defaultValue={pref.retention_days}
-							/>
+							Faction
+							<select name="faction" defaultValue={p.faction}>
+								{factions.map((f) => (
+									<option key={f}>{f}</option>
+								))}
+							</select>
 						</label>
-						<fieldset>
-							<legend>Visibility</legend>
-							<label>
+						<label>
+							Title
+							<select name="title" defaultValue={p.title}>
+								{titles.map((t) => (
+									<option key={t}>{t}</option>
+								))}
+							</select>
+						</label>
+					</div>
+					<label>
+						Retain cloud usage for days
+						<input
+							name="retention"
+							type="number"
+							min="1"
+							max="3650"
+							required
+							defaultValue={pref.retention_days}
+						/>
+					</label>
+					<fieldset>
+						<legend>Visibility</legend>
+						<label>
+							<input
+								name="public"
+								type="checkbox"
+								defaultChecked={p.is_public}
+							/>{" "}
+							Publish username, bio, faction and title
+						</label>
+						<label>
+							<input
+								name="ranking"
+								type="checkbox"
+								defaultChecked={p.ranking}
+							/>{" "}
+							Enter rankings for selected metrics
+						</label>
+						<label>
+							<input name="card" type="checkbox" defaultChecked={p.card} />{" "}
+							Enable public SVG card
+						</label>
+					</fieldset>
+					<fieldset>
+						<legend>Share only selected data</legend>
+						{shares.map((k) => (
+							<label key={k}>
 								<input
-									name="public"
 									type="checkbox"
-									defaultChecked={p.is_public}
-								/>{" "}
-								Publish username, bio, faction and title
+									name="share"
+									value={k}
+									defaultChecked={p.share.includes(k)}
+								/>
+								{metrics.includes(k as Metric) ? categories[k as Metric][0] : k}
 							</label>
-							<label>
-								<input
-									name="ranking"
-									type="checkbox"
-									defaultChecked={p.ranking}
-								/>{" "}
-								Enter rankings for selected metrics
-							</label>
-							<label>
-								<input name="card" type="checkbox" defaultChecked={p.card} />{" "}
-								Enable public SVG card
-							</label>
-						</fieldset>
-						<fieldset>
-							<legend>Share only selected data</legend>
-							{shares.map((k) => (
-								<label key={k}>
-									<input
-										type="checkbox"
-										name="share"
-										value={k}
-										defaultChecked={p.share.includes(k)}
-									/>
-									{metrics.includes(k as Metric)
-										? categories[k as Metric][0]
-										: k}
-								</label>
-							))}
-						</fieldset>
-						<p>
-							Public pages and cards can be copied. Turning off visibility
-							removes future access at the source.
-						</p>
-						<button type="submit" disabled={busy} className="primary">
-							Save character
-						</button>
-					</form>
-					{p.is_public && (
-						<>
-							<p>
-								<a href={`/u/${p.handle}`}>View character</a>
-							</p>
-							<button type="button" onClick={() => run("hide")}>
-								Make private now
-							</button>
-							{p.card && (
-								<>
-									<a href={`/api/card/${p.handle}.svg`}>Preview SVG</a>
-									<pre>{`![TokenCat](${client.site}/api/card/${p.handle}.svg)`}</pre>
-								</>
-							)}
-						</>
-					)}
-					{account.actions
-						.filter((a) => a.kind === "block")
-						.map((a) => (
-							<button
-								type="button"
-								key={a.handle}
-								onClick={() => run("unblock", a.handle)}
-							>
-								Unblock {a.handle}
-							</button>
 						))}
-				</section>
-				<section className="panel">
+					</fieldset>
+					<p className="game-prose">
+						Public pages and cards can be copied. Turning off visibility removes
+						future access at the source.
+					</p>
+					<div className="row" style={{ gap: 8 }}>
+						<GameButton type="submit" disabled={busy} variant="primary">
+							Save character
+						</GameButton>
+						{p.is_public && (
+							<>
+								<a className="game-btn" href={`/u/${p.handle}`}>
+									View character
+								</a>
+								<GameButton onClick={() => run("hide")}>
+									Make private now
+								</GameButton>
+							</>
+						)}
+					</div>
+				</form>
+				{p.is_public && p.card && (
+					<div className="game-section">
+						<a href={`/api/card/${p.handle}.svg`}>Preview SVG</a>
+						<pre>{`![TokenCat](${client.site}/api/card/${p.handle}.svg)`}</pre>
+					</div>
+				)}
+				{account.actions
+					.filter((a) => a.kind === "block")
+					.map((a) => (
+						<GameButton
+							size="sm"
+							key={a.handle}
+							onClick={() => run("unblock", a.handle)}
+						>
+							Unblock {a.handle}
+						</GameButton>
+					))}
+			</GameSection>
+
+			<GameSection
+				title="Device sync"
+				icon={
 					<Pose
 						state={
 							queued
@@ -936,160 +1114,165 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 									: "sleeping"
 						}
 					/>
-					<h2>Device sync</h2>
-					<p>
-						Import a collector or extension JSON file at HQ. Upload only the
-						chosen daily counts, provider, timezone, known models and estimates.
-						New snapshots replace that device’s previous source. An upload may
-						retry while this page is open.
-					</p>
-					{!pref.sync_enabled ? (
-						<button
-							type="button"
+				}
+			>
+				<p className="game-prose">
+					Import a collector or extension JSON file in Settings &gt; Data.
+					Upload only the chosen daily counts, provider, timezone, known models
+					and estimates. New snapshots replace that device’s previous source. An
+					upload may retry while this page is open.
+				</p>
+				{!pref.sync_enabled ? (
+					<div>
+						<GameButton
+							variant="primary"
 							disabled={busy}
 							onClick={() => run("consent")}
 						>
 							Allow private cloud sync
-						</button>
-					) : (
-						<>
-							<button
-								type="button"
+						</GameButton>
+					</div>
+				) : (
+					<>
+						<div className="row" style={{ gap: 8 }}>
+							<GameButton
+								variant="primary"
 								disabled={busy}
 								onClick={() => run("register")}
 							>
 								Register this device
-							</button>
-							<h3>Automatic UTC feeds</h3>
-							<p>
-								Pair one installation per independent source. Use only your own
-								settings screen. A code works once for ten minutes. Revoking
-								removes the device and its uploads. Agent uploads include a
-								daily fingerprint of session sets for duplicate detection.
-							</p>
-							<div className="row">
-								{["browser", "agent"].map((kind) => (
-									<button
-										key={kind}
-										type="button"
-										disabled={busy}
-										onClick={() => run("pair", kind)}
+							</GameButton>
+							{["browser", "agent"].map((kind) => (
+								<GameButton
+									key={kind}
+									disabled={busy}
+									onClick={() => run("pair", kind)}
+								>
+									Pair {kind}
+								</GameButton>
+							))}
+						</div>
+						<p className="game-prose">
+							Automatic UTC feeds: pair one installation per independent source.
+							A code works once for ten minutes. Revoking removes the device and
+							its uploads.
+						</p>
+						{pairCode && (
+							<label>
+								Private connection code
+								<input
+									readOnly
+									value={pairCode}
+									onFocus={(e) => e.currentTarget.select()}
+								/>
+							</label>
+						)}
+						{account.devices.map((d, i) => (
+							<div className="pair" key={d.device_id}>
+								<button
+									type="button"
+									disabled={queued || !!d.connection}
+									aria-pressed={device === d.device_id}
+									onClick={() => choose(d.device_id)}
+								>
+									Device {i + 1} · v{d.revision} {d.connection}
+								</button>
+								<small>{d.last_sync?.slice(0, 10) ?? "New"}</small>
+								<GameButton
+									size="sm"
+									variant="danger"
+									onClick={() => {
+										if (confirm("Revoke this device and delete its rows?"))
+											void run("revoke", { device: d.device_id });
+									}}
+								>
+									Revoke
+								</GameButton>
+							</div>
+						))}
+						{device && (
+							<div className="row" style={{ gap: 8 }}>
+								{(["agent", "browser"] as const).map((k) => (
+									<GameButton
+										key={k}
+										disabled={queued || busy}
+										onClick={() => prepare(k)}
 									>
-										Pair {kind}
-									</button>
+										Upload {k}
+									</GameButton>
 								))}
 							</div>
-							{pairCode && (
-								<label>
-									Private connection code
-									<input
-										readOnly
-										value={pairCode}
-										onFocus={(e) => e.currentTarget.select()}
-									/>
-								</label>
-							)}
-							{account.devices.map((d, i) => (
-								<div className="pair" key={d.device_id}>
-									<button
-										type="button"
-										disabled={queued || !!d.connection}
-										aria-pressed={device === d.device_id}
-										onClick={() => choose(d.device_id)}
-									>
-										Device {i + 1} · v{d.revision} {d.connection}
-									</button>
-									<small>{d.last_sync?.slice(0, 10) ?? "New"}</small>
-									<button
-										type="button"
-										onClick={() => {
-											if (confirm("Revoke this device and delete its rows?"))
-												void run("revoke", { device: d.device_id });
-										}}
-									>
-										Revoke
-									</button>
-								</div>
-							))}
-							{device && (
-								<div className="row">
-									{(["agent", "browser"] as const).map((k) => (
-										<button
-											type="button"
-											key={k}
-											disabled={queued || busy}
-											onClick={() => prepare(k)}
-										>
-											Upload {k}
-										</button>
+						)}
+						{queued && (
+							<div className="row" style={{ gap: 8 }}>
+								<span>Pending · {attempt}/4</span>
+								<GameButton
+									size="sm"
+									disabled={busy}
+									onClick={() => attempted(0)}
+								>
+									Retry
+								</GameButton>
+								<GameButton size="sm" disabled={busy} onClick={discard}>
+									Discard
+								</GameButton>
+							</div>
+						)}
+						<p className="game-prose">
+							{account.days.length} device-day rows · Experimental counts stay
+							out of rankings. Overlapping dates from the same provider use one
+							representative row for manual imports, preferring UTC.
+						</p>
+						{account.combined.length > 0 && (
+							<GameSection title="Combined private usage">
+								<GameList>
+									{account.combined.map((row) => (
+										<GameListRow
+											key={row.provider}
+											label={row.provider}
+											value={
+												row.source === "agent"
+													? `${row.tokens ?? "—"} recorded tokens`
+													: `${row.prompts ?? "—"} observed prompts · ${row.visible ?? "—"} est. tokens`
+											}
+										/>
 									))}
-								</div>
-							)}
-							{queued && (
-								<div className="row">
-									<span>Pending · {attempt}/4</span>
-									<button
-										type="button"
-										disabled={busy}
-										onClick={() => attempted(0)}
-									>
-										Retry
-									</button>
-									<button type="button" disabled={busy} onClick={discard}>
-										Discard
-									</button>
-								</div>
-							)}
-							<p>
-								{account.days.length} device-day rows · Experimental counts stay
-								out of rankings. Overlapping dates from the same provider use
-								one representative row for manual imports, preferring UTC.
-								Independent paired feeds take priority and add together.
-								Identical sets of agent sessions count once. Partially copied
-								logs may overcount. Legacy local days cannot be reassigned to
-								UTC.
-							</p>
-							<h3>Combined private usage</h3>
-							{account.combined.map((row) => (
-								<div className="pair" key={row.provider}>
-									<b>{row.provider}</b>
-									<span>
-										{row.source === "agent"
-											? `${row.tokens ?? "—"} recorded tokens`
-											: `${row.prompts ?? "—"} observed prompts · ${row.visible ?? "—"} est. tokens`}
-									</span>
-								</div>
-							))}
-							<p>
-								Totals require all relevant fields. Dates use the snapshot
-								timezone. Only reviewed UTC data can qualify. — means
-								unavailable.
-							</p>
-							{account.days.some((d) => d.suspicious) && (
-								<aside>Unusual activity detected. Flagged rows excluded.</aside>
-							)}
-							{account.days.slice(-10).map((d, i) => (
-								<div className="pair" key={String(i) + d.day}>
-									<small>
-										{d.day} · {d.provider} · Client-reported ·{" "}
-										{d.validated
-											? "Live-validated adapter"
-											: d.supported
-												? "Supported source"
-												: "Experimental"}{" "}
-										{d.suspicious ? "· Suspicious" : ""}
-									</small>
-									<span>
-										{d.incomplete
-											? "Incomplete"
-											: d.approved
-												? "Manually reviewed"
-												: "Unvalidated"}
-									</span>
-								</div>
-							))}
-							<button
-								type="button"
+								</GameList>
+							</GameSection>
+						)}
+						<p className="game-prose">
+							Totals require all relevant fields. Dates use the snapshot
+							timezone. Only reviewed UTC data can qualify. — means unavailable.
+						</p>
+						{account.days.some((d) => d.suspicious) && (
+							<div className="game-notice" data-tone="danger">
+								Unusual activity detected. Flagged rows excluded.
+							</div>
+						)}
+						{account.days.slice(-10).map((d, i) => (
+							<div className="pair" key={String(i) + d.day}>
+								<small>
+									{d.day} · {d.provider} · Client-reported ·{" "}
+									{d.validated
+										? "Live-validated adapter"
+										: d.supported
+											? "Supported source"
+											: "Experimental"}{" "}
+									{d.suspicious ? "· Suspicious" : ""}
+								</small>
+								<span>
+									{d.incomplete
+										? "Incomplete"
+										: d.approved
+											? "Manually reviewed"
+											: "Unvalidated"}
+								</span>
+							</div>
+						))}
+						<div>
+							<GameButton
+								variant="danger"
+								size="sm"
 								onClick={() => {
 									if (
 										confirm(
@@ -1100,21 +1283,21 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 								}}
 							>
 								Withdraw sync and erase uploads
-							</button>
-						</>
-					)}
-					<h3>Account data</h3>
-					<div className="row">
-						<button type="button" onClick={download}>
-							Export account
-						</button>
-						<button type="button" onClick={() => run("delete")}>
-							Delete account
-						</button>
-					</div>
-					<Line topic="sync" />
-				</section>
-			</div>
+							</GameButton>
+						</div>
+					</>
+				)}
+			</GameSection>
+
+			<GameSection title="Account data">
+				<div className="row" style={{ gap: 10 }}>
+					<GameButton onClick={download}>Export account</GameButton>
+					<GameButton variant="danger" onClick={() => run("delete")}>
+						Delete account
+					</GameButton>
+				</div>
+				<Line topic="sync" />
+			</GameSection>
 		</>
 	);
 }

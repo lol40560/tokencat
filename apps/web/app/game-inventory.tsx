@@ -1,11 +1,27 @@
 import { useEffect, useState } from "react";
 import { PixelAvatar } from "../../../packages/ui";
 import { available } from "../../../packages/ui/assets";
+import { GameButton, GameInventorySlot, GameSection } from "./game-ui";
 
 const trophies = available.filter((item) => item.asset_id.startsWith("ach-"));
 const outfit = ["cosmetic-collar-purple", "cosmetic-bell-gold"].flatMap((id) =>
 	available.filter((item) => item.asset_id === id),
 );
+
+const descriptions: Record<string, string> = {
+	"ach-independent-thought":
+		"Trophy emblem from the Museum of Bad Decisions. Achievement rewards arrive in Milestone 5.",
+	"ach-tokenmaxxer":
+		"Trophy emblem for industrial-scale context window ambition. Preview only.",
+	"ach-hydrological-liability":
+		"Trophy emblem celebrating questionable cooling math. Preview only.",
+	"ach-completely-cooked":
+		"Trophy emblem for moments when Mochi stares into the CRT void. Preview only.",
+	"cosmetic-collar-purple":
+		"Mochi's signature purple collar from the canonical sprite composite.",
+	"cosmetic-bell-gold":
+		"Mochi's signature gold bell wearable from the canonical sprite composite.",
+};
 
 export function GameInventory({ demo }: { demo: boolean }) {
 	const [earned, setEarned] = useState<string[] | null>(null);
@@ -48,61 +64,93 @@ export function GameInventory({ demo }: { demo: boolean }) {
 		return id.replace(/^(ach|cosmetic)-/, "").replaceAll("-", " ");
 	}
 	const item = [...trophies, ...outfit].find((x) => x.asset_id === selected);
+	const itemStatus = item ? status(item.asset_id) : "";
 	return (
 		<div className="game-inventory">
-			<h2>Achievements</h2>
-			<div className="inventory-slots">
-				{trophies.map((a) => (
-					<button
-						type="button"
-						key={a.asset_id}
-						data-kind="trophy"
-						aria-label={`${label(a.asset_id)} · ${status(a.asset_id)}`}
-						aria-pressed={selected === a.asset_id}
-						data-locked={status(a.asset_id) === "Locked"}
-						onClick={() => select(selected === a.asset_id ? "" : a.asset_id)}
-					>
-						<PixelAvatar id={a.asset_id} size={36} />
-						<span className="slot-mark" aria-hidden="true" />
-					</button>
-				))}
-			</div>
-			<h2>Mochi’s outfit</h2>
-			<div className="inventory-slots">
-				{outfit.map((a) => (
-					<button
-						type="button"
-						key={a.asset_id}
-						data-kind="outfit"
-						aria-label={`${label(a.asset_id)} · Outfit preview`}
-						aria-pressed={selected === a.asset_id}
-						onClick={() => select(selected === a.asset_id ? "" : a.asset_id)}
-					>
-						<PixelAvatar id={a.asset_id} size={36} />
-						<span className="slot-mark" aria-hidden="true" />
-					</button>
-				))}
-			</div>
+			<GameSection
+				title="Achievements"
+				meta={
+					earned
+						? `${earned.length}/${trophies.length} unlocked`
+						: `${trophies.length} preview slots`
+				}
+			>
+				<div className="game-inventory-grid">
+					{trophies.map((a) => {
+						const state = status(a.asset_id);
+						return (
+							<GameInventorySlot
+								key={a.asset_id}
+								rarity={a.asset_id === "ach-tokenmaxxer" ? "rare" : "common"}
+								locked={state === "Locked"}
+								selected={selected === a.asset_id}
+								label={`${label(a.asset_id)} · ${state}`}
+								icon={<PixelAvatar id={a.asset_id} size={40} />}
+								onClick={() =>
+									select(selected === a.asset_id ? "" : a.asset_id)
+								}
+							/>
+						);
+					})}
+				</div>
+			</GameSection>
+
+			<GameSection title="Mochi’s outfit" meta="Canonical wearables">
+				<div className="game-inventory-grid">
+					{outfit.map((a) => (
+						<GameInventorySlot
+							key={a.asset_id}
+							rarity="outfit"
+							selected={selected === a.asset_id}
+							label={`${label(a.asset_id)} · Outfit preview`}
+							icon={<PixelAvatar id={a.asset_id} size={40} />}
+							onClick={() => select(selected === a.asset_id ? "" : a.asset_id)}
+						/>
+					))}
+				</div>
+			</GameSection>
+
 			{item ? (
 				<section
 					className="inventory-detail"
 					aria-live="polite"
 					aria-label="Item details"
 				>
-					<div>
-						<strong>{label(item.asset_id)}</strong>
-						<small>{status(item.asset_id)}</small>
+					<div className="inventory-detail-main">
+						<PixelAvatar id={item.asset_id} size={52} />
+						<div>
+							<div className="row" style={{ gap: 8 }}>
+								<strong>{label(item.asset_id)}</strong>
+								<span
+									className="game-badge"
+									data-tone={
+										itemStatus === "Unlocked"
+											? "olive"
+											: itemStatus === "Outfit preview"
+												? "water"
+												: "muted"
+									}
+								>
+									{itemStatus}
+								</span>
+							</div>
+							<small>
+								{descriptions[item.asset_id] ??
+									"Approved pixel-art inventory item preview."}
+							</small>
+						</div>
 					</div>
-					<button
-						type="button"
+					<GameButton
+						size="sm"
+						variant="ghost"
 						onClick={() => select("")}
 						aria-label="Close item details"
 					>
 						×
-					</button>
+					</GameButton>
 				</section>
 			) : (
-				<p>
+				<p className="game-prose" style={{ marginTop: 12 }}>
 					{earned
 						? "Select a slot to see its status."
 						: "Collection preview · select a slot to inspect."}

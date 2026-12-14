@@ -7,14 +7,26 @@ import {
 	independent,
 } from "../../../packages/environment-engine";
 import { betaLines } from "../../../packages/humor-engine/beta";
+import { PixelAvatar } from "../../../packages/ui";
 import { asset, available } from "../../../packages/ui/assets";
+import {
+	GameButton,
+	GameList,
+	GameListRow,
+	GameSection,
+	GameStat,
+	GameTabs,
+} from "./game-ui";
 import { Pose } from "./poses";
 import { wrap, type PrivateDay } from "./wrap";
+
 type Props = { a: Snapshot | null; b: BrowserSnapshot | null; demo: boolean };
+
 const fmt = (n: number | null) =>
 	n === null
 		? "Unknown"
 		: n.toLocaleString("en-US", { maximumFractionDigits: 5 });
+
 function Punchline() {
 	const [line, set] = useState("");
 	useEffect(() => {
@@ -24,8 +36,13 @@ function Punchline() {
 		)
 			set(betaLines[Math.floor(Date.now() / 60000) % betaLines.length]);
 	}, []);
-	return line ? <p>MOCHI · {line}</p> : null;
+	return line ? (
+		<div className="game-notice" data-tone="gold">
+			<strong>MOCHI ·</strong> {line}
+		</div>
+	) : null;
 }
+
 async function drawCard(
 	title: string,
 	lines: string[],
@@ -101,6 +118,7 @@ async function drawCard(
 	ctx.fillText("TokenCat", story ? 76 : 1078, c.height - 63);
 	return c.toDataURL("image/png");
 }
+
 function Share({
 	title,
 	lines,
@@ -157,20 +175,24 @@ function Share({
 		}
 	}
 	return (
-		<div className="share">
-			<h3>Private export</h3>
-			<label>
-				Image size{" "}
-				<select
-					value={story ? "story" : "wide"}
-					onChange={(e) => set(e.target.value === "story")}
-				>
-					<option value="wide">Horizontal · 1600 × 900</option>
-					<option value="story">Story · 1080 × 1920</option>
-				</select>
-			</label>
+		<GameSection title="Private export" meta="Local PNG only" className="share">
+			<div className="row" style={{ gap: 10 }}>
+				<label className="game-field">
+					Image size{" "}
+					<select
+						value={story ? "story" : "wide"}
+						onChange={(e) => set(e.target.value === "story")}
+					>
+						<option value="wide">Horizontal · 1600 × 900</option>
+						<option value="story">Story · 1080 × 1920</option>
+					</select>
+				</label>
+			</div>
 			{profile && (
-				<label>
+				<label
+					className="game-prose"
+					style={{ display: "flex", gap: 8, alignItems: "center" }}
+				>
 					<input
 						type="checkbox"
 						checked={link}
@@ -178,30 +200,35 @@ function Share({
 							allow(false);
 							include(e.target.checked);
 						}}
-					/>{" "}
-					Include my public character URL
+					/>
+					<span>Include my public character URL</span>
 				</label>
 			)}
-			<label>
+			<label
+				className="game-prose"
+				style={{ display: "flex", gap: 8, alignItems: "center" }}
+			>
 				<input
 					type="checkbox"
 					checked={consent}
 					onChange={(e) => allow(e.target.checked)}
-				/>{" "}
-				Export this summary to a local file. Nothing is posted.
+				/>
+				<span>Export this summary to a local file. Nothing is posted.</span>
 			</label>
-			<button
-				className="primary"
-				type="button"
-				disabled={!consent}
-				onClick={download}
-			>
-				Save PNG
-			</button>
-			<p role="status">{error}</p>
-		</div>
+			<div className="row" style={{ gap: 10 }}>
+				<GameButton variant="primary" disabled={!consent} onClick={download}>
+					Save PNG
+				</GameButton>
+				{error && (
+					<span className="game-prose" role="status">
+						{error}
+					</span>
+				)}
+			</div>
+		</GameSection>
 	);
 }
+
 function Simulation({ compact = false }: { compact?: boolean }) {
 	const [index, choose] = useState(1),
 		[n, num] = useState(100),
@@ -220,14 +247,23 @@ function Simulation({ compact = false }: { compact?: boolean }) {
 			? "Sample means · different geographic boundaries"
 			: "Median reference repeated · not an expected total",
 	];
+	const fillPct = Math.min(100, Math.max(2, s.bottles * 100));
 	return (
-		<section className="panel">
-			<div className="row">
-				<Pose state="drinking" />
-				<h2>What If Simulator</h2>
+		<div className="game-section">
+			<div className="game-notice" data-tone="gold">
+				<div
+					className="row"
+					style={{ justifyContent: "space-between", gap: 8 }}
+				>
+					<span>
+						<strong>{s.label}</strong> · Illustrative sandbox only
+					</span>
+					<span className="game-badge">{r.version}</span>
+				</div>
 			</div>
-			<div className="row">
-				<label>
+
+			<div className="row" style={{ gap: 10 }}>
+				<label className="game-field">
 					Reference{" "}
 					<select value={index} onChange={(e) => choose(+e.target.value)}>
 						{registry.map((v, i) => (
@@ -237,7 +273,7 @@ function Simulation({ compact = false }: { compact?: boolean }) {
 						))}
 					</select>
 				</label>
-				<label>
+				<label className="game-field">
 					Queries per day{" "}
 					<input
 						type="number"
@@ -249,133 +285,199 @@ function Simulation({ compact = false }: { compact?: boolean }) {
 						}
 					/>
 				</label>
-				<select
-					aria-label="Scenario period"
-					value={days}
-					onChange={(e) => period(+e.target.value === 30 ? 30 : 1)}
-				>
-					<option value={1}>Daily</option>
-					<option value={30}>Monthly · 30 days</option>
-				</select>
+				<label className="game-field">
+					Period
+					<select
+						aria-label="Scenario period"
+						value={days}
+						onChange={(e) => period(+e.target.value === 30 ? 30 : 1)}
+					>
+						<option value={1}>Daily</option>
+						<option value={30}>Monthly · 30 days</option>
+					</select>
+				</label>
 			</div>
-			<div className="drop">
-				<div>
+
+			<div className="game-drop-stage">
+				<div className="game-tank-wrap">
 					<div
-						className="tank"
+						className="game-tank"
 						role="img"
 						aria-label="Direct consumption compared with one 500 mL bottle"
 					>
-						<div style={{ height: `${Math.min(100, s.bottles * 100)}%` }} />
+						<div className="game-tank-fill" style={{ height: `${fillPct}%` }} />
+						<div className="game-tank-marks" aria-hidden="true" />
 					</div>
-					<small>500 mL scale · capped</small>
+					<div className="row" style={{ gap: 5 }}>
+						<PixelAvatar id="item-water-drop" size={18} />
+						<small className="game-prose" style={{ fontSize: 12 }}>
+							500 mL scale · capped
+						</small>
+					</div>
 				</div>
-				<div>
-					<b>{s.label}</b>
-					{lines.slice(1, 6).map((line) => (
-						<div className="pair" key={line}>
-							{line}
-						</div>
-					))}
-				</div>
+				<GameList>
+					<GameListRow
+						label="Workload"
+						value={`${n} / day × ${days} ${days === 1 ? "day" : "days"}`}
+						sub={r.provider}
+					/>
+					<GameListRow
+						label="Direct water"
+						value={`${fmt(s.directMl)} mL`}
+						sub={`≈ ${fmt(s.bottles)} × 500 mL bottles`}
+					/>
+					<GameListRow
+						label="Indirect water"
+						value={
+							s.indirectMl === null ? "Unknown" : `${fmt(s.indirectMl)} mL`
+						}
+						sub={s.indirectMl === null ? undefined : "US grid factor"}
+					/>
+					<GameListRow label="Energy" value={`${fmt(s.wh)} Wh`} />
+					<GameListRow
+						label="Carbon"
+						value={`${fmt(s.gCO2e)} g CO₂e`}
+						sub={index ? "US grid" : undefined}
+					/>
+				</GameList>
 			</div>
-			<p>
+
+			<p className="game-prose">
 				{lines.at(-1)}. {r.limitations}
 			</p>
-			<details>
+
+			<details className="game-disclosure">
 				<summary>Methodology · {r.version}</summary>
-				<p>
+				<p className="game-prose" style={{ marginTop: 6 }}>
 					{r.workload}. {r.basis}. {r.boundary} {r.method}
 				</p>
-				<p>
+				<p className="game-prose" style={{ marginTop: 4 }}>
 					Per reference unit · {r.wh} Wh · {r.directMl} mL direct ·{" "}
 					{fmt(r.indirectMl)} indirect mL · {r.gCO2e} g CO₂e.
 				</p>
-				<a href={r.source}>
+				<a href={r.source} style={{ display: "inline-block", marginTop: 4 }}>
 					{r.provider} · {r.published}
 				</a>
 			</details>
+
 			{!compact && (
 				<Share key={lines.join()} title="The Last Drop" lines={lines} />
 			)}
-		</section>
+		</div>
 	);
 }
+
 export function Drop({ a, b, drink }: Props & { drink: () => void }) {
 	const [details, show] = useState(false);
-	const [sim, mode] = useState(false);
+	const [tab, setTab] = useState("Scientific Report");
 	const providers = [
 		...new Set([...(a?.days ?? []), ...(b?.days ?? [])].map((d) => d.provider)),
 	];
 	return (
 		<div className="reports">
-			<div className="row">
-				<button type="button" onClick={() => mode(false)} aria-pressed={!sim}>
-					Scientific Report
-				</button>
-				<button type="button" onClick={() => mode(true)} aria-pressed={sim}>
-					What If Simulator
-				</button>
-			</div>
-			{sim ? (
+			<GameTabs
+				label="Water report views"
+				items={["Scientific Report", "What If Simulator"]}
+				value={tab}
+				onChange={setTab}
+			/>
+
+			{tab === "What If Simulator" ? (
 				<Simulation />
 			) : (
-				<section className="panel">
-					<div className="row">
-						<Pose state="drinking" />
-						<h2>Personal coverage · {providers.length ? "0%" : "Unknown"}</h2>
-					</div>
-					<p>
-						No recorded workload matches a published inference distribution. A
-						UI action can involve multiple requests. A coding task cannot be
-						converted into a prompt count.
-					</p>
-					{providers.map((p) => (
-						<div key={p} className="pair">
-							{p}
-							<b>No applicable factor</b>
-						</div>
-					))}
-					<p>
-						On-site and grid water, energy and carbon remain unknown.
-						Consumption is water used up. Withdrawal includes water that may
-						return to the source.
-					</p>
-					<button
-						type="button"
-						aria-expanded={details}
-						onClick={() => {
-							drink();
-							show(!details);
-						}}
+				<>
+					<GameSection
+						title={`Personal coverage · ${providers.length ? "0%" : "Unknown"}`}
+						icon={<PixelAvatar id="item-water-drop" size={24} />}
+						action={
+							<span className="game-badge" data-tone="water">
+								No personal estimate
+							</span>
+						}
 					>
-						Water details
-					</button>
-					{details && (
-						<p>
-							Direct water is consumed at the facility. Indirect water can be
-							consumed while producing electricity. The same cooling technology
-							can have different impacts in different watersheds.
+						<div className="game-drop-stage">
+							<div className="game-tank-wrap">
+								<Pose state="drinking" />
+								<small className="game-prose" style={{ fontSize: 12 }}>
+									Mochi ponders the dry lake
+								</small>
+							</div>
+							<div className="game-section">
+								<p className="game-prose">
+									No recorded workload matches a published inference
+									distribution. A UI action can involve multiple requests. A
+									coding task cannot be converted into a prompt count.
+								</p>
+								<div className="game-stat-grid">
+									<GameStat label="Direct water" value="Unknown" tone="water" />
+									<GameStat
+										label="Energy & Carbon"
+										value="Unknown"
+										tone="water"
+									/>
+								</div>
+							</div>
+						</div>
+
+						{providers.length > 0 && (
+							<GameList>
+								{providers.map((p) => (
+									<GameListRow key={p} label={p} value="No applicable factor" />
+								))}
+							</GameList>
+						)}
+
+						<p className="game-prose">
+							On-site and grid water, energy and carbon remain unknown.
+							Consumption is water used up. Withdrawal includes water that may
+							return to the source.
 						</p>
-					)}
-					<details open>
-						<summary>Evidence &amp; limitations</summary>
-						{registry.map((r) => (
-							<p key={r.version}>
-								<a href={r.source}>
-									{r.provider} · {r.published}
+
+						<div className="row" style={{ gap: 10 }}>
+							<GameButton
+								aria-expanded={details}
+								onClick={() => {
+									drink();
+									show(!details);
+								}}
+							>
+								Water details
+							</GameButton>
+						</div>
+
+						{details && (
+							<div className="game-notice">
+								Direct water is consumed at the facility. Indirect water can be
+								consumed while producing electricity. The same cooling
+								technology can have different impacts in different watersheds.
+							</div>
+						)}
+
+						<details className="game-disclosure" open>
+							<summary>Evidence &amp; limitations</summary>
+							{registry.map((r) => (
+								<p
+									className="game-prose"
+									key={r.version}
+									style={{ marginTop: 8 }}
+								>
+									<a href={r.source}>
+										{r.provider} · {r.published}
+									</a>{" "}
+									· {r.version}
+									<br />
+									{r.workload}. {r.boundary} {r.limitations}
+								</p>
+							))}
+							<p className="game-prose" style={{ marginTop: 8 }}>
+								<a href={independent.source}>
+									Li et al. · {independent.published}
 								</a>{" "}
-								· {r.version}
-								<br />
-								{r.workload}. {r.boundary} {r.limitations}
+								· {independent.basis}
 							</p>
-						))}
-						<p>
-							<a href={independent.source}>
-								Li et al. · {independent.published}
-							</a>{" "}
-							· {independent.basis}
-						</p>
-					</details>
+						</details>
+					</GameSection>
+
 					<Share
 						title="The Last Drop"
 						lines={[
@@ -388,12 +490,13 @@ export function Drop({ a, b, drink }: Props & { drink: () => void }) {
 							"TokenCat registry v2",
 						]}
 					/>
-				</section>
+				</>
 			)}
 			<Punchline />
 		</div>
 	);
 }
+
 export function Wrapped({ a, b, demo }: Props) {
 	const [cloud, setRows] = useState<PrivateDay[]>(),
 		[notice, tell] = useState(""),
@@ -454,23 +557,25 @@ export function Wrapped({ a, b, demo }: Props) {
 	}
 	return (
 		<div className="reports">
-			<div className="row">
-				{!demo && (
-					<button type="button" onClick={load}>
-						{cloud ? "Use local files" : "Use synced UTC days"}
-					</button>
-				)}
-				{notice && <p role="status">{notice}</p>}
-				{["Daily", "Weekly", "Monthly", "Yearly"].map((k) => (
-					<button
-						type="button"
-						key={k}
-						aria-pressed={k === period}
-						onClick={() => pick(k)}
-					>
-						{k}
-					</button>
-				))}
+			<div className="row" style={{ gap: 8, justifyContent: "space-between" }}>
+				<div className="row" style={{ gap: 6 }}>
+					{!demo && (
+						<GameButton size="sm" onClick={load}>
+							{cloud ? "Use local files" : "Use synced UTC days"}
+						</GameButton>
+					)}
+					{["Daily", "Weekly", "Monthly", "Yearly"].map((k) => (
+						<GameButton
+							key={k}
+							size="sm"
+							variant={k === period ? "gold" : "default"}
+							aria-pressed={k === period}
+							onClick={() => pick(k)}
+						>
+							{k}
+						</GameButton>
+					))}
+				</div>
 				<input
 					type="date"
 					min="2000-01-01"
@@ -482,28 +587,60 @@ export function Wrapped({ a, b, demo }: Props) {
 					}}
 				/>
 			</div>
-			<section className="panel">
-				<div className="row">
-					<Pose state="celebrating" />
-					<h2>{w.persona}</h2>
+			{notice && (
+				<div className="game-notice" role="status">
+					{notice}
 				</div>
-				{lines.map((line) => (
-					<div className="pair" key={line}>
-						{line}
+			)}
+
+			<GameSection
+				title={w.persona}
+				meta={`${w.first} – ${w.last}`}
+				action={
+					<span className="game-badge" data-tone="olive">
+						{demo ? "Synthetic demo" : cloud ? "Synced UTC" : "Local save"}
+					</span>
+				}
+			>
+				<div className="row" style={{ gap: 14, alignItems: "center" }}>
+					<Pose state="celebrating" />
+					<div className="game-stat-grid" style={{ flex: 1 }}>
+						<GameStat label="Agent tokens" value={fmt(w.tokens)} hero />
+						<GameStat label="Browser prompts" value={fmt(w.prompts)} />
+						<GameStat
+							label="API equivalent"
+							value={w.cost === null ? "Unknown" : `$${fmt(w.cost)}`}
+							note={`${w.pricing} ${cloud ? "agent" : "model"} rows`}
+						/>
 					</div>
-				))}
+				</div>
+
+				<GameList>
+					<GameListRow label="Favorite by browser prompts" value={w.favorite} />
+					<GameListRow label="Known model labels" value={fmt(w.models)} />
+					<GameListRow
+						label="Scope"
+						value={
+							cloud
+								? "Private sync · UTC days only"
+								: `${a?.timezone ?? "—"} / ${b?.timezone ?? "—"}`
+						}
+					/>
+				</GameList>
+
 				<div className="tiles">
 					{w.cells.map((on, i) => (
 						<i key={String(i) + w.first} data-seen={on} />
 					))}
 				</div>
-				<p>
+				<p className="game-prose">
 					Filled cells indicate observation. Blank days have unknown activity.
 					Estimated prices cover supported model rows only.{" "}
 					{w.incomplete ? "Incomplete or flagged data." : ""}
 				</p>
+
 				{cloud && (
-					<p>
+					<p className="game-prose">
 						Choose earned achievements for the image · {earned.length} available
 					</p>
 				)}
@@ -512,7 +649,7 @@ export function Wrapped({ a, b, demo }: Props) {
 						(x) => x.asset_id.startsWith("ach-") && earned.includes(x.asset_id),
 					)
 					.map((x) => (
-						<label key={x.asset_id}>
+						<label key={x.asset_id} className="game-prose">
 							<input
 								type="checkbox"
 								onChange={(e) =>
@@ -522,10 +659,11 @@ export function Wrapped({ a, b, demo }: Props) {
 											: badges.filter((k) => k !== x.asset_id),
 									)
 								}
-							/>
+							/>{" "}
 							{x.asset_id.slice(4)}
 						</label>
 					))}
+
 				<Share
 					key={lines.join() + badges.join()}
 					title="AI Wrapped"
@@ -534,10 +672,13 @@ export function Wrapped({ a, b, demo }: Props) {
 					cells={w.cells}
 					profile={!demo}
 				/>
-			</section>
-			<details>
+			</GameSection>
+
+			<details className="game-disclosure">
 				<summary>Explore a separate hypothetical scenario</summary>
-				<Simulation compact />
+				<div style={{ marginTop: 10 }}>
+					<Simulation compact />
+				</div>
 			</details>
 			<Punchline />
 		</div>

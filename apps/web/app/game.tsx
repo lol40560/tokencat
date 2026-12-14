@@ -14,7 +14,7 @@ import {
 } from "../../../packages/shared";
 import { price, sum, total } from "../../../packages/core";
 import { impact } from "../../../packages/environment-engine";
-import { joke, modes, type Topic } from "../../../packages/humor-engine";
+import { joke, type Topic } from "../../../packages/humor-engine";
 import { transition, type reactions } from "../../../packages/pet-engine";
 import {
 	PixelBadge,
@@ -24,16 +24,9 @@ import {
 	PixelHeatmap,
 	PixelProgressBar,
 	PixelTabs,
-	PixelToast,
-	PixelDropdown,
 	PixelTooltip,
 } from "../../../packages/ui";
-import {
-	asset,
-	resolveState,
-	available,
-	mappings,
-} from "../../../packages/ui/assets";
+import { asset, available } from "../../../packages/ui/assets";
 import { World } from "../../../packages/ui/world";
 import {
 	browserSnapshot,
@@ -49,7 +42,13 @@ import { titles } from "./routes";
 import { GameInventory } from "./game-inventory";
 import { GameDock } from "./game-dock";
 import { destinations } from "./destinations";
+import { WorldWindow } from "./windows/world-window";
+import { StatsWindow, type StatsTab } from "./windows/stats-window";
+import { SettingsWindow, type SettingsTab } from "./windows/settings-window";
+import { PlayerWindow } from "./windows/player-window";
+import "./game-ui.css";
 import "./game-dock.css";
+
 function characterIn(path: string) {
 	return /^u\/([a-z0-9_]{3,24})$/.exec(path)?.[1];
 }
@@ -114,7 +113,14 @@ export default function Game({
 	const [rest, setRest] = useState(false);
 	const [petCue, setPetCue] = useState(0);
 	const [speech, speak] = useState("");
-	const [settingsPage, setSettingsPage] = useState("Room");
+	const [settingsTab, setSettingsTab] = useState<SettingsTab>("General");
+	const [statsTab, setStatsTab] = useState<StatsTab>(
+		initialRoute === "providers"
+			? "Models"
+			: initialRoute === "wrapped"
+				? "Wrapped"
+				: "Overview",
+	);
 	const speechTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
 		undefined,
 	);
@@ -220,7 +226,13 @@ export default function Game({
 			if (username) {
 				setPlayer(username);
 				setRoute("public");
-			} else if (Object.hasOwn(titles, path)) setRoute(path);
+			} else if (Object.hasOwn(titles, path)) {
+				setRoute(path);
+				if (path === "providers") setStatsTab("Models");
+				else if (path === "wrapped") setStatsTab("Wrapped");
+				else if (path === "stats") setStatsTab("Overview");
+				if (path === "connect") setSettingsTab("Tracking");
+			}
 		}
 		addEventListener("popstate", syncRoute);
 		return () => removeEventListener("popstate", syncRoute);
@@ -321,6 +333,14 @@ export default function Game({
 			(data?.days.length || browser?.days.length)
 		)
 			react("load");
+		if (path === "providers") setStatsTab("Models");
+		else if (path === "wrapped") setStatsTab("Wrapped");
+		else if (
+			path === "stats" &&
+			!["stats", "providers", "wrapped"].includes(route)
+		)
+			setStatsTab("Overview");
+		if (path === "connect") setSettingsTab("Tracking");
 		history.pushState(null, "", `/${path}${location.search}`);
 		const username = characterIn(path);
 		setPlayer(username);
@@ -367,7 +387,7 @@ export default function Game({
 					return;
 				}
 				keepBrowser(next);
-				notify(`Browser activity imported. Agent save unchanged.`);
+				notify("Browser activity imported. Agent save unchanged.");
 				react("import");
 				return;
 			}
@@ -435,6 +455,27 @@ export default function Game({
 		o.start();
 		o.stop(a.currentTime + 0.08);
 		o.onended = () => void a.close();
+	}
+	function handleChangeRetention(limit: string) {
+		if (
+			Number(limit) &&
+			!confirm(
+				"Permanently trim older browser records now and on future imports?",
+			)
+		)
+			return;
+		retain(limit);
+		store("retention", limit);
+		if (browser) {
+			const local = trimBrowser(browser, limit);
+			keepBrowser(local);
+			store("browser", JSON.stringify(local));
+		}
+		if (data) {
+			const local = prune(data, limit);
+			save(local);
+			store("data", JSON.stringify(local));
+		}
 	}
 	const controls = (
 		<div className="row">
@@ -618,9 +659,10 @@ export default function Game({
 				</main>
 			</div>
 		);
-	const windowContent = (
+
+	const analyticsContent = (
 		<>
-			{analytics && route !== "dashboard" && demoBanner}
+			{demoBanner}
 			{(isReport || route === "connect") && (
 				<div className="heading">
 					{controls}
@@ -639,7 +681,11 @@ export default function Game({
 					Incomplete snapshot · Some records were unavailable or rejected.
 				</aside>
 			)}
-			{message && <PixelToast>{message}</PixelToast>}
+			{message && (
+				<div className="game-notice" role="status" style={{ marginBottom: 12 }}>
+					{message}
+				</div>
+			)}
 			{isReport ? (
 				!days.length && !browser?.days.length ? (
 					<PixelPanel title="No save data">
@@ -773,21 +819,17 @@ export default function Game({
 					</p>
 				</>
 			) : route === "achievements" ? (
-				gameCamera ? (
-					<GameInventory demo={demo} />
-				) : (
-					<>
-						<Museum />
-						<section className="panel">
-							<h2>Wearables</h2>
-							<div className="row">
-								<PixelAvatar id="cosmetic-collar-purple" size={56} />
-								<PixelAvatar id="cosmetic-bell-gold" size={56} />
-							</div>
-							<p>Purple collar and gold bell · Mochi's signature outfit.</p>
-						</section>
-					</>
-				)
+				<>
+					<Museum />
+					<section className="panel">
+						<h2>Wearables</h2>
+						<div className="row">
+							<PixelAvatar id="cosmetic-collar-purple" size={56} />
+							<PixelAvatar id="cosmetic-bell-gold" size={56} />
+						</div>
+						<p>Purple collar and gold bell · Mochi's signature outfit.</p>
+					</section>
+				</>
 			) : ["leaderboard", "profile", "public"].includes(route) ? (
 				demo ? (
 					<p>Cloud tools are disabled in demo mode.</p>
@@ -814,150 +856,48 @@ export default function Game({
 					</>
 				)
 			) : route === "settings" ? (
-				<section className="game-settings">
-					<PixelTabs
-						items={["Room", "Saves", "Tools"]}
-						value={settingsPage}
-						onChange={setSettingsPage}
-					/>
-					{settingsPage === "Room" ? (
-						<div className="settings-group">
-							<div className="row">
-								<button
-									type="button"
-									aria-label="Toggle theme"
-									onClick={() => {
-										store("theme", dark ? "light" : "dark");
-										theme(!dark);
-									}}
-								>
-									{dark ? "Day palette" : "Night palette"}
-								</button>
-								<button type="button" onClick={() => switchMode(!analytics)}>
-									{analytics ? "Game Mode" : "Analytics Mode"}
-								</button>
-							</div>
-							<div className="row">
-								<label htmlFor="humor">
-									Humor{" "}
-									<PixelDropdown
-										id="humor"
-										value={mode}
-										onChange={(e) => {
-											choose(e.target.value);
-											store("mode", e.target.value);
-										}}
-									>
-										{modes.map((m) => (
-											<option key={m}>{m}</option>
-										))}
-									</PixelDropdown>
-								</label>
-								<label htmlFor="intensity">
-									Intensity{" "}
-									<PixelDropdown
-										id="intensity"
-										value={level}
-										onChange={(e) => {
-											intensity(+e.target.value);
-											store("level", e.target.value);
-										}}
-									>
-										<option value="0">Off</option>
-										<option value="1">Gentle</option>
-										<option value="2">Full</option>
-									</PixelDropdown>
-								</label>
-								<label>
-									<input
-										type="checkbox"
-										checked={sound}
-										onChange={() => {
-											if (!sound) beep();
-											sessionStorage.setItem("sound", sound ? "no" : "yes");
-											mute(!sound);
-										}}
-									/>{" "}
-									Room sound · this tab
-								</label>
-							</div>
-							<label>
-								<input
-									type="checkbox"
-									checked={motion}
-									onChange={(e) => {
-										setMotion(e.target.checked);
-										store("room-motion", e.target.checked ? "live" : "still");
-									}}
-								/>{" "}
-								Room animation
-							</label>
-						</div>
-					) : settingsPage === "Saves" ? (
-						<div className="settings-group">
-							<p>
-								<label>
-									Browser retention{" "}
-									<select
-										disabled={demo}
-										value={retention}
-										onChange={(e) => {
-											const limit = e.target.value;
-											if (
-												Number(limit) &&
-												!confirm(
-													"Permanently trim older browser records now and on future imports?",
-												)
-											)
-												return;
-											retain(limit);
-											store("retention", limit);
-											if (browser) {
-												const local = trimBrowser(browser, limit);
-												keepBrowser(local);
-												store("browser", JSON.stringify(local));
-											}
-											if (data) {
-												const local = prune(data, limit);
-												save(local);
-												store("data", JSON.stringify(local));
-											}
-										}}
-									>
-										<option value="0">Until cleared</option>
-										<option value="30">30 days</option>
-										<option value="90">90 days</option>
-										<option value="365">365 days</option>
-									</select>
-								</label>
-							</p>
-							<p>
-								Applied when opening a local save or importing a snapshot.
-								Manage optional cloud saves in Player.
-							</p>
-							<div className="row">
-								{data && !demo && (
-									<button type="button" onClick={download}>
-										Export JSON
-									</button>
-								)}
-								<button type="button" onClick={clear}>
-									Clear local data
-								</button>
-							</div>
-							<div className="settings-links">
-								<a href={link("profile")}>Device pairing &amp; cloud privacy</a>
-								<a href={link("stats")}>Import &amp; export</a>
-							</div>
-						</div>
-					) : (
-						<div className="settings-group settings-links">
-							<a href={link("connect")}>Collector guide</a>
-							<a href="/dev/sprite-lab">Sprite Lab</a>
-							<a href="/development">Development</a>
-						</div>
-					)}
-				</section>
+				<SettingsWindow
+					tab={settingsTab}
+					onTabChange={setSettingsTab}
+					dark={dark}
+					onToggleTheme={() => {
+						store("theme", dark ? "light" : "dark");
+						theme(!dark);
+					}}
+					analytics={analytics}
+					onSwitchMode={switchMode}
+					mode={mode}
+					onChangeMode={(next) => {
+						choose(next);
+						store("mode", next);
+					}}
+					level={level}
+					onChangeLevel={(next) => {
+						intensity(next);
+						store("level", String(next));
+					}}
+					sound={sound}
+					onToggleSound={() => {
+						if (!sound) beep();
+						sessionStorage.setItem("sound", sound ? "no" : "yes");
+						mute(!sound);
+					}}
+					motion={motion}
+					onToggleMotion={(next) => {
+						setMotion(next);
+						store("room-motion", next ? "live" : "still");
+					}}
+					demo={demo}
+					data={data}
+					browser={browser}
+					retention={retention}
+					onChangeRetention={handleChangeRetention}
+					fileInput={input}
+					onFileSelected={(file) => void load(file)}
+					onExport={download}
+					onClear={clear}
+					onOpenPlayer={() => navigate("profile")}
+				/>
 			) : route === "connect" ? (
 				<PixelPanel title="Local collector">
 					<p>
@@ -979,89 +919,6 @@ export default function Game({
 					</p>
 					<a href={link("dashboard")}>Back to HQ</a>
 				</PixelPanel>
-			) : route === "pet" ? (
-				<>
-					<div className="destination-grid">
-						{destinations.map((d) => (
-							<button
-								key={d.id}
-								type="button"
-								aria-current={scene === d.id ? "location" : undefined}
-								onClick={() => visit(d.id)}
-							>
-								{/* Native-resolution approved environment preview. */}
-								{/* biome-ignore lint/performance/noImgElement: Pixel art is deliberately served at native resolution. */}
-								<img
-									src={asset(d.asset)?.src}
-									width="320"
-									height="180"
-									alt=""
-								/>
-								<span>
-									{d.name}
-									<small>{d.note}</small>
-								</span>
-							</button>
-						))}
-					</div>
-					<div className="row pet-actions">
-						<button
-							type="button"
-							onClick={() => {
-								setRest(false);
-								previewPose("");
-								react("pet");
-								if (mode !== "Off" && level > 0) showSpeech("Prrr.");
-							}}
-						>
-							Pet
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setRest(false);
-								previewPose("");
-								react("environment");
-								if (mode !== "Off" && level > 0)
-									showSpeech(line || "The room hums softly.");
-							}}
-						>
-							Talk
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								previewPose("");
-								setRest(!rest);
-							}}
-						>
-							{rest ? "Wake" : "Rest"}
-						</button>
-						<details>
-							<summary>Inspect Mochi</summary>
-							<label>
-								Mochi animation{" "}
-								<select
-									aria-label="Mochi animation"
-									value={pose}
-									onChange={(e) => previewPose(e.target.value)}
-								>
-									<option value="">Auto</option>
-									{Object.keys(mappings).map((k) => (
-										<option key={k} value={k}>
-											{k}
-										</option>
-									))}
-								</select>
-							</label>
-							<span>
-								{resolveState(pose || state).fallback
-									? "Static pose"
-									: "Animated"}
-							</span>
-						</details>
-					</div>
-				</>
 			) : route === "friends" ? (
 				<p>Friends are unavailable in this version.</p>
 			) : null}
@@ -1106,7 +963,7 @@ export default function Game({
 						<h1>{titles[route]}</h1>
 					</div>
 					{route === "dashboard" && world}
-					{windowContent}
+					{analyticsContent}
 				</main>
 				<footer>
 					<a href="/dev/sprite-lab">Sprite lab</a>
@@ -1116,6 +973,176 @@ export default function Game({
 				</footer>
 			</div>
 		);
+
+	const gameWindowContent = (
+		<>
+			{message && (
+				<div className="game-notice" role="status" style={{ marginBottom: 12 }}>
+					{message}
+				</div>
+			)}
+			{route === "pet" ? (
+				<WorldWindow
+					scene={scene}
+					rest={rest}
+					pose={pose}
+					state={state}
+					onVisit={visit}
+					onPet={() => {
+						setRest(false);
+						previewPose("");
+						react("pet");
+						if (mode !== "Off" && level > 0) showSpeech("Prrr.");
+					}}
+					onTalk={() => {
+						setRest(false);
+						previewPose("");
+						react("environment");
+						if (mode !== "Off" && level > 0)
+							showSpeech(line || "The room hums softly.");
+					}}
+					onRest={() => {
+						previewPose("");
+						setRest(!rest);
+					}}
+					onPreviewPose={previewPose}
+				/>
+			) : route === "stats" || route === "providers" || route === "wrapped" ? (
+				<StatsWindow
+					tab={
+						route === "providers"
+							? "Models"
+							: route === "wrapped"
+								? "Wrapped"
+								: statsTab
+					}
+					onTabChange={(next) => {
+						setStatsTab(next);
+						if (next === "Models") navigate("providers");
+						else if (next === "Wrapped") navigate("wrapped");
+						else if (route !== "stats") navigate("stats");
+					}}
+					data={data}
+					browser={browser}
+					demo={demo}
+					period={period}
+					onPeriodChange={range}
+					today={today}
+					anchor={anchor}
+					points={points}
+					rows={rows}
+					n={n}
+					onOpenWater={() => navigate("environment")}
+					onOpenDataSettings={() => {
+						setSettingsTab("Data");
+						navigate("settings");
+					}}
+					onOpenConnect={() => {
+						setSettingsTab("Tracking");
+						navigate("settings");
+					}}
+				/>
+			) : route === "environment" ? (
+				<Drop a={data} b={browser} demo={demo} drink={() => react("water")} />
+			) : route === "leaderboard" ? (
+				demo ? (
+					<div className="arena game-section">
+						<div className="game-notice" data-tone="gold">
+							<strong>Private beta · Public competition disabled</strong> ·
+							Cloud tools are disabled in demo mode.
+						</div>
+						<section className="stage">
+							<div className="pair">
+								<h2>Token Olympics</h2>
+								<span>UTC · recorded agent tokens</span>
+							</div>
+							<div className="podium">
+								{[2, 1, 3].map((n) => (
+									<div key={n} className={`step step${n}`}>
+										{n === 1 && <span className="crown" />}
+										<span>{n === 1 ? <Pose state="idle" /> : "—"}</span>
+										<b>#{n}</b>
+									</div>
+								))}
+							</div>
+						</section>
+						<p className="game-prose">
+							Exit demo from the top-right badge to inspect local-edition
+							standings, eligibility rules, and faction filters.
+						</p>
+					</div>
+				) : (
+					<Arena key={route} route={route} />
+				)
+			) : route === "achievements" ? (
+				<GameInventory demo={demo} />
+			) : route === "profile" || route === "public" ? (
+				<PlayerWindow route={route} player={player} demo={demo} />
+			) : route === "settings" || route === "connect" ? (
+				<SettingsWindow
+					tab={route === "connect" ? "Tracking" : settingsTab}
+					onTabChange={(next) => {
+						setSettingsTab(next);
+						if (route !== "settings") navigate("settings");
+					}}
+					dark={dark}
+					onToggleTheme={() => {
+						store("theme", dark ? "light" : "dark");
+						theme(!dark);
+					}}
+					analytics={analytics}
+					onSwitchMode={switchMode}
+					mode={mode}
+					onChangeMode={(next) => {
+						choose(next);
+						store("mode", next);
+					}}
+					level={level}
+					onChangeLevel={(next) => {
+						intensity(next);
+						store("level", String(next));
+					}}
+					sound={sound}
+					onToggleSound={() => {
+						if (!sound) beep();
+						sessionStorage.setItem("sound", sound ? "no" : "yes");
+						mute(!sound);
+					}}
+					motion={motion}
+					onToggleMotion={(next) => {
+						setMotion(next);
+						store("room-motion", next ? "live" : "still");
+					}}
+					demo={demo}
+					data={data}
+					browser={browser}
+					retention={retention}
+					onChangeRetention={handleChangeRetention}
+					fileInput={input}
+					onFileSelected={(file) => void load(file)}
+					onExport={download}
+					onClear={clear}
+					onOpenPlayer={() => navigate("profile")}
+				/>
+			) : route === "development" ? (
+				<Development report={reportData} />
+			) : route === "friends" ? (
+				<p className="game-prose">Friends are unavailable in this version.</p>
+			) : null}
+		</>
+	);
+
+	const windowTitle =
+		(
+			{
+				pet: "Destinations",
+				achievements: "Inventory",
+				settings: "Settings",
+				providers: "The Damage Report",
+				wrapped: "The Damage Report",
+				connect: "Settings",
+			} as Record<string, string>
+		)[route] ?? titles[route];
 
 	return (
 		// biome-ignore lint/a11y/useKeyWithClickEvents: Delegated links already emit click when activated with the keyboard.
@@ -1134,7 +1161,7 @@ export default function Game({
 			</section>
 			<div className="game-hud">
 				<div className="game-room-label">
-					<PixelAvatar id="mascot_icon" size={22} />
+					<PixelAvatar id="mascot_icon" size={20} />
 					<b>{room.name}</b>
 				</div>
 				<div className="game-indicators">
@@ -1153,20 +1180,8 @@ export default function Game({
 				</div>
 			</div>
 
-			<GameDock
-				route={route}
-				title={
-					(
-						{
-							pet: "Destinations",
-							achievements: "Inventory",
-							settings: "Settings",
-						} as Record<string, string>
-					)[route] ?? titles[route]
-				}
-				onNavigate={navigate}
-			>
-				{windowContent}
+			<GameDock route={route} title={windowTitle} onNavigate={navigate}>
+				{gameWindowContent}
 			</GameDock>
 		</main>
 	);

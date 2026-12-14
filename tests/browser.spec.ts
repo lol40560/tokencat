@@ -12,6 +12,7 @@ test("local import, error recovery, retention, export and clear", async ({
 	});
 	await page.goto("/stats");
 	await expect(page.getByText("No save data")).toBeVisible();
+	await page.getByRole("button", { name: "Open Data Management" }).click();
 	const upload = (body: unknown) =>
 		page.locator("input[type=file]").setInputFiles({
 			name: "usage.json",
@@ -43,7 +44,7 @@ test("local import, error recovery, retention, export and clear", async ({
 		"data-clip",
 		"cat-celebrating",
 	);
-	await page.reload();
+	await page.goto("/stats");
 	await expect(page.locator(".metrics")).toContainText("1,237");
 	const browser = {
 		kind: "tokencat.browser",
@@ -64,14 +65,17 @@ test("local import, error recovery, retention, export and clear", async ({
 			},
 		],
 	};
+	await page.goto("/settings");
+	await page.getByRole("button", { name: "Data", exact: true }).click();
 	await upload(browser);
-	await expect(page.getByText("The Dependency", { exact: true })).toBeVisible();
+	await expect(page.getByText(/Browser activity imported/)).toBeVisible();
 	await upload({
 		...browser,
 		days: [{ ...browser.days[0], prompt: "private" }],
 	});
 	await expect(page.getByText(/Invalid snapshot/)).toBeVisible();
-	await page.reload();
+	await page.goto("/stats");
+	await expect(page.getByText("The Dependency", { exact: true })).toBeVisible();
 	for (const width of [360, 1280]) {
 		await page.setViewportSize({ width, height: 900 });
 		await expect(
@@ -82,12 +86,14 @@ test("local import, error recovery, retention, export and clear", async ({
 			await page.evaluate(() => document.documentElement.scrollWidth),
 		).toBeLessThanOrEqual(width);
 	}
-	const download = page.waitForEvent("download");
-	await page.getByRole("button", { name: "Export" }).click();
-	expect((await download).suggestedFilename()).toBe("usage.local.json");
 	await page.goto("/settings");
+	await page.getByRole("button", { name: "Data", exact: true }).click();
+	const download = page.waitForEvent("download");
+	await page.getByRole("button", { name: "Export agents" }).click();
+	expect((await download).suggestedFilename()).toBe("usage.local.json");
+	await page.getByRole("button", { name: "General", exact: true }).click();
 	await page.getByLabel("Humor").selectOption("Off");
-	await page.getByRole("button", { name: "Saves", exact: true }).click();
+	await page.getByRole("button", { name: "Data", exact: true }).click();
 	page.once("dialog", (d) => d.accept());
 	await page.getByText("Clear local data").click();
 	await page
@@ -208,10 +214,9 @@ test("room advances only while visible and responds to the window", async ({
 });
 test("browser retention applies only to local snapshots", async ({ page }) => {
 	await page.goto("/settings");
-	await page.getByRole("button", { name: "Saves", exact: true }).click();
+	await page.getByRole("button", { name: "Data", exact: true }).click();
 	page.once("dialog", (d) => d.accept());
 	await page.getByLabel("Browser retention").selectOption("30");
-	await page.goto("/stats");
 	await page.locator("input[type=file]").setInputFiles({
 		name: "old.json",
 		mimeType: "application/json",
@@ -291,8 +296,11 @@ test("consented synthetic CLI scan through to rendered HQ", async ({
 		{ env: { ...process.env, TOKENCAT_HOME: root } },
 	);
 	expect(readFileSync(dest, "utf8")).not.toContain("private-");
-	await page.goto("/stats");
+	await page.goto("/settings");
+	await page.getByRole("button", { name: "Data", exact: true }).click();
 	await page.locator("input[type=file]").setInputFiles(dest);
+	await expect(page.getByText("Imported 1 daily groups.")).toBeVisible();
+	await page.goto("/stats");
 	await expect(page.locator(".metrics")).toContainText("2,345");
 	await expect(
 		page.getByText("Through 2026-01-02 · Asia/Taipei"),
