@@ -318,3 +318,77 @@ it("projects metadata and keeps shared Codex sources separate", () => {
 	);
 	expect(filtered).not.toContain("SECRET");
 });
+import { fresh, record, trim, migrate } from "../apps/extension/lib/ledger";
+import { browserSnapshot } from "../packages/shared/browser";
+import { browserLines } from "../packages/humor-engine/browser";
+it("deduplicates retries after rehydration and clips overlapping focused time", () => {
+	const l = fresh(),
+		now = new Date(2026, 9, 1, 13).getTime();
+	const message = {
+		kind: "event",
+		action: "prompts",
+		id: crypto.randomUUID(),
+		estimate: 100,
+	} as const;
+	record(l, "ChatGPT", message, now);
+	const restored = migrate(JSON.parse(JSON.stringify(l)));
+	expect(record(restored, "ChatGPT", message, now)).toBe(false);
+	expect(restored.data.days[0].visibleTokens).toBeNull();
+	record(restored, "ChatGPT", { kind: "tick", ms: 5000 }, now);
+	record(restored, "Claude", { kind: "tick", ms: 5000 }, now + 2000);
+	expect(restored.data.days.map((r) => r.activeSeconds)).toEqual([5, 2]);
+	expect(restored.data.days[1].prompts).toBeNull();
+	expect(
+		migrate({ version: 1, data: l.data }).prefs.sites.ChatGPT.enabled,
+	).toBe(false);
+	expect(() => migrate({ version: 777 })).toThrow();
+});
+it("trims browser aggregates and local keys together, and rejects injected fields", () => {
+	const l = fresh();
+	l.data.timezone = "Asia/Taipei";
+	const now = Date.parse("2026-11-21T16:00:00Z");
+	for (const t of [now - 1, now])
+		record(
+			l,
+			"Claude",
+			{ kind: "event", action: "edits", id: crypto.randomUUID() },
+			t,
+		);
+	expect(l.data.days.map((d) => d.date)).toEqual(["2026-11-21", "2026-11-22"]);
+	expect(
+		browserSnapshot.safeParse({
+			...l.data,
+			days: [{ ...l.data.days[0], prompt: "private" }],
+		}).success,
+	).toBe(false);
+	expect(
+		browserSnapshot.safeParse({
+			...l.data,
+			days: [...l.data.days, ...l.data.days],
+		}).success,
+	).toBe(false);
+	l.prefs.retention = 7;
+	trim(l, now + 6 * 86400000);
+	expect(l.data.days.length).toBe(1);
+	expect(Object.keys(l.seen).length).toBe(1);
+	expect(
+		new Set(Object.values(browserLines).flat()).size,
+	).toBeGreaterThanOrEqual(60);
+});
+it("keeps rejection categories independent of transcript fields", () => {
+	const a = adapter("Codex");
+	a.line("bad data");
+	a.line(
+		JSON.stringify({
+			type: "session_meta",
+			payload: { id: "PRIVATE", forked_from_id: "PRIVATE" },
+		}),
+	);
+	expect(a.audit().issues).toEqual({ structure: 1, inheritedHistory: 1 });
+	const b = adapter("Antigravity");
+	b.line(JSON.stringify({ type: "usage", v: 1 }));
+	expect(b.audit().issues).toEqual({ cacheVersion: 1 });
+	const c = adapter("Claude Code");
+	c.line(JSON.stringify({ type: "assistant", message: {} }));
+	expect(c.audit().issues).toEqual({ claudeUsage: 1 });
+});

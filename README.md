@@ -4,7 +4,7 @@
 
 Track your prompts. Flex your brainrot. Question your life choices.
 
-Milestone 2.5 · Local Alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
+Milestone 3 · Local Alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
 
 ## Start
 
@@ -16,6 +16,10 @@ pnpm dev
 ```
 
 Visit [the game](http://127.0.0.1:3000), [sample HQ](http://127.0.0.1:3000/dashboard?demo) or [sprite lab](http://127.0.0.1:3000/dev/sprite-lab). Interact with the cat, fireplace, window, plant, television or water drop. Sound starts muted. The lab accepts temporary PNGs in memory.
+
+## The Dependency
+
+Run `pnpm extension:build` and load `apps/extension/.output/chrome-mv3` through Developer mode in `chrome://extensions`. Enable each provider individually. Use Export JSON and import it at HQ. See the [installation and live test checklist](docs/EXTENSION.md) and [collector diagnostic plan](docs/COLLECTOR_DIAGNOSTICS.md).
 
 ## Collect locally
 

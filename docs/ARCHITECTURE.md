@@ -9,4 +9,4 @@ Node 24, pnpm workspaces and Turbo orchestrate a strict TypeScript source tree. 
 ## Boundaries and future work
 The SQL migration stages private tables only. Keep authenticated writes closed until a server verifies owner identity, per-device monotonic revisions, safe counts, idempotency, rate limits and opt-in. Merge duplicate sources before deriving public data. Profiles must remain private by default. Publish only separate consented projections after adding revocation, suspicious-activity reports, deletion and retention jobs. Client-supplied usage cannot be fully verified.
 
-Browser adapters will normalize submissions and completions independently from agent metrics. Desktop will wrap the same collector. Achievement-engine is reserved for milestone 5. Planned routes render explicit status rather than connections or rankings.
+[Browser adapters](EXTENSION.md) normalize submissions and completions independently from agent metrics. Desktop will wrap the same collector. Achievement-engine is reserved for milestone 5. Planned routes render explicit status rather than connections or rankings.

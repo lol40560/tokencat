@@ -68,6 +68,7 @@ export function adapter(provider: Provider) {
 						return;
 					id = r.uuid;
 				} else {
+					stage = "claudeUsage";
 					const u = m.usage;
 					id = m.id || r.requestId;
 					tokens = {
@@ -83,7 +84,9 @@ export function adapter(provider: Provider) {
 				}
 			} else if (provider === "Antigravity") {
 				if (r.type !== "usage") return;
+				stage = "cacheVersion";
 				if (r.v !== 2 || typeof r.timestamp !== "number") throw Error();
+				stage = "cacheUsage";
 				time = r.timestamp;
 				session = r.sessionId;
 				model = r.modelId;
@@ -135,7 +138,10 @@ export function adapter(provider: Provider) {
 						p.forked_from_id ||
 						p.source?.subagent?.thread_spawn?.parent_thread_id
 					);
-					if (fork) throw Error();
+					if (fork) {
+						stage = "inheritedHistory";
+						throw Error();
+					}
 					if (session !== p.id) {
 						previous = undefined;
 						model = undefined;
@@ -176,7 +182,10 @@ export function adapter(provider: Provider) {
 						cached: num(u.cached_input_tokens ?? u.cache_read_input_tokens),
 						reasoning: num(u.reasoning_output_tokens),
 					});
-					if (!session) throw Error();
+					if (!session) {
+						stage = "missingSession";
+						throw Error();
+					}
 					if (cumulative) {
 						cumulativeRows++;
 						last.set(hash(session), current);
@@ -217,11 +226,17 @@ export function adapter(provider: Provider) {
 								reasoning: advance("reasoning"),
 							};
 							counters.add(String(id));
-						} else return;
+						} else {
+							duplicates++;
+							return;
+						}
 					}
 				}
 			}
-			stage = "identity";
+			stage =
+				!Number.isFinite(time) || time < 946684800000 || time > 4102444800000
+					? "timestamp"
+					: "identity";
 			if (
 				!id ||
 				typeof id !== "string" ||
@@ -232,6 +247,7 @@ export function adapter(provider: Provider) {
 				time > 4102444800000
 			)
 				throw Error();
+			stage = "metricBounds";
 			events.push({
 				provider:
 					provider === "Codex" && client === "Desktop"

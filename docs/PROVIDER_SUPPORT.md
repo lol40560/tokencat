@@ -7,7 +7,7 @@ Support applies to the listed plain JSONL shapes. Automated tests use synthetic 
 |Codex CLI|Experimental|Synthetic fixtures only. --codex DIR, typically ~/.codex/sessions. session_meta, turn_context and event_msg token_count or user_message. No compressed files, fork replay reconstruction or separate compaction accounting.|
 |Codex Desktop|Partial|Only matching local CLI rollouts. Desktop originator metadata was observed locally. CLI requires a cli source. Ambiguous sources and earlier imports remain Codex. Model identifiers outside the allowlist become Unknown. No app database access.|
 |Google Antigravity|Experimental|--antigravity DIR for existing Tokscale antigravity-cache/sessions v2 JSONL. Requires v=2, millisecond timestamp, sessionId and responseId or messageId. No RPC, private database or native discovery. Upstream may have defaulted absent counters to zero.|
-|ChatGPT, Claude web, Gemini web|Planned|Milestone 3. No browser telemetry.|
+|ChatGPT, Claude web, Gemini web|Experimental|Optional [Chromium extension](EXTENSION.md). Synthetic tests only. No native billing counters.|
 |Cursor, Gemini CLI, OpenCode, Grok, DeepSeek, Perplexity, GitHub Copilot, Windsurf, OpenClaw|Planned|No adapters enabled.|
 
 Unavailable means no selected readable source or defensible metric. Error means access, format or validation failed. Missing fields remain unavailable. A corrupt line increments diagnostics when parsing fails. Unrelated events are skipped. A scan without usable events keeps the previous snapshot.

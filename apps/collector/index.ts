@@ -152,7 +152,11 @@ async function run() {
 			}))
 				if (line.trim()) parser.line(line);
 			const result = parser.result();
-			if (cmd === "audit" && provider === "Codex") audits.push(parser.audit());
+			if (cmd === "audit") {
+				const audit = parser.audit();
+				if (provider !== "Codex") audit.client = provider;
+				audits.push(audit);
+			}
 			next[key] = result;
 		}
 	}
@@ -172,7 +176,7 @@ async function run() {
 	if (cmd === "audit") {
 		const events = Object.values(next).flatMap((x) => x.events);
 		if (audits.length)
-			for (const client of ["CLI", "Desktop", "Unclassified"]) {
+			for (const client of new Set(audits.map((a) => a.client))) {
 				const group = audits.filter((x) => x.client === client);
 				console.log(client, {
 					hints: [...new Set(group.flatMap((g) => [...g.hints]))],
@@ -219,6 +223,7 @@ async function run() {
 			mismatches,
 		});
 		for (const provider of new Set(events.map((e) => e.provider))) {
+			const selected = events.filter((e) => e.provider === provider);
 			const rows = result.days.filter((d) => d.provider === provider),
 				models = rows.flatMap((d) => d.models);
 			console.log({
@@ -229,7 +234,7 @@ async function run() {
 					["input", "output", "cached", "reasoning"] as const
 				).filter((k) => models.some((m) => m.tokens[k] !== null)),
 				duplicateEvents:
-					events.length - new Set(events.map((e) => e.provider + e.key)).size,
+					selected.length - new Set(selected.map((e) => e.key)).size,
 			});
 		}
 		return;
