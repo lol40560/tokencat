@@ -86,11 +86,11 @@ All backgrounds are native **`320×180`** (16:9) with generous lower-center nega
 |---|---|---:|---|---|
 | `headquarters-day` (default `room.png`) | `assets/pixel-art/environments/headquarters-day.png` | `320×180` | `production_ready` | — |
 | `headquarters-night` | `assets/pixel-art/environments/headquarters-night.png` | `320×180` | `production_ready` | — |
-| `data-center` | `assets/pixel-art/environments/data-center.png` | `320×180` | `missing` | `headquarters-night.png` |
-| `dry-lake` | `assets/pixel-art/environments/dry-lake.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `data-center` | `assets/pixel-art/environments/data-center.png` | `320×180` | **`production_ready` (v1.1)** | — |
+| `dry-lake` | `assets/pixel-art/environments/dry-lake.png` | `320×180` | **`production_ready` (v1.1)** | — |
 | `grass-field` | `assets/pixel-art/environments/grass-field.png` | `320×180` | `missing` | `headquarters-day.png` |
-| `hall-of-shame` | `assets/pixel-art/environments/hall-of-shame.png` | `320×180` | `missing` | `headquarters-night.png` |
-| `achievement-museum` | `assets/pixel-art/environments/achievement-museum.png` | `320×180` | `missing` | `headquarters-day.png` |
+| `hall-of-shame` | `assets/pixel-art/environments/hall-of-shame.png` | `320×180` | **`production_ready` (v1.1)** | — |
+| `achievement-museum` | `assets/pixel-art/environments/achievement-museum.png` | `320×180` | **`production_ready` (v1.1)** | — |
 | `gpu-mines` | `assets/pixel-art/environments/gpu-mines.png` | `320×180` | `missing` | `headquarters-night.png` |
 | `cyber-city` | `assets/pixel-art/environments/cyber-city.png` | `320×180` | `missing` | `headquarters-night.png` |
 | `ai-apocalypse` | `assets/pixel-art/environments/ai-apocalypse.png` | `320×180` | `missing` | `headquarters-night.png` |

@@ -1,0 +1,209 @@
+{
+  "project": "TokenCat",
+  "pack": "v1.1-world-expansion",
+  "base_branch": "art/pixel-asset-pack-v1",
+  "branch": "art/world-expansion-v1",
+  "mascot_name": "Mochi",
+  "mascot_scale_note": "All 320x180 environments share the same retro 8-bit RPG perspective as headquarters-day.png and headquarters-night.png, leaving clean lower-center floor space (y=115..170, x=95..225) for Mochi (32x32..64x40) and HTML HUD overlays.",
+  "environments": [
+    {
+      "asset_id": "env-data-center",
+      "filename": "assets/pixel-art/environments/data-center.png",
+      "incoming_name": "env-data-center.png",
+      "native_dimensions": "320x180",
+      "aspect_ratio": "16:9",
+      "transparency": false,
+      "compatible_layers": [
+        "envanim-server-lights",
+        "envanim-cooling-fans"
+      ],
+      "description": "Retro 8-bit server aisle with towering olive server racks, raised tiled floor corridor, and static dark LED/fan bays for animated overlays.",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "env-dry-lake",
+      "filename": "assets/pixel-art/environments/dry-lake.png",
+      "incoming_name": "env-dry-lake.png",
+      "native_dimensions": "320x180",
+      "aspect_ratio": "16:9",
+      "transparency": false,
+      "compatible_layers": [
+        "envanim-water-ripples"
+      ],
+      "description": "Cracked warm-paper dry lakebed with a small receding puddle, abandoned wooden rowboat, and distant retro cooling towers on the horizon.",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "env-hall-of-shame",
+      "filename": "assets/pixel-art/environments/hall-of-shame.png",
+      "incoming_name": "env-hall-of-shame.png",
+      "native_dimensions": "320x180",
+      "aspect_ratio": "16:9",
+      "transparency": false,
+      "compatible_layers": [
+        "envanim-arena-sparkles"
+      ],
+      "description": "Satirical 8-bit RPG gallery with empty wooden frames, velvet damage-red stanchion ropes, checkered floor, and muted spotlight beams.",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "env-achievement-museum",
+      "filename": "assets/pixel-art/environments/achievement-museum.png",
+      "incoming_name": "env-achievement-museum.png",
+      "native_dimensions": "320x180",
+      "aspect_ratio": "16:9",
+      "transparency": false,
+      "compatible_layers": [
+        "envanim-arena-sparkles"
+      ],
+      "description": "Cozy 8-bit RPG trophy hall with arched windows, stone pedestals with gold trim, red runner rug, and generous open center floor.",
+      "status": "production_ready"
+    }
+  ],
+  "factions": [
+    {
+      "asset_id": "faction-peoples-republic-of-gpt",
+      "provider_inspiration": "ChatGPT",
+      "faction_name": "The People's Republic of GPT",
+      "filename": "assets/pixel-art/factions/peoples-republic-of-gpt.png",
+      "incoming_name": "faction-peoples-republic-of-gpt.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy emerald-green laurel shield with golden pixel star and miniature brass gear (no official logos)",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "faction-church-of-anthropic",
+      "provider_inspiration": "Claude",
+      "faction_name": "The Church of Anthropic",
+      "filename": "assets/pixel-art/factions/church-of-anthropic.png",
+      "incoming_name": "faction-church-of-anthropic.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy warm-paper and gold stained-glass gothic arch crest with a glowing pixel lantern (no official logos)",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "faction-order-of-technical-debt",
+      "provider_inspiration": "Claude Code",
+      "faction_name": "The Order of Technical Debt",
+      "filename": "assets/pixel-art/factions/order-of-technical-debt.png",
+      "incoming_name": "faction-order-of-technical-debt.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy dark-olive heraldic shield with stacked parchment scrolls and a tiny cracked golden hourglass (no official logos)",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "faction-autonomous-republic",
+      "provider_inspiration": "Codex",
+      "faction_name": "The Autonomous Republic",
+      "filename": "assets/pixel-art/factions/autonomous-republic.png",
+      "incoming_name": "faction-autonomous-republic.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy pixel compass rose and brass cogwheel banner crest on forest-green cloth (no official logos)",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "faction-anti-newton-society",
+      "provider_inspiration": "Antigravity",
+      "faction_name": "The Anti-Newton Society",
+      "filename": "assets/pixel-art/factions/anti-newton-society.png",
+      "incoming_name": "faction-anti-newton-society.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy upside-down floating pixel red apple hovering above a rare-purple orbital ring (no official logos)",
+      "status": "production_ready"
+    },
+    {
+      "asset_id": "faction-twin-kingdom",
+      "provider_inspiration": "Gemini",
+      "faction_name": "The Twin Kingdom",
+      "filename": "assets/pixel-art/factions/twin-kingdom.png",
+      "incoming_name": "faction-twin-kingdom.png",
+      "native_dimensions": "32x32",
+      "transparency": true,
+      "motif": "Original fantasy royal pixel crown flanked by twin water-blue and gold heraldic banners (no official logos)",
+      "status": "production_ready"
+    }
+  ],
+  "environment_animations": [
+    {
+      "asset_id": "envanim-server-lights",
+      "filename": "assets/pixel-art/environments/animations/server-lights.png",
+      "incoming_name": "envanim-server-lights.gif",
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 4,
+      "sheet_dimensions": "128x32",
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop_behavior": "loop",
+      "transparency": true,
+      "target_environments": [
+        "env-data-center",
+        "headquarters-night"
+      ],
+      "description": "Vertical strip of retro server rack status LEDs blinking in alternating game-green, gold, and damage-red patterns.",
+      "status": "planned"
+    },
+    {
+      "asset_id": "envanim-cooling-fans",
+      "filename": "assets/pixel-art/environments/animations/cooling-fans.png",
+      "incoming_name": "envanim-cooling-fans.gif",
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 4,
+      "sheet_dimensions": "128x32",
+      "fps": 8,
+      "frame_duration_ms": 125,
+      "loop_behavior": "loop",
+      "transparency": true,
+      "target_environments": [
+        "env-data-center",
+        "headquarters-day",
+        "headquarters-night"
+      ],
+      "description": "Retro 8-bit industrial cooling fan / GPU fan blades rotating cleanly in 4 crisp 45-degree pixel steps.",
+      "status": "planned"
+    },
+    {
+      "asset_id": "envanim-water-ripples",
+      "filename": "assets/pixel-art/environments/animations/water-ripples.png",
+      "incoming_name": "envanim-water-ripples.gif",
+      "frame_width": 32,
+      "frame_height": 16,
+      "frame_count": 4,
+      "sheet_dimensions": "128x16",
+      "fps": 4,
+      "frame_duration_ms": 250,
+      "loop_behavior": "loop",
+      "transparency": true,
+      "target_environments": [
+        "env-dry-lake"
+      ],
+      "description": "Concentric flat 8-bit oval water ripples expanding gently across a shallow puddle in water-blue and warm-paper highlights.",
+      "status": "planned"
+    },
+    {
+      "asset_id": "envanim-arena-sparkles",
+      "filename": "assets/pixel-art/environments/animations/arena-sparkles.png",
+      "incoming_name": "envanim-arena-sparkles.gif",
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 4,
+      "sheet_dimensions": "128x32",
+      "fps": 6,
+      "frame_duration_ms": 167,
+      "loop_behavior": "loop",
+      "transparency": true,
+      "target_environments": [
+        "env-achievement-museum",
+        "env-hall-of-shame"
+      ],
+      "description": "Twinkling 4-point pixel dust motes and trophy sparkles in gold, ivory, and rare-purple expanding and fading seamlessly.",
+      "status": "planned"
+    }
+  ]
+}

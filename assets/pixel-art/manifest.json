@@ -1,6 +1,6 @@
 {
   "project": "TokenCat",
-  "version": "1.0.0-canonical-mochi-pack",
+  "version": "1.1.0-world-expansion",
   "canonical_reference": "assets/pixel-art/reference/canonical_mascot_reference_original.jpg",
   "canonical_traits": {
     "fur": "white / warm ivory (#EDEBD6 / #FAF8EE) with subtle sage-cream shading (#BBCB9D)",
@@ -618,6 +618,186 @@
       "distinct_frames": 6,
       "production_status": "canonical_approved",
       "review_flags": []
+    },
+    {
+      "asset_id": "env-data-center",
+      "filename": "assets/pixel-art/environments/data-center.png",
+      "description": "Retro 8-bit corporate data center server aisle (static base for animated LEDs & fans)",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-dry-lake",
+      "filename": "assets/pixel-art/environments/dry-lake.png",
+      "description": "Satirical cracked dry lakebed with stranded rowboat, shrinking puddle, and distant cooling towers",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-hall-of-shame",
+      "filename": "assets/pixel-art/environments/hall-of-shame.png",
+      "description": "Satirical 8-bit RPG Hall of Shame gallery with empty crooked golden frames and red velvet ropes",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "env-achievement-museum",
+      "filename": "assets/pixel-art/environments/achievement-museum.png",
+      "description": "Cozy 8-bit RPG Achievement Museum trophy hall with arched windows and empty display pedestals",
+      "native_dimensions": "320x180",
+      "frame_count": 1,
+      "frame_width": 320,
+      "frame_height": 180,
+      "anchor_position": {
+        "x": 0,
+        "y": 0
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-peoples-republic-of-gpt",
+      "filename": "assets/pixel-art/factions/peoples-republic-of-gpt.png",
+      "description": "Original fantasy crest: The Peoples Republic of GPT (ChatGPT-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-church-of-anthropic",
+      "filename": "assets/pixel-art/factions/church-of-anthropic.png",
+      "description": "Original fantasy crest: The Church of Anthropic (Claude-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-order-of-technical-debt",
+      "filename": "assets/pixel-art/factions/order-of-technical-debt.png",
+      "description": "Original fantasy crest: The Order of Technical Debt (Claude Code-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-autonomous-republic",
+      "filename": "assets/pixel-art/factions/autonomous-republic.png",
+      "description": "Original fantasy crest: The Autonomous Republic (Codex-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-anti-newton-society",
+      "filename": "assets/pixel-art/factions/anti-newton-society.png",
+      "description": "Original fantasy crest: The Anti-Newton Society (Antigravity-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "faction-twin-kingdom",
+      "filename": "assets/pixel-art/factions/twin-kingdom.png",
+      "description": "Original fantasy crest: The Twin Kingdom (Gemini-inspired, no official logo)",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "fps": 0,
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "antigravity-image-generator (v1.1 world expansion)",
+      "production_status": "production_ready"
     }
   ],
   "mascot_name": "Mochi",
