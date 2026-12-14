@@ -36,6 +36,17 @@ for (const [width, height] of [
 			await button.click();
 			await expect(button).toHaveAttribute("aria-expanded", "true");
 			await expect(page.getByRole("dialog")).toHaveCount(1);
+			const position = await page
+				.locator(".game-window-position")
+				.boundingBox();
+			expect((position?.x ?? 0) + (position?.width ?? 0) / 2).toBeCloseTo(
+				width / 2,
+				0,
+			);
+			expect((position?.y ?? 0) + (position?.height ?? 0) / 2).toBeCloseTo(
+				height / 2,
+				0,
+			);
 			await expect(
 				page.getByRole("dialog").getByRole("heading", { level: 1 }),
 			).toBeFocused();

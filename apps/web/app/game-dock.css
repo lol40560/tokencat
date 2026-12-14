@@ -209,9 +209,9 @@
 	--window-width: 620px;
 	position: absolute;
 	z-index: 3;
-	top: max(65px, calc(env(safe-area-inset-top) + 42px));
+	top: 50%;
 	left: 50%;
-	transform: translateX(-50%);
+	transform: translate(-50%, -50%);
 	width: min(var(--window-width), calc(100vw - 32px));
 	max-height: min(49dvh, calc(100dvh - 192px));
 	display: flex;
@@ -237,6 +237,7 @@
 }
 .game-window-position[data-expanded="true"] {
 	top: max(60px, calc(env(safe-area-inset-top) + 38px));
+	transform: translateX(-50%);
 	--window-width: 1100px;
 	height: calc(
 		100dvh -
