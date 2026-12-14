@@ -437,6 +437,11 @@
 	font: 700 19px / 1 var(--pixel);
 	cursor: pointer;
 }
+.game-titlebar button svg {
+	width: 12px;
+	height: 12px;
+	display: block;
+}
 .game-titlebar button:where(:hover) {
 	border-color: var(--gp-border, #3a4534);
 	background: var(--gp-paper, #f6f2df);

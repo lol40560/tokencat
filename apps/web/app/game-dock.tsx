@@ -338,7 +338,21 @@ export function GameDock({
 										}
 										onClick={() => expand(!expanded)}
 									>
-										{expanded ? "−" : "□"}
+										<svg
+											aria-hidden="true"
+											viewBox="0 0 12 12"
+											shapeRendering="crispEdges"
+										>
+											<path
+												fill="currentColor"
+												fillRule="evenodd"
+												d={
+													expanded
+														? "M4 1h7v7H9V3H4zM1 4h7v7H1zm2 2v3h3V6z"
+														: "M1 1h10v10H1zm2 3v5h6V4z"
+												}
+											/>
+										</svg>
 									</button>
 								)}
 								<button
@@ -346,7 +360,16 @@ export function GameDock({
 									aria-label="Close window"
 									onClick={() => onNavigate("dashboard")}
 								>
-									×
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 12 12"
+										shapeRendering="crispEdges"
+									>
+										<path
+											fill="currentColor"
+											d="M2 2h2v1h1v1h2V3h1V2h2v2H9v1H8v2h1v1h1v2H8V9H7V8H5v1H4v1H2V8h1V7h1V5H3V4H2z"
+										/>
+									</svg>
 								</button>
 							</div>
 							<div className="game-window-body game-scrollbar" key={activeKind}>
