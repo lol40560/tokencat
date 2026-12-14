@@ -50,19 +50,26 @@ Codex's 13-state animation engine currently expects a placeholder `cat.png`. Map
 
 | # | Engine State | Target Sprite Sheet Path | Sheet Size | Frames | Frame Duration | FPS | Loop Behavior | Status | Recommended Fallback Until Canonical GIF Arrives |
 |---:|---|---|---:|---:|---:|---:|---|---|---|
-| 1 | `idle` | `assets/pixel-art/sprites/cat-idle.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `assets/pixel-art/mascot/mascot_idle.png` (subtle CSS 1px bob optional) |
-| 2 | `blink` | `assets/pixel-art/sprites/cat-blink.png` | `128×32` | 4 | `125 ms` | 8 | `occasional` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 3 | `walk` | `assets/pixel-art/sprites/cat-walk.png` | `256×32` | 8 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render View 2 (`x=32..64`) of `mascot_reference.png` (flip horizontally for right) |
-| 4 | `coding` | `assets/pixel-art/sprites/cat-coding.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `mascot_idle.png` |
-| 5 | `drinking` | `assets/pixel-art/sprites/cat-drinking.png` | `192×32` | 6 | `167 ms` | 6 | `loop` | `legacy` (awaiting canonical Mochi GIF) | Render `mascot_idle.png` + `items/water-drop.png` badge |
-| 6 | `sleeping` | `assets/pixel-art/sprites/cat-sleeping.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 7 | `crying` | `assets/pixel-art/sprites/cat-crying.png` | `128×32` | 4 | `167 ms` | 6 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 8 | `confused` | `assets/pixel-art/sprites/cat-confused.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 9 | `celebrating` | `assets/pixel-art/sprites/cat-celebrating.png` | `192×32` | 6 | `100 ms` | 10 | `once` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 10 | `cooked` | `assets/pixel-art/sprites/cat-cooked.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 11 | `touch-grass` | `assets/pixel-art/sprites/cat-touch-grass.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 12 | `philosophical` | `assets/pixel-art/sprites/cat-philosophical.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` |
-| 13 | `error` | `assets/pixel-art/sprites/cat-error.png` | `192×32` | 6 | `125 ms` | 8 | `once` | `missing` (awaiting manual Gemini GIF) | Render `mascot_idle.png` (1px horizontal shake optional) |
+| 1 | `idle` | `assets/pixel-art/sprites/cat-idle.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | **`canonical_approved` (READY)** | — |
+| 2 | `blink` | `assets/pixel-art/sprites/cat-blink.png` | `128×32` | 4 | `125 ms` | 8 | `occasional` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` or `mascot_idle.png` |
+| 3 | `walk` | `assets/pixel-art/sprites/cat-walk.png` | `256×32` | 8 | `125 ms` | 8 | `loop` | `missing` (awaiting manual Gemini GIF) | Render View 2 (`x=32..64`) of `mascot_reference.png` |
+| 4 | `coding` | `assets/pixel-art/sprites/cat-coding.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | **`canonical_approved` (READY)** | — |
+| 5 | `drinking` | `assets/pixel-art/sprites/cat-drinking.png` | `192×32` | 6 | `167 ms` | 6 | `loop` | **`canonical_approved` (READY)** | — |
+| 6 | `sleeping` | `assets/pixel-art/sprites/cat-sleeping.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 7 | `crying` | `assets/pixel-art/sprites/cat-crying.png` | `128×32` | 4 | `167 ms` | 6 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 8 | `confused` | `assets/pixel-art/sprites/cat-confused.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 9 | `celebrating` | `assets/pixel-art/sprites/cat-celebrating.png` | `192×32` | 6 | `100 ms` | 10 | `once` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 10 | `cooked` | `assets/pixel-art/sprites/cat-cooked.png` | `192×32` | 6 | `125 ms` | 8 | `loop` | **`canonical_approved` (READY)** | — |
+| 11 | `touch-grass` | `assets/pixel-art/sprites/cat-touch-grass.png` | `128×32` | 4 | `250 ms` | 4 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 12 | `philosophical` | `assets/pixel-art/sprites/cat-philosophical.png` | `128×32` | 4 | `333 ms` | 3 | `loop` | `missing` (awaiting manual Gemini GIF) | Render `cat-idle.png` |
+| 13 | `error` | `assets/pixel-art/sprites/cat-error.png` | `192×32` | 6 | `125 ms` | 8 | `once` | `missing` (awaiting manual Gemini GIF) | Render `cat-cooked.png` or `mascot_idle.png` |
+
+### Browser Extension Popup & In-Page Companion Guidance
+- All 4 approved canonical Mochi animations (`cat-idle`, `cat-coding`, `cat-drinking`, `cat-cooked`) and `mascot_idle.png` / `mascot_icon.png` (`16×16`) have been visually verified on both light (`#EDEBD6`) and dark (`#1C2119`) surfaces with zero chroma fringe.
+- Recommended extension rendering sizes:
+  - **Toolbar icon**: `assets/pixel-art/mascot/mascot_icon.png` (`16×16`, nearest-neighbor scaled to `32×32` / `48×48` / `128×128`)
+  - **Popup companion**: `32×32` sprite sheet rendered at `64×64` (`2×`) or `96×96` (`3×`) with `image-rendering: pixelated`
+  - **In-page floating companion**: `64×64` (`2×`) transparent canvas/div, anchored at bottom-center `(16, 31)` so state transitions between `idle`, `coding`, `drinking`, and `cooked` never jitter.
 
 > **Extended / Optional States** (planned after the 13 core states, also `missing` awaiting manual Gemini GIFs): `sunglasses` (`128×32`, 4f @ 6 FPS, `once`), `ghost` (`128×32`, 4f @ 4 FPS, `loop`), `robot` (`128×32`, 4f @ 6 FPS, `loop`), `server-admin` (`128×32`, 4f @ 6 FPS, `loop`).
 

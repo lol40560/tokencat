@@ -180,7 +180,7 @@
     {
       "asset_id": "cat-idle",
       "filename": "assets/pixel-art/sprites/cat-idle.png",
-      "description": "Pre-canonical idle breathing draft (queued for canonical Gemini GIF upgrade)",
+      "description": "Canonical Mochi animation: cat-idle",
       "native_dimensions": "128x32",
       "frame_count": 4,
       "frame_width": 32,
@@ -193,14 +193,17 @@
       "animation_duration_ms": 1000,
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-idle.gif",
-      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "legacy",
-      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-idle/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 4,
+      "production_status": "canonical_approved",
+      "review_flags": []
     },
     {
       "asset_id": "cat-coding",
       "filename": "assets/pixel-art/sprites/cat-coding.png",
-      "description": "Pre-canonical coding draft (queued for canonical Gemini GIF upgrade)",
+      "description": "Canonical Mochi animation: cat-coding",
       "native_dimensions": "192x32",
       "frame_count": 6,
       "frame_width": 32,
@@ -213,14 +216,17 @@
       "animation_duration_ms": 750,
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-coding.gif",
-      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "legacy",
-      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-coding/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 6,
+      "production_status": "canonical_approved",
+      "review_flags": []
     },
     {
       "asset_id": "cat-drinking",
       "filename": "assets/pixel-art/sprites/cat-drinking.png",
-      "description": "Pre-canonical drinking draft (queued for canonical Gemini GIF upgrade)",
+      "description": "Canonical Mochi animation: cat-drinking",
       "native_dimensions": "192x32",
       "frame_count": 6,
       "frame_width": 32,
@@ -230,12 +236,15 @@
         "y": 31
       },
       "fps": 6,
-      "animation_duration_ms": 1000,
+      "animation_duration_ms": 1002,
       "loop_behavior": "loop",
       "preview_gif": "assets/pixel-art/previews/cat-drinking.gif",
-      "source_generation_method": "antigravity-image-generator (pre-canonical draft)",
-      "production_status": "legacy",
-      "legacy_reason": "Pre-canonical mascot design (predates canonical Mochi with half-lidded eyes, purple collar, and golden bell). Do not mix silently with Mochi."
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-drinking/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 6,
+      "production_status": "canonical_approved",
+      "review_flags": []
     },
     {
       "asset_id": "headquarters-day",
@@ -362,13 +371,53 @@
       "loop_behavior": "none",
       "source_generation_method": "antigravity-image-generator (unverified backend; user-approved)",
       "production_status": "production_ready"
+    },
+    {
+      "asset_id": "ach-completely-cooked",
+      "filename": "assets/pixel-art/achievements/completely-cooked.png",
+      "description": "Imported ach icon: completely-cooked",
+      "native_dimensions": "32x32",
+      "frame_count": 1,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 16
+      },
+      "animation_duration_ms": 0,
+      "loop_behavior": "none",
+      "source_generation_method": "gemini-manual-image",
+      "production_status": "production_ready"
+    },
+    {
+      "asset_id": "cat-cooked",
+      "filename": "assets/pixel-art/sprites/cat-cooked.png",
+      "description": "Canonical Mochi animation: cat-cooked",
+      "native_dimensions": "192x32",
+      "frame_count": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor_position": {
+        "x": 16,
+        "y": 31
+      },
+      "fps": 8,
+      "animation_duration_ms": 750,
+      "loop_behavior": "loop",
+      "preview_gif": "assets/pixel-art/previews/cat-cooked.gif",
+      "frames_dir": "assets/pixel-art/sprites/frames/cat-cooked/",
+      "source_generation_method": "gemini-manual-gif (canonical Mochi)",
+      "raw_gif_frames": 30,
+      "distinct_frames": 6,
+      "production_status": "canonical_approved",
+      "review_flags": []
     }
   ],
   "mascot_name": "Mochi",
   "state_mappings": {
     "idle": {
       "asset_id": "cat-idle",
-      "status": "legacy",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 4,
       "fps": 4,
@@ -395,7 +444,7 @@
     },
     "coding": {
       "asset_id": "cat-coding",
-      "status": "legacy",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 6,
       "fps": 8,
@@ -404,7 +453,7 @@
     },
     "drinking": {
       "asset_id": "cat-drinking",
-      "status": "legacy",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 6,
       "fps": 6,
@@ -449,7 +498,7 @@
     },
     "cooked": {
       "asset_id": "cat-cooked",
-      "status": "missing",
+      "status": "canonical_approved",
       "fallback_asset_id": "mascot_idle",
       "frame_count": 6,
       "fps": 8,
