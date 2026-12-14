@@ -39,7 +39,10 @@ test("local import, error recovery, retention, export and clear", async ({
 		],
 	};
 	await upload(snapshot);
-	await expect(page.getByText(/Celebrating/)).toBeVisible();
+	await expect(page.locator(".world canvas")).toHaveAttribute(
+		"data-clip",
+		"cat-celebrating",
+	);
 	await page.reload();
 	await expect(page.locator(".metrics")).toContainText("1,237");
 	const browser = {
@@ -84,6 +87,7 @@ test("local import, error recovery, retention, export and clear", async ({
 	expect((await download).suggestedFilename()).toBe("usage.local.json");
 	await page.goto("/settings");
 	await page.getByLabel("Humor").selectOption("Off");
+	await page.getByRole("button", { name: "Saves", exact: true }).click();
 	page.once("dialog", (d) => d.accept());
 	await page.getByText("Clear local data").click();
 	await page
@@ -105,7 +109,9 @@ for (const width of [360, 768, 1280])
 		await page.getByLabel("Toggle theme").click();
 		await expect(page.locator(".game")).toHaveClass(/dark/);
 		await page.getByText("Explore demo").click();
-		await expect(page.getByText(/SYNTHETIC DEMO/)).toBeVisible();
+		await expect(
+			page.getByRole("link", { name: /exit synthetic demo/i }),
+		).toBeVisible();
 		await page
 			.getByRole("navigation", { name: "Game dock" })
 			.getByRole("button", { name: "Stats" })
@@ -114,7 +120,10 @@ for (const width of [360, 768, 1280])
 		await expect(page.locator(".chart div")).toHaveCount(30);
 		await page.keyboard.press("Escape");
 		await page.getByRole("button", { name: "Pet the cat" }).click();
-		await expect(page.getByText(/Celebrating/)).toBeVisible();
+		await expect(page.locator(".world canvas")).toHaveAttribute(
+			"data-clip",
+			"cat-celebrating",
+		);
 		for (const path of [
 			"/dashboard?demo",
 			"/dev/sprite-lab",
@@ -164,7 +173,10 @@ test("lab, local PNGs, motion, offline and water interaction", async ({
 	await expect(page.getByLabel("Pause")).toBeChecked();
 	await page.goto("/environment");
 	await page.getByRole("button", { name: "Water details" }).click();
-	await expect(page.getByText(/Drinking/)).toBeVisible();
+	await expect(page.locator(".world canvas")).toHaveAttribute(
+		"data-clip",
+		"cat-drinking",
+	);
 	await context.setOffline(true);
 	await expect(page.getByText(/Offline · local/)).toBeVisible();
 	await context.setOffline(false);
@@ -196,6 +208,7 @@ test("room advances only while visible and responds to the window", async ({
 });
 test("browser retention applies only to local snapshots", async ({ page }) => {
 	await page.goto("/settings");
+	await page.getByRole("button", { name: "Saves", exact: true }).click();
 	page.once("dialog", (d) => d.accept());
 	await page.getByLabel("Browser retention").selectOption("30");
 	await page.goto("/stats");
@@ -391,6 +404,7 @@ test("all canonical animation cells, fixed scale and ground, inspector and HQ", 
 	for (const a of clips) {
 		await page.getByLabel("Mochi animation").selectOption(a.asset_id.slice(4));
 		await expect(c).toHaveAttribute("data-clip", a.asset_id);
+		await expect(c).toHaveAttribute("data-sprite-scale", "1");
 		if (a.loop_behavior === "once") {
 			await page.waitForTimeout(980);
 			await expect(c).toHaveAttribute("data-frame", String(a.frame_count - 1));
@@ -413,7 +427,7 @@ test("local-only Hall remains usable and idle blinks occasionally", async ({
 	await expect
 		.poll(() => c.getAttribute("data-clip"), {
 			intervals: [100],
-			timeout: 10000,
+			timeout: 18000,
 		})
 		.toBe("cat-blink");
 	await expect(c).toHaveAttribute("data-clip", "cat-idle");
@@ -442,7 +456,7 @@ test("reports separate hypotheses and opt-in local PNGs at mobile width", async 
 	for (const story of [false, true]) {
 		if (story) {
 			await page.goto("/wrapped?demo");
-			await page.getByText(/SYNTHETIC DEMO/).waitFor();
+			await page.getByRole("link", { name: /exit synthetic demo/i }).waitFor();
 			await page.getByRole("button", { name: "Yearly" }).click();
 			await expect(page.getByLabel(/Include my public/)).toHaveCount(0);
 			await page.getByLabel("Image size").first().selectOption("story");

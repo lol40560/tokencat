@@ -66,6 +66,11 @@ export function GameDock({
 	const lastFocused = useRef<string | undefined>(selected);
 	const wasOpen = useRef(open);
 	const origin = useRef({ x: 0, y: 0 });
+	const swapFrom = useRef<{
+		width: number;
+		height: number;
+		anchor: number;
+	} | null>(null);
 
 	const closeWindow = useEffectEvent(() => onNavigate("dashboard"));
 	useEffect(() => {
@@ -87,6 +92,31 @@ export function GameDock({
 			source.current = selected;
 			lastFocused.current = selected;
 			heading.current?.focus({ preventScroll: true });
+			const previous = swapFrom.current;
+			const el = panel.current;
+			if (
+				previous &&
+				el &&
+				!matchMedia("(prefers-reduced-motion: reduce)").matches
+			) {
+				const next = el.getBoundingClientRect();
+				const limited = (ratio: number) => Math.min(1.1, Math.max(0.88, ratio));
+				el.getAnimations().forEach((animation) => {
+					animation.cancel();
+				});
+				el.animate(
+					[
+						{
+							scale: `${limited(previous.width / next.width)} ${limited(previous.height / next.height)}`,
+							translate: `${previous.anchor * 0.045}px 7px`,
+							opacity: 0.72,
+						},
+						{ scale: "1", translate: "0 0", opacity: 1 },
+					],
+					{ duration: 190, easing: "cubic-bezier(.2,.7,.25,1)" },
+				);
+			}
+			swapFrom.current = null;
 		} else if (wasOpen.current && lastFocused.current) {
 			buttons.current.get(lastFocused.current)?.focus({ preventScroll: true });
 		}
@@ -100,6 +130,7 @@ export function GameDock({
 		const state = spring.current;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let frame = 0;
+		let deadline: ReturnType<typeof setTimeout> | undefined;
 		let before = performance.now();
 		function locate() {
 			const button = buttons.current
@@ -129,13 +160,15 @@ export function GameDock({
 			);
 		}
 		function finish() {
+			cancelAnimationFrame(frame);
+			clearTimeout(deadline);
 			state.value = target;
 			state.velocity = 0;
 			paint();
 			if (!open) show(false);
 		}
 		function tick(time: number) {
-			if (reduced.matches) return finish();
+			if (reduced.matches || document.hidden) return finish();
 			if (!open) {
 				state.value = Math.max(
 					0,
@@ -166,15 +199,21 @@ export function GameDock({
 			else frame = requestAnimationFrame(tick);
 		}
 		locate();
-		if (reduced.matches || (state.value === target && state.velocity === 0))
+		if (
+			reduced.matches ||
+			document.hidden ||
+			(state.value === target && state.velocity === 0)
+		)
 			finish();
 		else {
 			paint();
 			frame = requestAnimationFrame(tick);
+			deadline = setTimeout(finish, 650);
 		}
 		addEventListener("resize", locate);
 		return () => {
 			cancelAnimationFrame(frame);
+			clearTimeout(deadline);
 			removeEventListener("resize", locate);
 		};
 	}, [open, shown]);
@@ -187,7 +226,7 @@ export function GameDock({
 				{dockItems.map(([label, key]) => (
 					<button
 						key={key}
-						title={label}
+						aria-label={label}
 						onKeyDown={(event) => {
 							const offset =
 								event.key === "ArrowRight"
@@ -213,9 +252,18 @@ export function GameDock({
 						}}
 						aria-pressed={selected === key}
 						aria-expanded={open && selected === key}
-						onClick={() =>
-							onNavigate(open && selected === key ? "dashboard" : key)
-						}
+						onClick={(event) => {
+							const rect = panel.current?.getBoundingClientRect();
+							const button = event.currentTarget.getBoundingClientRect();
+							if (open && selected !== key && rect)
+								swapFrom.current = {
+									width: rect.width,
+									height: rect.height,
+									anchor:
+										button.left + button.width / 2 - rect.left - rect.width / 2,
+								};
+							onNavigate(open && selected === key ? "dashboard" : key);
+						}}
 					>
 						<svg
 							aria-hidden="true"
@@ -224,12 +272,18 @@ export function GameDock({
 						>
 							<path fill="currentColor" fillRule="evenodd" d={glyph[label]} />
 						</svg>
-						<span>{label}</span>
+						<span className="dock-tooltip" aria-hidden="true">
+							{label}
+						</span>
 					</button>
 				))}
 			</nav>
 			{(open || shown) && (
-				<div className="game-window-position" data-expanded={expanded}>
+				<div
+					className="game-window-position"
+					data-kind={dockFor(content.current.route)}
+					data-expanded={expanded}
+				>
 					<div
 						className="game-window"
 						ref={panel}

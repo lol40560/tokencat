@@ -156,3 +156,33 @@ test("interrupts a spring and restores the latest dock button after Escape", asy
 	await expect(page.locator(".game-window")).toHaveCount(0);
 	await expect(water).toBeFocused();
 });
+
+test("quiet HUD, pet feedback and inventory preview distinguish actual ownership", async ({
+	page,
+}) => {
+	await page.goto("/dashboard?demo");
+	const demo = page.getByRole("link", { name: /exit synthetic demo/i });
+	await expect(demo).toHaveCount(1);
+	await expect(page.getByText("Save loaded")).toHaveCount(0);
+	await page.getByRole("button", { name: "Pet the cat" }).click();
+	await expect(page.locator(".world canvas")).toHaveAttribute(
+		"data-petting",
+		"true",
+	);
+	await expect(page.getByText("Prrr.")).toBeVisible();
+	const dock = page.getByRole("navigation", { name: "Game dock" });
+	await dock.getByRole("button", { name: "Inventory" }).click();
+	const slots = page.getByRole("dialog");
+	await slots
+		.getByRole("button", { name: "independent thought · Preview" })
+		.click();
+	await expect(
+		slots.getByRole("region", { name: "Item details" }),
+	).toContainText("Preview");
+	await expect(slots.getByText("Unlocked", { exact: true })).toHaveCount(0);
+	await expect(demo).toHaveCount(1);
+	await dock.getByRole("button", { name: "Stats" }).click();
+	await expect(page.getByRole("dialog")).toHaveAccessibleName(
+		"The Damage Report",
+	);
+});
