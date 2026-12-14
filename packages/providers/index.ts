@@ -172,9 +172,16 @@ export function adapter(provider: Provider) {
 				if (p.type === "user_message") {
 					id = p.id || hash([session, time, "prompt"]);
 				} else {
-					if (p.type !== "token_count" || !p.info) return;
+					if (p.type !== "token_count") return;
+					// A null info field may accompany a non-usage status update.
+					if (!p.info) return;
+					if (!p.info.total_token_usage && !p.info.last_token_usage) {
+						stage = "missingUsage";
+						throw Error();
+					}
 					const cumulative = p.info.total_token_usage;
 					const u = cumulative ?? p.info.last_token_usage;
+					// Advance the baseline even for undated rows. The common timestamp guard below rejects the event.
 					stage = "counter";
 					const current = metrics.parse({
 						input: num(u.input_tokens),
@@ -189,7 +196,7 @@ export function adapter(provider: Provider) {
 					if (cumulative) {
 						cumulativeRows++;
 						last.set(hash(session), current);
-						id = hash([session, current.input, current.output, u.total_tokens]);
+						id = hash([session, current]);
 						if (counters.has(String(id))) {
 							duplicates++;
 							return;

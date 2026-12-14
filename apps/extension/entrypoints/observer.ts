@@ -116,6 +116,8 @@ export default defineUnlistedScript(() => {
 			return;
 		}
 		if (q(selectors.failure)) {
+			status("Degraded");
+			timedOut = true;
 			attempt = undefined;
 			return;
 		}
@@ -246,6 +248,7 @@ export default defineUnlistedScript(() => {
 		(e) => {
 			if (!active || !e.isTrusted || !(e.target instanceof Element)) return;
 			const el = e.target;
+			if (el.closest('[disabled],[aria-disabled="true"]')) return;
 			if (el.closest(selectors.stop)) {
 				attempt = undefined;
 				return;

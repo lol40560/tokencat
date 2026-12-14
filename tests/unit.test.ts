@@ -426,3 +426,139 @@ import { social } from "../packages/humor-engine/social";
 it("offers at least 60 unique local Hall lines", () => {
 	expect(new Set(Object.values(social).flat()).size).toBeGreaterThanOrEqual(60);
 });
+
+import { interval, wrap } from "../apps/web/app/wrap";
+import { registry, scenario } from "../packages/environment-engine";
+import { betaLines } from "../packages/humor-engine/beta";
+import { endpoint } from "../packages/shared/transport";
+it("keeps historical local days separate and splits focused intervals on both clocks", () => {
+	const l = fresh();
+	l.data.timezone = "Asia/Taipei";
+	record(
+		l,
+		"Claude",
+		{ kind: "event", action: "prompts", id: crypto.randomUUID() },
+		Date.parse(timestamp),
+	);
+	expect(l.data.days[0].date).toBe("2026-01-02");
+	expect(l.utc?.days[0].date).toBe("2026-01-01");
+	record(
+		l,
+		"Claude",
+		{ kind: "tick", ms: 5000 },
+		Date.parse("2026-01-02T00:00:02Z"),
+	);
+	expect(l.utc?.days.map((d) => d.activeSeconds)).toEqual([3, 2]);
+	expect(l.data.days[0].activeSeconds).toBe(5);
+	const old = { ...l, utc: undefined };
+	record(
+		old,
+		"Gemini",
+		{ kind: "tick", ms: 5000 },
+		Date.parse("2026-01-02T16:00:01Z"),
+	);
+	expect(
+		old.data.days
+			.filter((d) => d.provider === "Gemini")
+			.map((d) => d.activeSeconds),
+	).toEqual([4, 1]);
+	expect(migrate(old).utc?.days).toHaveLength(1);
+});
+it("does not assign undated cumulative usage to the next day", () => {
+	const a = adapter("Codex");
+	for (const row of [meta, { ...event(5), timestamp: "invalid" }, event(7)])
+		a.line(JSON.stringify(row));
+	expect(a.result().invalid).toBe(1);
+	expect(
+		total(aggregate(a.result().events, "UTC").days[0].models[0].tokens),
+	).toBe(4);
+});
+it("keeps personal impact unknown, labels illustrative units and isolates boundaries", () => {
+	for (const workload of ["Codex CLI", "ChatGPT", "Gemini", "Claude", "token"])
+		expect(impact(workload)).toMatchObject({
+			coverage: 0,
+			directMl: null,
+			indirectMl: null,
+			wh: null,
+			gCO2e: null,
+		});
+	expect(registry[0].basis).toMatch(/Median/);
+	expect(scenario(0, 100, 30)).toMatchObject({
+		directMl: 780,
+		indirectMl: null,
+		label: expect.stringMatching(/Hypothetical/),
+	});
+	expect(scenario(1, 100, 1)).toMatchObject({
+		wh: 290,
+		directMl: 97,
+		indirectMl: 1100,
+		gCO2e: 150,
+	});
+	expect(registry[1].boundary).toContain("US sites only");
+	for (const n of [0, 1.5, NaN, 100001])
+		expect(() => scenario(1, n, 1)).toThrow();
+	expect(new Set(betaLines).size).toBeGreaterThanOrEqual(40);
+});
+it("Wrapped honors Monday weeks and leap years without fabricating missing data", () => {
+	expect(interval("2026-01-01", "Weekly")).toEqual([
+		"2025-12-29",
+		"2026-01-04",
+	]);
+	const empty = wrap(null, null, "2024-02-29", "Yearly");
+	expect(empty.cells).toHaveLength(366);
+	expect(empty).toMatchObject({
+		tokens: null,
+		prompts: null,
+		cost: null,
+		models: null,
+	});
+	const row = {
+		date: "2024-02-29",
+		source: "browser" as const,
+		provider: "Claude",
+		models: [42],
+		prompts: 4,
+		tokens: null,
+		cost: null,
+		incomplete: false,
+	};
+	expect(
+		wrap(null, null, row.date, "Monthly", [
+			row,
+			{ ...row, provider: "Gemini" },
+		]),
+	).toMatchObject({
+		favorite: "Claude + Gemini",
+		models: 1,
+		prompts: 8,
+		last: row.date,
+	});
+});
+it("restricts upload destinations and isolates deployment secrets", () => {
+	for (const bad of [
+		"http://example.com",
+		"https://a:b@example.com",
+		"https://example.com/path",
+		"https://example.com?x=2",
+		"file:///tmp",
+	])
+		expect(() => endpoint(bad)).toThrow();
+	expect(endpoint("https://hq.example")).toBe("https://hq.example/api/device");
+	expect(
+		JSON.parse(readFileSync("apps/web/vercel.json", "utf8")).installCommand,
+	).toContain("--frozen-lockfile");
+	const env = readFileSync("apps/web/.env.example", "utf8")
+		.split("\n")
+		.filter((l) => l && !l.startsWith("#"));
+	for (const line of env)
+		expect(line).toMatch(/^(SUPABASE|TOKENCAT)_[A-Z_]+=$/);
+});
+
+it("does not lose a new cumulative counter when previous rows omit optional totals", () => {
+	const a = adapter("Codex");
+	const duplicate = event(5);
+	Object.assign(duplicate.payload.info.total_token_usage, { total_tokens: 10 });
+	for (const row of [meta, event(5), duplicate, event(7)])
+		a.line(JSON.stringify(row));
+	expect(a.result().events).toHaveLength(2);
+});

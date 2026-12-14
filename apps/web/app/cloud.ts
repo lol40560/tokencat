@@ -14,7 +14,7 @@ export const categories = {
 	codex: ["Codex Congregation", "Codex CLI + Desktop tokens"],
 	gravity: ["Anti-Newton Society", "Antigravity tokens"],
 	models: ["Model Hoppers", "distinct recorded agent models"],
-	focus: ["Touch Grass Society", "estimated focused seconds"],
+	focus: ["Chronically Online", "estimated focused seconds"],
 } as const;
 export type Metric = keyof typeof categories;
 export const metrics = Object.keys(categories) as Metric[];
@@ -147,7 +147,12 @@ export type Account = {
 	};
 	preferences: { sync_enabled: boolean; retention_days: number };
 	device?: string;
-	devices: { device_id: string; revision: number; last_sync: string | null }[];
+	devices: {
+		connection: "agent" | "browser" | null;
+		device_id: string;
+		revision: number;
+		last_sync: string | null;
+	}[];
 	days: {
 		day: string;
 		provider: string;
@@ -157,6 +162,8 @@ export type Account = {
 		seconds: number | null;
 		visible: number | null;
 		cost: number | null;
+		supported: boolean;
+		validated: boolean;
 		approved: boolean;
 		suspicious: boolean;
 		incomplete: boolean;

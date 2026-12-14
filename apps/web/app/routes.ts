@@ -12,6 +12,7 @@ export const titles: Record<string, string> = {
 	friends: "Fellow NPCs",
 	profile: "Character Sheet",
 	public: "Public player profile",
-	wrapped: "Your Annual Damage",
+	wrapped: "AI Wrapped",
+	development: "The Cost of Our Hypocrisy",
 	"dev/sprite-lab": "Sprite lab",
 };

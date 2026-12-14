@@ -29,6 +29,8 @@
     "packages/ui/assets.ts",
     "scripts/assets.ts",
     "packages/shared/browser.ts",
+    "packages/shared/transport.ts",
+    "packages/humor-engine/beta.ts",
     "packages/humor-engine/browser.ts",
     "scripts/extension-art.ts",
     "packages/humor-engine/social.ts"

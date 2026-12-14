@@ -9,6 +9,7 @@ import {
 	writeFileSync,
 	rmSync,
 } from "node:fs";
+import { feed } from "./feed";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
@@ -52,20 +53,28 @@ async function run() {
 		cache = join(root, "cache-v1.json");
 	if (v.help || !cmd) {
 		console.log(
-			"Local only. discover | scan | audit --consent [--codex DIR] [--claude DIR] [--antigravity DIR] [--tz ZONE] [--file NEW.local.json] [--queue]\nRead all plain JSONL under selected roots. With no flags, use configured CODEX_HOME and CLAUDE_CONFIG_DIR.\nimport | export --file FILE · doctor · clear --yes",
+			"Local by default. pair --consent (stdin) | disconnect | retry | discover | scan | audit --consent [--codex DIR] [--claude DIR] [--antigravity DIR] [--tz ZONE] [--file NEW.local.json] [--queue]\nRead all plain JSONL under selected roots. With no flags, use configured CODEX_HOME and CLAUDE_CONFIG_DIR.\nimport | export --file FILE · doctor · clear --yes",
 		);
 		return;
 	}
+	if (["pair", "disconnect", "retry"].includes(cmd)) {
+		if (cmd === "pair" && !v.consent) throw Error();
+		mkdirSync(root, { recursive: true, mode: 0o700 });
+		await feed(root, cmd, save);
+		return;
+	}
 	if (cmd === "doctor") {
+		await feed(root, cmd, save);
 		console.log({
 			node: process.version,
-			localOnly: true,
+			localOnly: !existsSync(join(root, "connection.private.json")),
 			snapshot: existsSync(file),
 			queued: existsSync(queue),
 		});
 		return;
 	}
 	if (cmd === "clear" && v.yes) {
+		await feed(root, cmd, save);
 		for (const f of [file, queue, cache]) rmSync(f, { force: true });
 		return;
 	}
@@ -134,12 +143,12 @@ async function run() {
 			continue;
 		}
 		const list = [...files(dir)];
-		if (!list.length) unavailable = true;
+		const before = Object.keys(next).length;
 		console.log(provider, list.length, "JSONL candidates");
 		if (cmd === "discover") continue;
 		for (const f of list) {
 			const s = lstatSync(f),
-				key = hash([4, provider, resolve(f), s.size, s.ctimeMs, s.ino]);
+				key = hash([6, provider, resolve(f), s.size, s.ctimeMs, s.ino]);
 			if (old[key]) {
 				next[key] = old[key];
 				reused++;
@@ -159,6 +168,13 @@ async function run() {
 			}
 			next[key] = result;
 		}
+		// A directory containing only unrelated or unrecognized JSONL is missing coverage.
+		if (
+			!Object.values(next)
+				.slice(before)
+				.some((x) => x.events.length)
+		)
+			unavailable = true;
 	}
 	if (cmd === "discover") return;
 	const result = aggregate(
@@ -251,6 +267,29 @@ async function run() {
 	save(file, result);
 	if (v.queue) save(queue, result);
 	else rmSync(queue, { force: true });
+	if (existsSync(join(root, "connection.private.json"))) {
+		const utc = aggregate(
+			Object.values(next).flatMap((x) => x.events),
+			"UTC",
+		);
+		if (result.incomplete) utc.incomplete = true;
+		const sources = new Map<string, Set<string>>();
+		for (const { events } of Object.values(next))
+			for (const e of events) {
+				const id = new Date(e.time).toISOString().slice(0, 10) + e.provider;
+				if (!sources.has(id)) sources.set(id, new Set());
+				sources.get(id)?.add(e.session);
+			}
+		await feed(
+			root,
+			cmd,
+			save,
+			utc,
+			Object.fromEntries(
+				[...sources].map(([id, s]) => [id, hash([...s].sort())]),
+			),
+		);
+	}
 }
 run().catch(() => {
 	console.error(

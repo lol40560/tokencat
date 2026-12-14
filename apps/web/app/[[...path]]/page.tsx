@@ -10,5 +10,13 @@ export default async function Page({
 	const route =
 		path.length === 2 && path[0] === "u" ? "public" : path.join("/");
 	if (!Object.hasOwn(titles, route)) notFound();
-	return <Game route={route} player={path[1]} />;
+	let report: number[] | undefined;
+	if (
+		route === "development" &&
+		process.env.TOKENCAT_FOUNDER_APPROVAL === "approved-project-only"
+	) {
+		const raw = process.env.TOKENCAT_DEVELOPMENT_TOTALS ?? "";
+		if (/^\d{1,14},\d{1,14}$/.test(raw)) report = raw.split(",").map(Number);
+	}
+	return <Game reportData={report} route={route} player={path[1]} />;
 }

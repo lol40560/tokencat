@@ -1,6 +1,6 @@
-# The Dependency · Chromium local alpha
+# The Dependency · Chromium private beta candidate
 
-The extension works independently of HQ. There is no account, server connection, model API, telemetry or automatic synchronization. A provider's own website still needs its normal connection to submit messages.
+The extension works independently of HQ. [Optional signed uploads](BETA.md) require separate pairing and cloud consent. Local use has no server dependency, model API or telemetry. A chat site still needs its normal connection. Erasing local data removes the local signing key. Revoke in Player to remove cloud records.
 
 ## Install
 

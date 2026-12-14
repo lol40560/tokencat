@@ -6,7 +6,7 @@ export default defineConfig({
 	manifest: {
 		name: "TokenCat · The Dependency",
 		description:
-			"Count confirmed AI activity on sites you enable. Private local aggregates, no account.",
+			"Count confirmed AI activity on sites you enable. Local by default with optional paired sync.",
 		permissions: ["storage", "scripting"],
 		optional_host_permissions: sites.map(origin),
 		incognito: "not_allowed",

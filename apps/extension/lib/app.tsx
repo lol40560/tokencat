@@ -64,6 +64,67 @@ function exportFile(report: Report) {
 	a.click();
 	setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+function ConnectionPanel() {
+	const [label, set] = useState("Checking…");
+	const send = useCallback(async (kind: string, code = "", origin = "") => {
+		try {
+			const result = await chrome.runtime.sendMessage({ kind, code, origin });
+			set(result?.status ?? "Connection failed. Check HQ and the code.");
+		} catch {
+			set("Connection unavailable.");
+		}
+	}, []);
+	useEffect(() => {
+		void send("diagnose");
+	}, [send]);
+	return (
+		<section>
+			<h3>Automatic upload</h3>
+			<p>
+				Optional. Pair only with your own Player account. Send UTC counts,
+				models and optional estimates from retained observations for enabled
+				sites. Global pause stops uploads. Disconnect stops local delivery.
+				Revoke in Player to erase uploads.
+			</p>
+			<p role="status">{label}</p>
+			<form
+				onSubmit={(e) => {
+					e.preventDefault();
+					const f = new FormData(e.currentTarget);
+					void send(
+						"pair",
+						String(f.get("code")).trim(),
+						String(f.get("origin")),
+					);
+					e.currentTarget.reset();
+				}}
+			>
+				<label>
+					Trusted HQ origin{" "}
+					<input
+						type="url"
+						name="origin"
+						required
+						defaultValue="http://127.0.0.1:3377"
+					/>
+				</label>
+				<label>
+					One-time code{" "}
+					<input type="password" autoComplete="off" name="code" required />
+				</label>
+				<button type="submit">Connect and upload</button>
+			</form>
+			<p>
+				<button type="button" onClick={() => send("retry")}>
+					Retry / status
+				</button>{" "}
+				<button type="button" onClick={() => send("disconnect")}>
+					Disconnect
+				</button>
+			</p>
+		</section>
+	);
+}
 function App({ full }: { full: boolean }) {
 	const [report, update] = useState<Report>(),
 		[error, warn] = useState(""),
@@ -265,7 +326,7 @@ function App({ full }: { full: boolean }) {
 												: "welcome",
 									(count ?? 0) + new Date().getDate(),
 								)
-							: "Local counters only."}
+							: "Local counters · check upload settings."}
 					</div>
 				</div>
 			</div>
@@ -407,8 +468,8 @@ function App({ full }: { full: boolean }) {
 						</label>
 						<p>
 							Export the file, then use Import JSON at HQ. Browser imports
-							replace only browser counters. No automatic connection or cloud
-							sync. Revoking a site stops new observations and keeps existing
+							replace only browser counters. Automatic upload requires separate
+							pairing. Revoking a site stops new observations and keeps existing
 							statistics.
 						</p>
 						<button
@@ -428,6 +489,7 @@ function App({ full }: { full: boolean }) {
 					</section>
 				</>
 			)}
+			{full && <ConnectionPanel />}
 			<footer>
 				<button type="button" onClick={() => exportFile(report)}>
 					↓ Export JSON

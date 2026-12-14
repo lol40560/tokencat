@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { algorithm, pair, flush } from "../packages/shared/transport.ts";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import {
+	mkdtempSync,
+	statSync,
+	writeFileSync,
+	rmSync,
+	mkdirSync,
+} from "node:fs";
 import { chromium } from "@playwright/test";
 const root = "http://127.0.0.1:3377";
 const url = "http://127.0.0.1:54321";
@@ -164,6 +173,12 @@ const approve = (who) =>
 	sql(`update public.hall_days set approved=true where user_id='${who.id}'`);
 let chrome;
 try {
+	assert.equal(sql("select enabled from tc.rank_gate"), "f");
+	assert.equal(
+		sql("select count(*) from auth.users"),
+		"0",
+		"Disposable empty test stack required",
+	);
 	const a = await user(),
 		b = await user(),
 		c = await user();
@@ -253,12 +268,33 @@ try {
 	assert.deepEqual(both.sort(), [200, 409]);
 	ok("serialized concurrent uploads");
 	const second = (await api(a, "register")).device;
-	await api(a, "sync", packet(second));
+	await api(a, "sync", {
+		...packet(second),
+		agent: {
+			...agent,
+			timezone: "Asia/Taipei",
+			days: [{ ...agent.days[0], prompts: 19 }],
+		},
+	});
+	const mixed = await api(a, "account");
+	assert(mixed.days.some((d) => d.zone === "Asia/Taipei" && d.prompts === 19));
+	assert.deepEqual(
+		mixed.calendar.filter((d) => d.source === "agent").map((d) => d.prompts),
+		[12],
+	);
+	ok(
+		"legacy local calendar kept without masking an independent UTC representation",
+	);
 	await api(a, "settings", profile);
 	assert.equal((await api(null, "board", board)).total, 0);
 	assert.equal((await api(null, "sheet", profile.handle)).metrics.length, 0);
 	ok("no automatic promotion of experimental metrics");
 	approve(a);
+	assert.equal((await api(null, "board", board)).total, 0);
+	sql("update tc.rank_gate set enabled=true");
+	assert.equal((await api(null, "board", board)).total, 0);
+	sql("update tc.adapters set validated=true");
+	ok("competition off by default, local fixture gate only");
 	const ranks = await api(a, "board", board);
 	assert.equal(ranks.mine, 1);
 	assert.equal(ranks.rows[0].score, 5000);
@@ -458,6 +494,152 @@ try {
 	assert.equal((await api(a, "withdraw")).days.length, 0);
 	await api(a, "sync", packet(second, 2), 409);
 	ok("revoked devices and consent withdrawal");
+	const owner = await user();
+	await api(owner, "pair", "agent", 409);
+	await api(owner, "consent");
+	const keys = await crypto.subtle.generateKey(algorithm, false, [
+		"sign",
+		"verify",
+	]);
+	const { code } = await api(owner, "pair", "browser");
+	const connection = await pair(root, "browser", code, keys);
+	await assert.rejects(pair(root, "browser", code, keys));
+	const save = async () => {};
+	const real = globalThis.fetch;
+	let replay;
+	try {
+		globalThis.fetch = async (endpoint, opts) => {
+			replay = opts;
+			const response = await real(endpoint, opts);
+			assert.equal(response.status, 200);
+			throw Error("lost ack");
+		};
+		await flush(connection, keys.privateKey, browser, save);
+	} finally {
+		globalThis.fetch = real;
+	}
+	assert.equal(connection.status, "Queued");
+	assert(replay);
+	const forged = JSON.parse(replay.body);
+	forged.message += " ";
+	assert.equal(
+		(
+			await fetch(`${root}/api/device`, {
+				...replay,
+				body: JSON.stringify(forged),
+			})
+		).status,
+		401,
+	);
+	await flush(connection, keys.privateKey, browser, save);
+	await flush(connection, keys.privateKey, browser, save);
+	assert.equal(connection.revision, 1);
+	const more = { ...browser, days: [{ ...browser.days[0], prompts: 11 }] };
+	await flush(connection, keys.privateKey, more, save);
+	assert.equal(connection.revision, 2);
+	ok(
+		"one-use pairing, tampering denial, lost acknowledgement, idempotency and incremental update",
+	);
+	const dir = resolve("apps/extension/.output/chrome-mv3");
+	const ctx = await chromium.launchPersistentContext("", {
+		headless: true,
+		channel: "chromium",
+		args: [
+			`--disable-extensions-except=${dir}`,
+			`--load-extension=${dir}`,
+			"--disable-background-networking",
+		],
+	});
+	try {
+		const sw =
+			ctx.serviceWorkers()[0] ??
+			(await ctx.waitForEvent("serviceworker", { timeout: 6000 }));
+		const ui = await ctx.newPage();
+		ui.setDefaultTimeout(5000);
+		await ui.goto(new URL("options.html", sw.url()).href);
+		await ui.getByText("Local only", { exact: true }).first().waitFor();
+		await ui.evaluate(async (utc) => {
+			const { ledger } = await chrome.storage.local.get("ledger");
+			ledger.utc = utc;
+			ledger.prefs.sites.Claude.enabled = true;
+			await chrome.storage.local.set({ ledger });
+		}, browser);
+		await ui
+			.getByLabel("One-time code")
+			.fill((await api(owner, "pair", "browser")).code);
+		await ui.getByText("Connect and upload").click();
+		await ui.getByText(/Synced/).waitFor();
+		assert.equal((await api(owner, "account")).combined[0].prompts, 19);
+		await ui.screenshot({ path: `${shots}/Connection.png`, fullPage: true });
+	} finally {
+		await ctx.close();
+	}
+	ok(
+		"packaged Chromium options and independent signed devices add on same UTC day",
+	);
+	await api(owner, "revoke", { device: connection.device });
+	await flush(connection, keys.privateKey, browser, save);
+	assert.equal(connection.status, "Revoked");
+	assert.equal((await api(owner, "account")).combined[0].prompts, 8);
+	ok("revoked key denied and only its totals removed");
+	const tmp = mkdtempSync(join(tmpdir(), "tc-beta-"));
+	try {
+		const logs = join(tmp, "logs");
+		mkdirSync(logs);
+		const records = [
+			{ type: "session_meta", payload: { id: "fixture" } },
+			{ type: "turn_context", payload: { model: "gpt-5-mini" } },
+			{
+				type: "event_msg",
+				timestamp: `${date}T17:00:00Z`,
+				payload: {
+					type: "token_count",
+					info: { total_token_usage: { input_tokens: 7, output_tokens: 3 } },
+				},
+			},
+		];
+		writeFileSync(
+			join(logs, "test.jsonl"),
+			records.map((x) => JSON.stringify(x)).join("\n"),
+		);
+		for (const k of ["first", "mirror"]) {
+			const home = join(tmp, k);
+			const cli = (args, input = "") =>
+				execFileSync(
+					process.execPath,
+					["--import", "tsx", "apps/collector/index.ts", ...args],
+					{
+						input,
+						encoding: "utf8",
+						env: {
+							PATH: process.env.PATH,
+							HOME: tmp,
+							TOKENCAT_HOME: home,
+							TOKENCAT_HQ_ORIGIN: root,
+						},
+					},
+				);
+			cli(["pair", "--consent"], (await api(owner, "pair", "agent")).code);
+			assert.equal(
+				statSync(join(home, "connection.private.json")).mode & 511,
+				384,
+			);
+			for (let j = 0; j < 2; j++)
+				assert.match(
+					cli(["scan", "--consent", "--codex", logs, "--tz", "Asia/Taipei"]),
+					/Synced revision 1/,
+				);
+			cli(["clear", "--yes"]);
+		}
+		const state = await api(owner, "account");
+		assert.equal(state.days.length, 3);
+		assert.equal(state.combined.find((x) => x.source === "agent").tokens, 10);
+		await api(owner, "withdraw");
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+	ok("collector CLI sync, owner-only key, copied session lineage counted once");
+
 	await page.setViewportSize({ width: 1180, height: 1600 });
 	await page.goto(`${root}/profile`);
 	await page.getByLabel("Email").fill(a.email);
@@ -478,6 +660,16 @@ try {
 	await page.getByText(/Sync complete/).waitFor();
 	await page.getByText(/Device 1 · v1/).waitFor();
 	await page.screenshot({ path: `${shots}/Account.png`, fullPage: true });
+	await page.goto(`${root}/wrapped`);
+	await page.getByRole("button", { name: "Use synced UTC days" }).click();
+	await page
+		.getByText(/Recorded agent tokens · 5,000/)
+		.waitFor({ timeout: 5000 });
+	await page.getByLabel(/Include my public/).check();
+	await page.getByLabel(/Export this summary/).check();
+	await page.getByText("Save PNG").click();
+	await page.getByText(/Export failed/).waitFor({ timeout: 4000 });
+	ok("private calendar projection and profile link refusal");
 	await chrome.close();
 	ok("email login and actual offline queue recovery");
 	let limit = 0;
@@ -496,6 +688,10 @@ try {
 	assert.equal((await api(null, "board", board)).total, 0);
 	ok("account cascade and public removal");
 } finally {
+	if (ids.length)
+		sql(
+			"update tc.rank_gate set enabled=false;update tc.adapters set validated=false",
+		);
 	await chrome?.close();
 	for (const id of ids)
 		await backend(`/auth/v1/admin/users/${id}`, secret, undefined, "DELETE");

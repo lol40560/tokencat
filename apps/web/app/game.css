@@ -819,3 +819,117 @@ label {
 		font-size: 13px;
 	}
 }
+.reports {
+	display: grid;
+	gap: 20px;
+	grid-template-columns: minmax(0, 1fr);
+	margin: 20px 0;
+}
+.reports .panel {
+	margin: 0;
+	min-width: 0;
+}
+.reports input:not([type="checkbox"]) {
+	background: var(--surface);
+	color: var(--fg);
+	border: 3px solid var(--edge);
+	padding: 8px;
+	font: 18px var(--pixel);
+	max-width: 100%;
+	min-height: 44px;
+}
+.reports label,
+.share {
+	display: grid;
+	gap: 8px;
+}
+.reports summary {
+	cursor: pointer;
+	font: 700 20px var(--pixel);
+	padding: 14px 0;
+}
+.share {
+	border-top: 3px dashed var(--fill);
+	margin-top: 20px;
+	justify-items: start;
+	gap: 16px;
+}
+.share h3 {
+	margin-bottom: 0;
+}
+.share label {
+	display: block;
+}
+.reports .share input {
+	accent-color: var(--fill);
+	width: 18px;
+	height: 18px;
+}
+.share button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+.drop {
+	display: grid;
+	grid-template-columns: 220px 1fr;
+	align-items: center;
+	gap: 32px;
+	margin: 28px auto;
+}
+.drop > div:first-child {
+	text-align: center;
+}
+.tank {
+	position: relative;
+	background: var(--tile);
+	width: 148px;
+	height: 176px;
+	margin: 0 auto 16px;
+	border: 5px solid var(--ink);
+	box-shadow:
+		6px 6px var(--edge),
+		inset 0 0 0 4px var(--surface);
+}
+.drop .tank > div {
+	position: absolute;
+	bottom: 0;
+	width: 100%;
+	background: repeating-linear-gradient(#49798f 0 8px, #6b99ad 8px 12px);
+	border-top: 4px solid #9dbfcc;
+}
+.tank:after {
+	position: absolute;
+	content: "";
+	inset: 8px auto 8px 8px;
+	width: 18px;
+	background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 16px);
+}
+.tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 18px 0;
+}
+.tiles i {
+	width: 13px;
+	height: 13px;
+	background: var(--tile);
+}
+.tiles i[data-seen="true"] {
+	background: var(--fill);
+}
+@media (max-width: 650px) {
+	.drop {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+	.reports .panel {
+		padding: 14px;
+	}
+	.reports .row {
+		gap: 12px;
+	}
+	.reports select {
+		max-width: 100%;
+	}
+}

@@ -4,7 +4,7 @@
 
 Track your prompts. Flex your brainrot. Question your life choices.
 
-Milestone 4 · Hall of Shame local alpha with canonical Mochi and a manifest-driven Asset Inspector. Explore a playable pixel room, inspect a synthetic dashboard or bring a sanitized snapshot. No account, cloud keys or image services required.
+Milestone 4.5 · [Private beta guide and release gates](docs/BETA.md). Visit /environment for The Last Drop, /wrapped for opt-in PNG reports and /development for founder-approved disclosure. Local play requires no account or cloud keys. Private UTC device feeds are optional. Competitive rankings remain closed.
 
 ## Start
 

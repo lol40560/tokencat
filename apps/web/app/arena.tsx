@@ -165,7 +165,10 @@ function Login({ db }: { db: SupabaseClient }) {
 							options: { redirectTo: `${location.origin}/profile` },
 						})
 					: type === "signup"
-						? await db.auth.signUp(cred)
+						? await db.auth.signUp({
+								...cred,
+								options: { emailRedirectTo: `${location.origin}/profile` },
+							})
 						: await db.auth.signInWithPassword(cred);
 			set(
 				res.error
@@ -369,6 +372,7 @@ function Ranks({ client }: { client: Client | null }) {
 			<section className="panel">
 				<div className="pair">
 					<h2>Standings</h2>
+					<small>Private beta · Public competition disabled</small>
 					<span>
 						My rank {board?.mine ? `#${board.mine}` : "—"} ·{" "}
 						{board?.total ?? "—"} entries
@@ -599,6 +603,7 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 		[queued, queue] = useState(false),
 		[attempt, attempted] = useState(0),
 		[epoch, refresh] = useState(0);
+	const [pairCode, display] = useState("");
 	const key = `tc:pending:${uid}`,
 		deviceKey = `tc:device:${uid}`;
 	const rpc = request(client);
@@ -615,7 +620,9 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 	function updateAccount(a: Account) {
 		set(a);
 		const id = a.device || localStorage.getItem(deviceKey) || "";
-		choose(a.devices.some((d) => d.device_id === id) ? id : "");
+		choose(
+			a.devices.some((d) => d.device_id === id && !d.connection) ? id : "",
+		);
 		const pending = localStorage.getItem(key);
 		if (
 			pending &&
@@ -641,6 +648,13 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 		lock(true);
 		note("");
 		try {
+			display("");
+			if (op === "pair") {
+				const res = await rpc<{ code: string }>("pair", data);
+				display(res.code);
+				refresh((x) => x + 1);
+				return;
+			}
 			if (op === "logout" || op === "delete") {
 				if (op === "delete") {
 					if (
@@ -946,15 +960,44 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 							>
 								Register this device
 							</button>
+							<h3>Automatic UTC feeds</h3>
+							<p>
+								Pair one installation per independent source. Use only your own
+								settings screen. A code works once for ten minutes. Revoking
+								removes the device and its uploads. Agent uploads include a
+								daily fingerprint of session sets for duplicate detection.
+							</p>
+							<div className="row">
+								{["browser", "agent"].map((kind) => (
+									<button
+										key={kind}
+										type="button"
+										disabled={busy}
+										onClick={() => run("pair", kind)}
+									>
+										Pair {kind}
+									</button>
+								))}
+							</div>
+							{pairCode && (
+								<label>
+									Private connection code
+									<input
+										readOnly
+										value={pairCode}
+										onFocus={(e) => e.currentTarget.select()}
+									/>
+								</label>
+							)}
 							{account.devices.map((d, i) => (
 								<div className="pair" key={d.device_id}>
 									<button
 										type="button"
-										disabled={queued}
+										disabled={queued || !!d.connection}
 										aria-pressed={device === d.device_id}
 										onClick={() => choose(d.device_id)}
 									>
-										Device {i + 1} · v{d.revision}
+										Device {i + 1} · v{d.revision} {d.connection}
 									</button>
 									<small>{d.last_sync?.slice(0, 10) ?? "New"}</small>
 									<button
@@ -1000,7 +1043,11 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 							<p>
 								{account.days.length} device-day rows · Experimental counts stay
 								out of rankings. Overlapping dates from the same provider use
-								one representative row.
+								one representative row for manual imports, preferring UTC.
+								Independent paired feeds take priority and add together.
+								Identical sets of agent sessions count once. Partially copied
+								logs may overcount. Legacy local days cannot be reassigned to
+								UTC.
 							</p>
 							<h3>Combined private usage</h3>
 							{account.combined.map((row) => (
@@ -1024,13 +1071,19 @@ function Control({ client, uid }: { client: Client; uid: string }) {
 							{account.days.slice(-10).map((d, i) => (
 								<div className="pair" key={String(i) + d.day}>
 									<small>
-										{d.day} · {d.provider}
+										{d.day} · {d.provider} · Client-reported ·{" "}
+										{d.validated
+											? "Live-validated adapter"
+											: d.supported
+												? "Supported source"
+												: "Experimental"}{" "}
+										{d.suspicious ? "· Suspicious" : ""}
 									</small>
 									<span>
 										{d.incomplete
 											? "Incomplete"
 											: d.approved
-												? "Reviewed"
+												? "Manually reviewed"
 												: "Unvalidated"}
 									</span>
 								</div>

@@ -404,3 +404,64 @@ test("local-only Hall remains usable and idle blinks occasionally", async ({
 	await page.waitForTimeout(850);
 	await expect(c).toHaveAttribute("data-frame", "0");
 });
+
+test("reports separate hypotheses and opt-in local PNGs at mobile width", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 360, height: 900 });
+	const requests: string[] = [];
+	page.on("request", (req) => {
+		if (req.method() === "POST") requests.push(req.url());
+	});
+	await page.goto("/environment");
+	await page.getByRole("button", { name: "What If Simulator" }).click();
+	await page.getByRole("combobox", { name: "Reference" }).selectOption("0");
+	await page.getByLabel("Scenario period").selectOption("30");
+	await expect(
+		page.getByText(/Hypothetical · not personal usage/),
+	).toBeVisible();
+	await expect(page.getByText(/not an expected total/)).toBeVisible();
+	for (const story of [false, true]) {
+		if (story) {
+			await page.goto("/wrapped?demo");
+			await page.getByText(/SYNTHETIC DEMO/).waitFor();
+			await page.getByRole("button", { name: "Yearly" }).click();
+			await expect(page.getByLabel(/Include my public/)).toHaveCount(0);
+			await page.getByLabel("Image size").first().selectOption("story");
+		}
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(360);
+		const button = page.getByRole("button", { name: "Save PNG" }).first();
+		await expect(button).toBeDisabled();
+		await page
+			.getByLabel(/Export this summary/)
+			.first()
+			.check();
+		const pending = page.waitForEvent("download");
+		await button.click();
+		const png = PNG.sync.read(readFileSync(await (await pending).path()));
+		expect([png.width, png.height]).toEqual(story ? [1080, 1920] : [1600, 900]);
+		await expect(button).toBeDisabled();
+	}
+	expect(requests).toEqual([]);
+});
+test("disclosure is off by default and card consent resets with data", async ({
+	page,
+}) => {
+	const res = await page.goto("/development");
+	expect(res?.headers()["referrer-policy"]).toBe("no-referrer");
+	expect(res?.headers()["x-powered-by"]).toBeUndefined();
+	await expect(page.getByText("Not measured", { exact: true })).toHaveCount(2);
+	await page.goto("/wrapped");
+	await page
+		.getByLabel(/Export this summary/)
+		.first()
+		.check();
+	await page.getByLabel(/Include my public/).check();
+	await expect(
+		page.getByRole("button", { name: "Save PNG" }).first(),
+	).toBeDisabled();
+	await page.getByRole("button", { name: "Weekly" }).click();
+	await expect(page.getByLabel(/Include my public/)).not.toBeChecked();
+});

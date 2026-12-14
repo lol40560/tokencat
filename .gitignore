@@ -48,3 +48,4 @@ assets/pixel-art/incoming/*
 apps/extension/art.json
 apps/extension/public/mochi.png
 apps/extension/public/*-OFL.txt
+connection.private.json

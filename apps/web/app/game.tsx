@@ -7,7 +7,7 @@ import {
 	type Snapshot,
 } from "../../../packages/shared";
 import { price, sum, total } from "../../../packages/core";
-import { reference, impact } from "../../../packages/environment-engine";
+import { impact } from "../../../packages/environment-engine";
 import { joke, modes, type Topic } from "../../../packages/humor-engine";
 import { transition, type reactions } from "../../../packages/pet-engine";
 import {
@@ -31,6 +31,8 @@ import {
 } from "../../../packages/shared/browser";
 import { BrowserReport, trimBrowser } from "./browser-report";
 import { Pose } from "./poses";
+import { Drop, Wrapped } from "./reports";
+import { Development } from "./development";
 import { Arena, Museum } from "./arena";
 import Lab from "./lab";
 import { titles } from "./routes";
@@ -80,14 +82,16 @@ function prune(source: Snapshot, limit: string) {
 	return { ...source, days: source.days.filter((d) => d.date >= cutoff) };
 }
 export default function Game({
+	reportData,
 	route,
 	player,
 }: {
 	route: string;
 	player?: string;
+	reportData?: number[];
 }) {
 	const [retention, retain] = useState("0");
-	const [water, showWater] = useState(false);
+
 	const [browser, keepBrowser] = useState<BrowserSnapshot | null>(null);
 	const [data, save] = useState<Snapshot | null>(null),
 		[demo, preview] = useState(false),
@@ -371,37 +375,7 @@ export default function Game({
 						: "No usage imported"}{" "}
 				· No water-per-token conversion.
 			</p>
-			{route === "environment" ? (
-				<>
-					<button
-						type="button"
-						aria-expanded={water}
-						onClick={() => {
-							showWater(!water);
-							react("water");
-						}}
-					>
-						Water details
-					</button>
-					{water && (
-						<p>
-							Direct cooling consumption only. Indirect consumption and
-							withdrawal unavailable.
-						</p>
-					)}
-					<h3>Research reference only</h3>
-					<p>
-						{reference.provider} · {reference.workload} · {reference.directMl}{" "}
-						mL · {reference.wh} Wh · {reference.gCO2e} g CO₂e
-					</p>
-					<p>
-						{reference.method}. {reference.boundary} {reference.limitations}
-					</p>
-					<a href={reference.source}>Google · {reference.published}</a>
-				</>
-			) : (
-				<a href={link("environment")}>Read methodology →</a>
-			)}
+			<a href={link("environment")}>Read methodology →</a>
 		</PixelPanel>
 	);
 	const breakdown = (
@@ -530,6 +504,11 @@ export default function Game({
 					<>
 						<div className="heading">
 							<h1>{titles[route]}</h1>
+							{isReport && (
+								<a className="btn" href={link("wrapped")}>
+									AI Wrapped
+								</a>
+							)}
 							{(isReport || route === "connect") && controls}
 						</div>
 						{data?.incomplete && (
@@ -691,8 +670,17 @@ export default function Game({
 									)}
 								</>
 							)
+						) : route === "wrapped" ? (
+							<Wrapped a={data} b={browser} demo={demo} />
+						) : route === "development" ? (
+							<Development report={reportData} />
 						) : route === "environment" ? (
-							report
+							<Drop
+								a={data}
+								b={browser}
+								demo={demo}
+								drink={() => react("water")}
+							/>
 						) : route === "providers" ? (
 							<>
 								<p>Last 7 days in snapshot · no live connections</p>
@@ -849,6 +837,8 @@ export default function Game({
 			<footer>
 				<span>TokenCat / Local-first</span>
 				<a href="/dev/sprite-lab">Sprite lab</a>
+				<a href={link("wrapped")}>Wrapped</a>
+				<a href="/development">Development</a>
 				<a href="/connect">Collector guide</a>
 				{route === "" && <span>{line}</span>}
 			</footer>

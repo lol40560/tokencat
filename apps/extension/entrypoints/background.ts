@@ -1,4 +1,5 @@
 /// <reference types="chrome" />
+import { connect, disconnect, push, status, pruneQueue } from "../lib/feed";
 import { defineBackground } from "wxt/utils/define-background";
 import {
 	sites,
@@ -84,7 +85,12 @@ export default defineBackground(() => {
 	async function read() {
 		await secure;
 		const l = migrate((await chrome.storage.local.get("ledger")).ledger);
+		const size = (l.utc?.days.length ?? 0) + l.data.days.length;
 		trim(l);
+		if ((l.utc?.days.length ?? 0) + l.data.days.length !== size) {
+			await save(l);
+			await pruneQueue(l);
+		}
 		return l;
 	}
 	const save = (ledger: Ledger) => chrome.storage.local.set({ ledger });
@@ -99,10 +105,27 @@ export default defineBackground(() => {
 			.remove({ origins: [origin(site)] })
 			.catch(() => false);
 	}
-	async function control(m: Control) {
+	async function control(
+		m:
+			| Control
+			| {
+					kind: "pair" | "disconnect" | "diagnose" | "retry";
+					code: string;
+					origin: string;
+			  },
+	) {
+		if (m.kind === "pair") {
+			await connect(m.code, m.origin);
+			await push(await read(), true);
+		}
+		if (m.kind === "disconnect") await disconnect();
+		if (m.kind === "retry") await push(await read(), true);
+		if (["pair", "disconnect", "diagnose", "retry"].includes(m.kind))
+			return { status: await status() };
 		let accessRemaining = false;
 		if (m.kind === "erase") {
 			const l = migrate(undefined);
+			await disconnect();
 			await chrome.storage.local.clear();
 			await sync(l);
 			for (const site of sites)
@@ -133,6 +156,7 @@ export default defineBackground(() => {
 		if (m.kind === "retention" && [7, 30, 90, 365].includes(m.value)) {
 			p.retention = m.value as typeof p.retention;
 			trim(l);
+			await pruneQueue(l);
 		}
 		if (
 			m.kind === "port" &&
@@ -149,6 +173,16 @@ export default defineBackground(() => {
 		await save(l);
 		return { prefs: p, data: l.data, accessRemaining };
 	}
+	let scheduled = false;
+	function schedule() {
+		if (scheduled) return;
+		scheduled = true;
+		setTimeout(() => {
+			scheduled = false;
+			void enqueue(async () => push(await read())).catch(() => {});
+		}, 1200);
+	}
+	chrome.runtime.onStartup.addListener(schedule);
 	async function receive(m: Reading, sender: chrome.runtime.MessageSender) {
 		const site = sites.find((s) => sender.origin === `https://${hosts[s]}`);
 		if (
@@ -161,7 +195,11 @@ export default defineBackground(() => {
 			return { active: false };
 		const l = await read(),
 			cfg = session(l, site);
-		if (!cfg.active || m.kind === "hello") return cfg;
+		if (!cfg.active) return cfg;
+		if (m.kind === "hello") {
+			schedule();
+			return cfg;
+		}
 		if (
 			m.kind === "health" &&
 			["Waiting", "Ready", "Degraded"].includes(m.health)
@@ -172,6 +210,7 @@ export default defineBackground(() => {
 			if (!record(l, site, m)) return cfg;
 		} else return cfg;
 		await save(l);
+		schedule();
 		return cfg;
 	}
 	chrome.runtime.onMessage.addListener((msg, sender, reply) => {

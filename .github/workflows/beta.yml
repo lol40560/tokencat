@@ -1,0 +1,47 @@
+name: Private beta regression
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.20.0
+      - run: npm install --global pnpm@12.14.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - name: Validate canonical art and public allowlist
+        run: |
+          python3 -m venv "$RUNNER_TEMP/art"
+          "$RUNNER_TEMP/art/bin/pip" install --only-binary=:all: Pillow==13.0.0 numpy==2.5.5
+          "$RUNNER_TEMP/art/bin/python" assets/pixel-art/tools/process_assets.py validate
+          git diff --exit-code assets/pixel-art/manifest.json
+          pnpm assets --strict
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm smoke && pnpm extension:test
+      - name: Fresh isolated migrations and signed sync
+        run: |
+          set -eu
+          umask 077
+          npx -y supabase@3.6.0 start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor,mailpit >"$RUNNER_TEMP/stack" 2>&1
+          npx -y supabase@3.6.0 db reset --local --no-seed --yes >"$RUNNER_TEMP/migrate" 2>&1
+          pnpm hall:start >"$RUNNER_TEMP/hq" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3377/api/hall
+          pnpm hall:test
+      - if: always()
+        run: npx -y supabase@3.6.0 stop >/dev/null 2>&1 || true

@@ -1,6 +1,7 @@
+import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { settings, handle, board, normalized } from "../../cloud";
-import { admin, config, noCache } from "../gateway";
+import { admin, config, noCache, readBody } from "../gateway";
 const json = (body: unknown, status = 200) =>
 	Response.json(body, { status, headers: noCache });
 export function GET() {
@@ -13,8 +14,8 @@ export async function POST(request: Request) {
 	if (Number(request.headers.get("content-length")) > 4000000)
 		return json({}, 413);
 	try {
-		const raw = await request.text();
-		if (raw.length > 4000000) return json({}, 413);
+		const raw = await readBody(request, 4000000);
+		if (raw === null) return json({}, 413);
 		const { op, data } = z
 			.strictObject({ op: z.string(), data: z.unknown() })
 			.parse(JSON.parse(raw));
@@ -25,6 +26,18 @@ export async function POST(request: Request) {
 		const actor = token ? (await db.auth.getUser(token)).data.user?.id : null;
 		if (!actor && (token || !["sheet", "board"].includes(op)))
 			return json({ error: "Sign in again" }, 401);
+		if (op === "pair" && actor) {
+			const code = randomUUID();
+			const r = await db.rpc("hall_pair", {
+				actor,
+				kind_name: z.enum(["browser", "agent"]).parse(data),
+				digest: createHash("sha256").update(code).digest("hex"),
+				key_value: null,
+			});
+			return r.error
+				? json({ error: "Check consent and device limit." }, 409)
+				: json({ code });
+		}
 		if (op === "delete" && actor) {
 			z.literal("DELETE").parse(data);
 			const { error } = await db.auth.admin.deleteUser(actor);

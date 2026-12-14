@@ -10,7 +10,7 @@ const testing = process.argv.includes("--test");
 const child = spawn(
 	testing ? "node" : "pnpm",
 	testing
-		? ["tests/hall.mjs"]
+		? ["--import", "tsx", "tests/hall.mjs"]
 		: ["--filter", "@tokencat/web", "start", "-p", "3377"],
 	{
 		stdio: "inherit",

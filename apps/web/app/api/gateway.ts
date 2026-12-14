@@ -43,3 +43,22 @@ export const noCache = {
 	"Cache-Control": "private, no-store, max-age=0",
 	"X-Content-Type-Options": "nosniff",
 };
+
+// Enforce the byte limit even for chunked requests or a missing Content-Length.
+export async function readBody(request: Request, max: number) {
+	const reader = request.body?.getReader();
+	if (!reader) return "";
+	const decoder = new TextDecoder("utf-8", { fatal: true });
+	let length = 0,
+		raw = "";
+	while (true) {
+		const { done, value } = await reader.read();
+		if (done) return raw + decoder.decode();
+		length += value.byteLength;
+		if (length > max) {
+			await reader.cancel();
+			return null;
+		}
+		raw += decoder.decode(value, { stream: true });
+	}
+}
