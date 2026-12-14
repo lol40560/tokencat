@@ -42,6 +42,43 @@ test("local import, error recovery, retention, export and clear", async ({
 	await expect(page.getByText(/Celebrating/)).toBeVisible();
 	await page.reload();
 	await expect(page.locator(".metrics")).toContainText("1,237");
+	const browser = {
+		kind: "tokencat.browser",
+		version: 1,
+		timezone: "UTC",
+		days: [
+			{
+				date: "2026-01-01",
+				provider: "Claude",
+				prompts: 2,
+				edits: null,
+				regenerations: null,
+				starts: 2,
+				completions: 1,
+				visibleTokens: 123,
+				activeSeconds: 30,
+				models: [],
+			},
+		],
+	};
+	await upload(browser);
+	await expect(page.getByText("The Dependency", { exact: true })).toBeVisible();
+	await upload({
+		...browser,
+		days: [{ ...browser.days[0], prompt: "private" }],
+	});
+	await expect(page.getByText(/Invalid snapshot/)).toBeVisible();
+	await page.reload();
+	for (const width of [360, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await expect(
+			page.getByText("Est. visible tokens").locator(".."),
+		).toContainText("123");
+		await expect(page.locator(".metrics")).toContainText("1,237");
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	}
 	const download = page.waitForEvent("download");
 	await page.getByRole("button", { name: "Export" }).click();
 	expect((await download).suggestedFilename()).toBe("usage.local.json");
@@ -50,6 +87,9 @@ test("local import, error recovery, retention, export and clear", async ({
 	page.once("dialog", (d) => d.accept());
 	await page.getByText("Clear local data").click();
 	await expect(page.getByText("No save data")).toBeVisible();
+	expect(
+		await page.evaluate(() => localStorage.getItem("tc:browser")),
+	).toBeNull();
 	expect(outgoing).toEqual([]);
 });
 for (const width of [360, 768, 1280])

@@ -1,1 +1,2 @@
-import {mount} from '../../lib/app';mount('popup')
+import { mount } from "../../lib/app";
+mount("popup");

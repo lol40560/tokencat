@@ -25,6 +25,11 @@ import {
 } from "../../../packages/ui";
 import { resolveState, available } from "../../../packages/ui/assets";
 import { World } from "../../../packages/ui/world";
+import {
+	browserSnapshot,
+	type BrowserSnapshot,
+} from "../../../packages/shared/browser";
+import { BrowserReport, trimBrowser } from "./browser-report";
 import Lab from "./lab";
 import { titles } from "./routes";
 const nav = ["dashboard", "stats", "environment", "providers", "settings"];
@@ -75,6 +80,7 @@ function prune(source: Snapshot, limit: string) {
 export default function Game({ route }: { route: string }) {
 	const [retention, retain] = useState("0");
 	const [water, showWater] = useState(false);
+	const [browser, keepBrowser] = useState<BrowserSnapshot | null>(null);
 	const [data, save] = useState<Snapshot | null>(null),
 		[demo, preview] = useState(false),
 		[dark, theme] = useState(false),
@@ -129,6 +135,17 @@ export default function Game({ route }: { route: string }) {
 				save(local);
 				if (Number(limit)) store("data", JSON.stringify(local));
 			}
+			if (
+				!new URLSearchParams(location.search).has("demo") &&
+				read("browser")
+			) {
+				const saved = trimBrowser(
+					browserSnapshot.parse(JSON.parse(read("browser") || "")),
+					limit,
+				);
+				keepBrowser(saved);
+				if (Number(limit)) store("browser", JSON.stringify(saved));
+			}
 			if (route === "environment") react("environment");
 		} catch {
 			notify(
@@ -148,7 +165,7 @@ export default function Game({ route }: { route: string }) {
 		? "offline"
 		: event === "error"
 			? "error"
-			: route === "dashboard" && !data
+			: route === "dashboard" && !data && !browser?.days.length
 				? "empty"
 				: (topics[route] ?? "welcome");
 	useEffect(() => {
@@ -206,20 +223,31 @@ export default function Game({ route }: { route: string }) {
 		event,
 		offline,
 		night,
-		route === "dashboard" && !days.length,
+		route === "dashboard" && !days.length && !browser?.days.length,
 	);
 	const link = (path: string) => `/${path}${demo ? "?demo" : ""}`;
 	async function load(file: File) {
 		react("load");
 		try {
 			if (file.size > 10_000_000) throw Error();
-			const next = prune(
-				snapshot.parse(JSON.parse(await file.text())),
-				retention,
-			);
+			const raw = JSON.parse(await file.text());
+			if (raw?.kind === "tokencat.browser") {
+				const next = trimBrowser(browserSnapshot.parse(raw), retention);
+				store("browser", JSON.stringify(next));
+				if (demo) {
+					location.assign(location.pathname);
+					return;
+				}
+				keepBrowser(next);
+				notify(`Browser activity imported. Agent save unchanged.`);
+				react("import");
+				return;
+			}
+			const next = prune(snapshot.parse(raw), retention);
 			if (demo) {
-				history.replaceState(null, "", location.pathname);
-				preview(false);
+				store("data", JSON.stringify(next));
+				location.assign(location.pathname);
+				return;
 			}
 			save(next);
 			notify(`Imported ${next.days.length} daily groups.`);
@@ -238,7 +266,14 @@ export default function Game({ route }: { route: string }) {
 		if (!confirm("Delete local TokenCat usage and settings in this browser?"))
 			return;
 		try {
-			for (const key of ["mode", "level", "theme", "data", "retention"])
+			for (const key of [
+				"mode",
+				"level",
+				"theme",
+				"data",
+				"browser",
+				"retention",
+			])
 				localStorage.removeItem(`tc:${key}`);
 			sessionStorage.removeItem("cat-lines");
 			sessionStorage.removeItem("sound");
@@ -292,10 +327,10 @@ export default function Game({ route }: { route: string }) {
 			</button>
 			{data && !demo && (
 				<button type="button" onClick={download}>
-					Export
+					{browser ? "Export agents" : "Export"}
 				</button>
 			)}
-			{!data && <a href="/dashboard?demo">Try demo</a>}
+			{!data && !browser?.days.length && <a href="/dashboard?demo">Try demo</a>}
 		</div>
 	);
 	const world = (
@@ -316,7 +351,11 @@ export default function Game({ route }: { route: string }) {
 			</div>
 			<PixelProgressBar value={impact("agent").coverage} />
 			<p>
-				{data ? "0% applicable factors for agent records" : "No usage imported"}{" "}
+				{browser?.days.length
+					? "0% coverage for browser activity and agent records"
+					: data
+						? "0% applicable factors for agent records"
+						: "No usage imported"}{" "}
 				· No water-per-token conversion.
 			</p>
 			{route === "environment" ? (
@@ -499,7 +538,7 @@ export default function Game({ route }: { route: string }) {
 							</>
 						)}
 						{isReport ? (
-							!days.length ? (
+							!days.length && !browser?.days.length ? (
 								<PixelPanel title="No save data">
 									<p>
 										Import a TokenCat JSON snapshot to see your usage. Missing
@@ -516,91 +555,108 @@ export default function Game({ route }: { route: string }) {
 											onChange={range}
 										/>
 										<span>
-											Through {anchor} · {data?.timezone}
+											{days.length
+												? `Through ${anchor} · ${data?.timezone}`
+												: "Browser activity"}
 										</span>
 									</div>
-									<div className="metrics">
-										{[
-											[
-												"Today · tokens",
-												fmt(tokens(days.filter((d) => d.date === today))),
-											],
-											["Agent tokens", fmt(tokens(rows))],
-											["Agent prompts", fmt(sum(rows.map((d) => d.prompts)))],
-											[
-												"API estimate",
-												value === null ? "—" : `$${value.toFixed(4)}`,
-											],
-										].map(([k, v]) => (
-											<div key={k}>
-												{k}
-												<strong>{v}</strong>
+									{browser && <BrowserReport data={browser} period={period} />}
+									{days.length > 0 && (
+										<>
+											<div className="metrics">
+												{[
+													[
+														"Today · tokens",
+														fmt(tokens(days.filter((d) => d.date === today))),
+													],
+													["Agent tokens", fmt(tokens(rows))],
+													[
+														"Agent prompts",
+														fmt(sum(rows.map((d) => d.prompts))),
+													],
+													[
+														"API estimate",
+														value === null ? "—" : `$${value.toFixed(4)}`,
+													],
+												].map(([k, v]) => (
+													<div key={k}>
+														{k}
+														<strong>{v}</strong>
+													</div>
+												))}
 											</div>
-										))}
-									</div>
-									<p>
-										{demo
-											? "Synthetic groups only"
-											: "Imported groups only · coverage may be incomplete"}{" "}
-										· — unavailable · browser prompts unavailable ·{" "}
-										{fmt(sum(rows.map((d) => d.sessions)))} session-days · USD
-										estimate covers {prices.length}/{models.length} model rows,
-										not spending.
-									</p>
-									<div className="columns">
-										<PixelPanel title="Daily tokens">
-											<PixelChart points={points.slice(-n)} />
-											<PixelTooltip
-												text={points
-													.slice(-n)
-													.map((p) => `${p.label} · ${fmt(p.value)}`)
-													.join(" / ")}
-											>
-												Read daily values
-											</PixelTooltip>
-										</PixelPanel>
-										<PixelPanel title="12-week activity">
-											<PixelHeatmap points={points} />
-											<PixelTooltip
-												text={points
-													.map((p) => `${p.label} · ${fmt(p.value)}`)
-													.join(" / ")}
-											>
-												Read 12-week values
-											</PixelTooltip>
 											<p>
-												Blank = unknown · peak{" "}
-												{fmt(
-													points.reduce<number | null>(
-														(max, p) =>
-															p.value === null
-																? max
-																: Math.max(max ?? 0, p.value),
-														null,
-													),
-												)}{" "}
-												tokens in 12 weeks
+												{demo
+													? "Synthetic groups only"
+													: "Imported groups only · coverage may be incomplete"}{" "}
+												· — unavailable ·{" "}
+												{browser
+													? "Browser activity reported separately"
+													: "No browser import"}{" "}
+												· {fmt(sum(rows.map((d) => d.sessions)))} session-days ·
+												USD estimate covers {prices.length}/{models.length}{" "}
+												model rows, not spending.
 											</p>
-										</PixelPanel>
-										{breakdown}
-										{report}
-										<PixelPanel title="Latest achievements">
-											<PixelBadge>Planned</PixelBadge>
-											<div className="row">
-												{available
-													.filter((a) => a.asset_id.startsWith("ach-"))
-													.map((a) => (
-														<PixelAvatar
-															key={a.asset_id}
-															id={a.asset_id}
-															size={64}
-															label={a.asset_id.slice(4).replaceAll("-", " ")}
-														/>
-													))}
+											<div className="columns">
+												<PixelPanel title="Daily tokens">
+													<PixelChart points={points.slice(-n)} />
+													<PixelTooltip
+														text={points
+															.slice(-n)
+															.map((p) => `${p.label} · ${fmt(p.value)}`)
+															.join(" / ")}
+													>
+														Read daily values
+													</PixelTooltip>
+												</PixelPanel>
+												<PixelPanel title="12-week activity">
+													<PixelHeatmap points={points} />
+													<PixelTooltip
+														text={points
+															.map((p) => `${p.label} · ${fmt(p.value)}`)
+															.join(" / ")}
+													>
+														Read 12-week values
+													</PixelTooltip>
+													<p>
+														Blank = unknown · peak{" "}
+														{fmt(
+															points.reduce<number | null>(
+																(max, p) =>
+																	p.value === null
+																		? max
+																		: Math.max(max ?? 0, p.value),
+																null,
+															),
+														)}{" "}
+														tokens in 12 weeks
+													</p>
+												</PixelPanel>
+												{breakdown}
+												{report}
+												<PixelPanel title="Latest achievements">
+													<PixelBadge>Planned</PixelBadge>
+													<div className="row">
+														{available
+															.filter((a) => a.asset_id.startsWith("ach-"))
+															.map((a) => (
+																<PixelAvatar
+																	key={a.asset_id}
+																	id={a.asset_id}
+																	size={64}
+																	label={a.asset_id
+																		.slice(4)
+																		.replaceAll("-", " ")}
+																/>
+															))}
+													</div>
+													<p>
+														Icon preview only · rewards arrive in milestone 5.
+													</p>
+												</PixelPanel>
 											</div>
-											<p>Icon preview only · rewards arrive in milestone 5.</p>
-										</PixelPanel>
-									</div>
+										</>
+									)}
 								</>
 							)
 						) : route === "environment" ? (
@@ -612,7 +668,7 @@ export default function Game({ route }: { route: string }) {
 								<p>
 									Claude Code and Codex CLI · synthetic tests only. Codex
 									Desktop · partial local validation. Antigravity · experimental
-									v2 cache. Browser adapters · planned.
+									v2 cache. Browser adapters · experimental JSON imports.
 								</p>
 							</>
 						) : route === "settings" ? (
@@ -679,6 +735,11 @@ export default function Game({ route }: { route: string }) {
 													return;
 												retain(limit);
 												store("retention", limit);
+												if (browser) {
+													const local = trimBrowser(browser, limit);
+													keepBrowser(local);
+													store("browser", JSON.stringify(local));
+												}
 												if (data) {
 													const local = prune(data, limit);
 													save(local);
@@ -722,8 +783,15 @@ export default function Game({ route }: { route: string }) {
 								</pre>
 								<p>
 									Use --claude DIR or --antigravity DIR for other adapters.
-									Import the resulting snapshot above. Each import replaces your
-									current browser save.
+									Import the resulting snapshot above. Agent and browser saves
+									are separate.
+								</p>
+								<h3>The Dependency · Chromium</h3>
+								<p>
+									In TokenCat, allow each provider separately. Choose Export
+									JSON, then import that file here. A new browser export
+									replaces the previous browser snapshot and preserves agent
+									data.
 								</p>
 								<a href={link("dashboard")}>Back to HQ</a>
 							</PixelPanel>
