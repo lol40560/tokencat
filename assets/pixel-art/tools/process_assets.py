@@ -195,12 +195,14 @@ def remove_solid_background(img: Image.Image, tol: float = 90.0) -> Image.Image:
     bg = np.median(corners, axis=0)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
 
-    # Detect whether backdrop is canonical muted water-blue (~#9DBFCC) vs magenta/other
+    # Detect backdrop type: canonical muted water-blue (~#9DBFCC), bright chroma-green (#00FF00), or magenta/other
     is_canonical_blue = (bg[2] - bg[0] >= 18) and (bg[1] - bg[0] >= 10) and (bg[0] > 110)
+    is_chroma_green = (bg[1] - bg[0] >= 80) and (bg[1] - bg[2] >= 80) and (bg[1] > 140)
     dist = np.sqrt(np.sum((arr[:, :, :3] - bg) ** 2, axis=2))
     if is_canonical_blue:
-        # Strip both muted blue backdrop AND soft cool blue-gray ground shadow under paws
         is_bg = (dist <= 55.0) | ((b - r >= 14) & (g - r >= 6) & (r > 90) & (b > 120))
+    elif is_chroma_green:
+        is_bg = (dist <= 85.0) | ((g - r >= 65) & (g - b >= 65) & (g > 110))
     else:
         is_bg = dist <= tol
 
@@ -226,8 +228,30 @@ def remove_solid_background(img: Image.Image, tol: float = 90.0) -> Image.Image:
     out = np.array(rgba, dtype=np.uint8)
     out[visited, 3] = 0
 
-    # Two-pass magenta JPEG halo de-fringe on border pixels (when not canonical blue)
-    if not is_canonical_blue:
+    # Two-pass border halo de-fringe (chroma-green OR magenta)
+    if is_chroma_green:
+        for _ in range(2):
+            r = out[:, :, 0].astype(np.int16)
+            g = out[:, :, 1].astype(np.int16)
+            b = out[:, :, 2].astype(np.int16)
+            a = out[:, :, 3]
+            is_trans = a == 0
+            near_trans = np.zeros_like(is_trans)
+            near_trans[1:, :] |= is_trans[:-1, :]
+            near_trans[:-1, :] |= is_trans[1:, :]
+            near_trans[:, 1:] |= is_trans[:, :-1]
+            near_trans[:, :-1] |= is_trans[:, 1:]
+
+            green_excess = np.minimum(g - r, g - b)
+            # Bright neon green halo -> transparent
+            bright_green = near_trans & (a > 0) & (green_excess > 45) & (g > 130)
+            out[bright_green, 3] = 0
+            # Dark green-outline blend -> snap to #30372B dark outline
+            dark_green = near_trans & (a > 0) & (green_excess > 25) & (g <= 130)
+            out[dark_green, 0] = 0x30
+            out[dark_green, 1] = 0x37
+            out[dark_green, 2] = 0x2B
+    elif not is_canonical_blue:
         for _ in range(2):
             r = out[:, :, 0].astype(np.int16)
             g = out[:, :, 1].astype(np.int16)
